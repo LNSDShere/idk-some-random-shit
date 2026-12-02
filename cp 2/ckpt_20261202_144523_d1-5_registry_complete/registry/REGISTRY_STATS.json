@@ -1,0 +1,98 @@
+{
+  "generated_utc": "2026-12-02T14:44:38Z",
+  "raw_entries_loaded": 588,
+  "invalid_entries": 0,
+  "distinct_after_script_dedup": 588,
+  "complete_candidates": 588,
+  "duplicates_archived": 0,
+  "registry_size": 500,
+  "surplus_preserved": 88,
+  "deficits_vs_targets": {},
+  "per_domain": {
+    "1": {
+      "target": 50,
+      "distinct_complete": 60,
+      "selected": 50
+    },
+    "2": {
+      "target": 70,
+      "distinct_complete": 76,
+      "selected": 70
+    },
+    "3": {
+      "target": 50,
+      "distinct_complete": 56,
+      "selected": 50
+    },
+    "4": {
+      "target": 50,
+      "distinct_complete": 56,
+      "selected": 50
+    },
+    "5": {
+      "target": 40,
+      "distinct_complete": 48,
+      "selected": 40
+    },
+    "6": {
+      "target": 40,
+      "distinct_complete": 48,
+      "selected": 40
+    },
+    "7": {
+      "target": 40,
+      "distinct_complete": 48,
+      "selected": 40
+    },
+    "8": {
+      "target": 40,
+      "distinct_complete": 48,
+      "selected": 40
+    },
+    "9": {
+      "target": 40,
+      "distinct_complete": 48,
+      "selected": 40
+    },
+    "10": {
+      "target": 80,
+      "distinct_complete": 100,
+      "selected": 80
+    }
+  },
+  "type_split_registry": {
+    "A": 442,
+    "B": 58
+  },
+  "confidence_distribution": {
+    "medium-low": 280,
+    "medium": 191,
+    "low": 24,
+    "medium-high": 5
+  },
+  "provenance_registry": {
+    "TEAM-01A": 28,
+    "TEAM-01B": 22,
+    "TEAM-02A": 36,
+    "TEAM-02B": 34,
+    "TEAM-03A": 28,
+    "TEAM-03B": 22,
+    "TEAM-04A": 23,
+    "TEAM-04B": 27,
+    "TEAM-05": 40,
+    "TEAM-06A": 23,
+    "TEAM-06B": 17,
+    "TEAM-07": 40,
+    "TEAM-08A": 20,
+    "TEAM-08B": 20,
+    "TEAM-09A": 22,
+    "TEAM-09B": 18,
+    "TEAM-10A": 19,
+    "TEAM-10B": 15,
+    "TEAM-10C": 19,
+    "TEAM-10D": 18,
+    "TEAM-10E": 9
+  },
+  "entries_with_audit_flags": 63,
+  "honesty_note": "Counts come from actual files. Duplicates and surplus are preserved, not deleted. Script dedup is high-precision; semantic dedup is REVIEW-A's job."
+}

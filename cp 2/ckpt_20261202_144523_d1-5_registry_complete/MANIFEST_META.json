@@ -1,0 +1,18 @@
+{
+  "checkpoint_name": "ckpt_20261202_144523_d1-5_registry_complete",
+  "label": "d1-5_registry_complete",
+  "created_utc": "2026-12-02T14:45:23Z",
+  "created_ist": "2026-12-02 14:45:23 IST",
+  "file_count": 70,
+  "total_bytes": 7671903,
+  "manifest_count": 70,
+  "manifest_self_exclusion": [
+    "MANIFEST.sha256 (a manifest cannot hash itself)",
+    "MANIFEST_META.json (metadata written after manifest)",
+    "*.zip (the checkpoint archive itself)",
+    ".git/ (git internals; HEAD recorded separately)",
+    "CHECKPOINT_REPORT files (written outside the ZIP to avoid self-reference)"
+  ],
+  "git_head": "f8484b82cb660a8906df814fda956084b4d62f1d",
+  "push_status": "LOCAL ONLY \u2014 NOT PUSHED"
+}

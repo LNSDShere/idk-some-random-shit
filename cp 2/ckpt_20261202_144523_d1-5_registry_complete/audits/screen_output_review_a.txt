@@ -1,0 +1,42 @@
+=== NAME-TOKEN JACCARD >= 0.50 ===
+
+[0.60] IDEA-0174/TEAM04A-05 [cat4] Learned Role Commutation Algebra :: Roles differ algebraically: some can be filled simultaneously, some exclude each other. Give each role an operator and LEARN the commutation signs: co-fillable roles get commuting operators, exclusive roles get anti-comm
+      VS IDEA-0402/TEAM09B-03 [cat9] Learned Commutation License Algebra :: A learnable unit of algebraic knowledge is the license to ignore composition order: context-scoped equivalences C1*C2 = C2*C1 acquired from observed order-invariance transfer to unseen concept pairs, so the algebra gover
+
+[0.60] IDEA-0018/TEAM01A-21 [cat1] Coalition-Sampled Shapley Credit :: Per-unit credit is a sampled Shapley value: each minibatch randomly ablates a small coalition of units, the observed loss change is attributed among members by random insertion order, and units update by their running Sh
+      VS IDEA-0114/TEAM02A-23 [cat2] Shapley-Value Coalition Credit :: Modules form a cooperative coalition and each one's share of learning resources (plasticity, slots, data passes) equals its sampled Shapley value - its average marginal contribution across random orderings - so structura
+
+[0.50] IDEA-0269/TEAM06A-10 [cat6] Phase-Lock Gated Memory Writes :: Two fast subsystems may write to slow memory only while phase-locked: the instantaneous degree of synchronization multiplies the plasticity product, so exactly the feature pairs the network managed to bind coherently are
+      VS IDEA-0339/TEAM07-46 [cat7] Bottleneck-Gated Memory Writes :: Memory writes pass an information-bottleneck gate: a candidate is written only if a probe shows it adds information about future queries that current memory does not already contain, pricing writes by marginal informatio
+
+[0.50] IDEA-0072/TEAM02A-24 [cat2] MDL Event-Gated Structure Growth :: Structure changes are gated by exact two-part description length: every candidate structural event (split, merge, add rule, delete component) is scored by the code length it induces for model plus residual, and only stri
+      VS IDEA-0310/TEAM07-12 [cat7] Online MDL Structure Growth :: Network structure grows only when the prequential codelength savings of a proposed new component exceed its description cost; architecture is decided by running MDL accounting with automatic reversion, not by gradients o
+
+[0.50] IDEA-0072/TEAM02A-24 [cat2] MDL Event-Gated Structure Growth :: Structure changes are gated by exact two-part description length: every candidate structural event (split, merge, add rule, delete component) is scored by the code length it induces for model plus residual, and only stri
+      VS IDEA-0238/TEAM05-23 [cat5] Granger-Gated Structure Growth :: Let causal discovery decide NETWORK STRUCTURE: candidate connections between latent units are added or pruned by Granger-style statistics - does unit A's past predict unit B's residual beyond B's own history - so the pre
+
+
+=== CORE-INSIGHT 5-GRAM JACCARD >= 0.45 ===
+
+
+=== MECHANISM-CONCAT 5-GRAM JACCARD >= 0.45 ===
+
+
+=== ASSUMPTION JACCARD >= 0.60 SAME CATEGORY ===
+
+=== UNION CLUSTER (3) ===
+  IDEA-0072/TEAM02A-24 [cat2] MDL Event-Gated Structure Growth :: Structure changes are gated by exact two-part description length: every candidate structural event (split, merge, add rule, delete component) is scored by the code length it induces for model plus residual, and only stri
+  IDEA-0238/TEAM05-23 [cat5] Granger-Gated Structure Growth :: Let causal discovery decide NETWORK STRUCTURE: candidate connections between latent units are added or pruned by Granger-style statistics - does unit A's past predict unit B's residual beyond B's own history - so the pre
+  IDEA-0310/TEAM07-12 [cat7] Online MDL Structure Growth :: Network structure grows only when the prequential codelength savings of a proposed new component exceed its description cost; architecture is decided by running MDL accounting with automatic reversion, not by gradients o
+
+=== UNION CLUSTER (2) ===
+  IDEA-0018/TEAM01A-21 [cat1] Coalition-Sampled Shapley Credit :: Per-unit credit is a sampled Shapley value: each minibatch randomly ablates a small coalition of units, the observed loss change is attributed among members by random insertion order, and units update by their running Sh
+  IDEA-0114/TEAM02A-23 [cat2] Shapley-Value Coalition Credit :: Modules form a cooperative coalition and each one's share of learning resources (plasticity, slots, data passes) equals its sampled Shapley value - its average marginal contribution across random orderings - so structura
+
+=== UNION CLUSTER (2) ===
+  IDEA-0174/TEAM04A-05 [cat4] Learned Role Commutation Algebra :: Roles differ algebraically: some can be filled simultaneously, some exclude each other. Give each role an operator and LEARN the commutation signs: co-fillable roles get commuting operators, exclusive roles get anti-comm
+  IDEA-0402/TEAM09B-03 [cat9] Learned Commutation License Algebra :: A learnable unit of algebraic knowledge is the license to ignore composition order: context-scoped equivalences C1*C2 = C2*C1 acquired from observed order-invariance transfer to unseen concept pairs, so the algebra gover
+
+=== UNION CLUSTER (2) ===
+  IDEA-0269/TEAM06A-10 [cat6] Phase-Lock Gated Memory Writes :: Two fast subsystems may write to slow memory only while phase-locked: the instantaneous degree of synchronization multiplies the plasticity product, so exactly the feature pairs the network managed to bind coherently are
+  IDEA-0339/TEAM07-46 [cat7] Bottleneck-Gated Memory Writes :: Memory writes pass an information-bottleneck gate: a candidate is written only if a probe shows it adds information about future queries that current memory does not already contain, pricing writes by marginal informatio
