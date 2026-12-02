@@ -1,0 +1,6 @@
+# Git HEAD verification — 2026-12-01T13:43:11Z
+## git ls-remote (before clone)
+b5a72435581eaafb4420d5d8a6edfa3c31bdc1e2  HEAD (matches previously verified hash from directive)
+b5a72435581eaafb4420d5d8a6edfa3c31bdc1e2  refs/heads/main
+## git rev-parse HEAD (after clone, before additions)
+b5a72435581eaafb4420d5d8a6edfa3c31bdc1e2

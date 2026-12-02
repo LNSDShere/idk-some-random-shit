@@ -1,0 +1,6 @@
+# Environment report — build sandbox (NOT the target laptop) — 2026-12-01T13:43:11Z
+Linux c-6b0ec6ab-1463cd94-484239967496 5.10.134-013.15.kangaroo.al8.x86_64 #1 SMP Thu Jul 30 12:54:59 UTC 2026 x86_64 GNU/Linux
+Python: Python 3.12.16
+CPU threads: 2
+model name	: Intel(R) Xeon(R) Processor
+MemTotal:        4259396 kB
