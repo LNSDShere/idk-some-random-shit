@@ -40,3 +40,10 @@ All decisions taken in this work unit, in order. Carried-over rules from DEC-202
 
 ## DEC-WU3-013 — Checkpoint and push status
 - Fresh checkpoint ZIP built with the corrected tool; SHA-256 verified from fresh extraction (ZIP hash + testzip + per-entry manifest verification). Push status: LOCAL ONLY — NOT PUSHED (no credentials in this sandbox; owner must push). See CHECKPOINT_VERIFICATION.txt.
+
+
+## DEC-WU3-014 — Public upload reconciliation (2026-12-03)
+- Public `main` advanced from `a85c505` to `a1aaf2513c8c425c2ca67f8191e2253912c394c2`; the commit added 100 files (98 WU3 payload files plus manifest and metadata).
+- The 119-entry WU3 manifest has 21 paths absent from the public tree. The ZIP and `CHECKPOINT_VERIFICATION.txt` are also absent.
+- DEC-WU3-013 remains correct for the archive: the ZIP is local-only and was not pushed. Its reported local verification is not independently verifiable from the public repository.
+- The documentation status now distinguishes the pushed payload from the unpublished and incomplete checkpoint archive. See `CURRENT_REPOSITORY_STATE.md` and `CHECKPOINT_ACCOUNTING_CORRECTION.md`.
