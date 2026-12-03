@@ -10,10 +10,17 @@ Three independent adversarial layers: TEAM-G (mathematical attack, 7 axes × 30 
 
 ## 2. TEAM-H cost summary
 
-- ADVANTAGE 9 · PARITY 9 · DISADVANTAGE 11 · COST_NOT_DERIVABLE 1 (IDEA-0394).
-- Genuine advantages concentrate in: closed-form/symbolic learners (IDEA-0181 ~0.2×, IDEA-0391 ~0.4×), gated work-skipping with a true no-op branch (IDEA-0143, IDEA-0222, IDEA-0246), structural sparsity with frozen/routed parameters (IDEA-0453 ~0.35×, IDEA-0457 ~0.45×), analytic write compensation (SUR-0021 ~0.35×).
-- Most memory-management/interference-control mechanisms are pure additions to an unchanged trainer (1.1–2.5× baseline).
+- ADVANTAGE 9 · PARITY 9 · DISADVANTAGE 11 · COST_NOT_DERIVABLE 1 (IDEA-0394). These are TEAM-H's classifications against candidate-specific baselines, not a single universal benchmark.
+- The headline estimates require these caveats:
+  - IDEA-0181: 0.1–0.3× versus iterative SGD feature fitting; narrow integer-period task.
+  - IDEA-0453: 0.2–0.5× only after a proposed hierarchical path/conjunction redesign; as registered, it remains MATHEMATICAL_REVISION_REQUIRED.
+  - SUR-0021: 0.2–0.5× versus rehearsal, but 1.1–1.3× versus an unprotected plain write; not a general compute win.
+  - IDEA-0391: 0.3–0.5× versus dense backprop, but a conventional diagonal-statistics tree can run O(d) per step and may be cheaper.
+  - IDEA-0457: 0.3–0.6×, conditional on masked-only training converging.
+- IDEA-0224 is exactly 1.0× versus backprop on its own architecture; it is also a confirmed prior-art collision. IDEA-0129 is parity because both branches still write. IDEA-0394 is not derivable from its registered specification.
+- Most memory-management/interference-control mechanisms are additions to an unchanged trainer and cost 1.1–2.5× baseline.
 - Overturned claims include: IDEA-0129 "write only when gate opens" (else-branch is a full O(d²) outer product every step); IDEA-0394 "one SAT call" (model counting is #P-hard); IDEA-0469 "no backward pass" (update is zero-drift noise and cannot learn as written); IDEA-0274 "overhead only at fronts" (front detection is O(N) per step).
+- Every ratio is theoretical and baseline-specific; none is a measured speedup or evidence of general learning efficiency.
 
 ## 3. TEAM-L collision adjudications (rule stated in TOP_30_MATHEMATICAL_DEVELOPMENT.md header)
 
