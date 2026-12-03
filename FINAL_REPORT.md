@@ -6,14 +6,14 @@ Directive §14. Convention: **[F]** = fact (machine-verified from artifacts) · 
 
 - **[F]** All 588 (500 registry + 88 surplus) received individual audit records; 588/588 records machine-validated (verbatim quotes, schemas).
 - **[F]** Gate outcomes: 416 Type A entries passed all 8 mandatory gates; minus 1 escalated exclusion (IDEA-0438) and 7 duplicate-family merge-outs → **eligible pool 408**.
-- **[F]** Outright out: 97 team-REJECTED + 20 final-EXCLUDED + 4 standing-FLAG + 17 HOLD (each HOLD carries one specific answerable question) + 58 Type B (supporting pool, ineligible by definition).
+- **[F]** Status counts include 97 team-REJECTED, 20 final-EXCLUDED, 4 standing-FLAG, 17 HOLD, and 58 Type B. **These labels/statuses overlap and are not a mutually exclusive partition; do not add them to derive a total.** The 408 eligible pool is computed separately from the Type A gate-passers minus the escalated exclusion and duplicate merge-outs.
 - **[RJ]** "Genuinely viable" in the strongest sense — coherent math, accessible signal, sharp falsification test — applies to the Top 100 (score ≥ 3.20) and in particular to the 30 developed candidates: 17 READY_FOR_PROTOTYPE, 9 MATHEMATICAL_REVISION_REQUIRED, 3 PRIOR_ART_COLLISION, 1 REJECTED (TEAM-L final).
 
 ## 2. How many distinct learning-mechanism families remain?
 
 - **[F]** Days-1–5 estimates preserved: ≈486/500 entry-level distinct; ≈415 ± 20 at mechanism granularity (REVIEW-A estimates, not ground truth).
 - **[F]** WU3 confirmed merges: 4 RD pairs + 1 probable + 7 team-found pairs/family merge-outs applied to slot competition; 15+ horizontal family tags recorded (11 REVIEW-A + 4 new).
-- **[RJ]** At family granularity the viable space collapses to roughly **20–25 broad families**; in the Top 30 the dominant ones are: learned memory-lifecycle/dormancy/retention operators (7 in K's top-30), failure-driven structure growth (7), error-gated plasticity/credit (5), with closed-form/symbolic learners and interference-pre-compensation writes as the cost-advantaged minorities.
+- **[RJ]** At family granularity the viable space collapses to roughly **20–25 broad families**; in the Top 30 the dominant ones are: learned memory-lifecycle/dormancy/retention operators (7 in K's top-30), failure-driven structure growth (7), and error-gated plasticity/credit (5). Closed-form/symbolic learners and interference-pre-compensation writes have cost hypotheses worth testing, but their advantages are task- and baseline-dependent rather than general.
 
 ## 3. How many candidates violate our core exclusions?
 
@@ -51,9 +51,15 @@ Directive §14. Convention: **[F]** = fact (machine-verified from artifacts) · 
 
 ## 8. Which candidates have the strongest theoretical computational advantage?
 
-- **[F]** TEAM-H re-derived costs (12 registry claims overturned): IDEA-0181 (~0.2×), IDEA-0453 (~0.35×), SUR-0021 (~0.35×), IDEA-0391 (~0.4×), IDEA-0457 (~0.45×); conditional gated work-skipping: IDEA-0143/0222/0246 (~0.55–0.65×).
-- **[MD]** Advantages concentrate in three structural patterns: closed-form/symbolic updates replacing gradient descent; gated work-skipping with a *true* no-op branch; structural sparsity with frozen/routed parameters. Memory-management add-ons on unchanged trainers cost 1.1–2.5×.
-- **[RJ]** All advantages are theoretical until the falsification runs; the efficiency scores in the audit are hypotheses with hidden costs now itemized.
+- **[F]** TEAM-H re-derived the Top-30 costs and overturned 12 registry claims. Its estimates are specific to each task and baseline:
+  - IDEA-0181: **0.1–0.3×** versus iterative SGD feature fitting; narrow integer-period task only.
+  - IDEA-0453: **0.2–0.5×** only if the proposed hierarchical path/conjunction redesign is made; the candidate as registered still requires mathematical revision.
+  - SUR-0021: **0.2–0.5×** versus rehearsal, but **1.1–1.3×** versus an unprotected plain write; this is not a general learner-compute advantage.
+  - IDEA-0391: **0.3–0.5×** versus dense backprop, but a conventional diagonal-statistics tree can run **O(d)** per step and may be cheaper.
+  - IDEA-0457: **0.3–0.6×**, conditional on masked-only training converging.
+- **[F]** Other nominal cost advantages in the table have substantial qualifications: IDEA-0224 is exactly **1.0×** versus backprop on its own architecture (and is a prior-art collision); IDEA-0129 is parity because both branches write; IDEA-0394 is not derivable from its registered specification.
+- **[MD]** Some mechanisms can skip work only under particular gates or freeze/routing assumptions. Their full costs must include all probes, routing, backward passes, memory traffic, and maintenance.
+- **[RJ]** These are theoretical ratios, not measured speedups. They do not show that any candidate is a generally more efficient learning foundation. A candidate must pass correctness, quality-at-matched-budget, and scaling experiments before any efficiency claim is promoted.
 
 ## 9. Which have the strongest knowledge-acquisition and generalization hypotheses?
 
@@ -85,7 +91,7 @@ Directive §14. Convention: **[F]** = fact (machine-verified from artifacts) · 
 4. **[F]** Resolve the 4 standing FLAGs and 17 HOLDs (each has a named answerable question).
 5. **[RJ]** Formal registry proposals for TEAM-J's top advisory candidates (Beta-Function Scale-Flow Learner; Interpreter Self-Specialization Residuals; Free-Cumulant Operator Knowledge Store) — screened by the same funnel.
 6. **[F]** Pair the 58 Type B supporting components with compatible Type A mechanisms; the registry currently carries them unsattached.
-7. **[F]** Push this work unit (owner action — LOCAL ONLY — NOT PUSHED) and preserve the WU3 ZIP; EGC stays parked; v1.3.5 stays frozen.
+7. **[F]** WU3 documentation and 98 payload files were uploaded in commit `a1aaf25`; however, the 119-entry manifest still has 21 paths absent from the public tree, and the ZIP plus `CHECKPOINT_VERIFICATION.txt` remain unpublished. Reconcile the manifest and publish the archive/report before calling the public checkpoint complete. EGC stays parked; v1.3.5 stays frozen.
 
 ## Facts/judgments separation summary
 
@@ -93,3 +99,11 @@ Directive §14. Convention: **[F]** = fact (machine-verified from artifacts) · 
 - Reviewer judgments: all scores, viability rankings, family counts, "promising" orderings, K's divergence (11/30 overlap), J's priorities.
 - Mathematical deductions: the Hebbian ruling line, the activity-product/escalation proofs, collision-rule applications, degeneracy of IDEA-0479, zero-drift nature of IDEA-0469's registered update.
 - Hypotheses: every efficiency advantage, every scaling claim, every generalization story — none is demonstrated. The next phase's falsification runs exist precisely to convert or kill these hypotheses.
+
+
+## 15. What is the verified public publication state?
+
+- **[F]** Public `main` HEAD at the 2026-12-03 update: `a1aaf2513c8c425c2ca67f8191e2253912c394c2`; its commit adds 100 files (98 WU3 payload files plus `MANIFEST.sha256` and `MANIFEST_META.json`).
+- **[F]** The public manifest lists 119 paths; recursive Git-tree comparison found 98 present and 21 missing. The exact missing paths are recorded in `CURRENT_REPOSITORY_STATE.md` and `CHECKPOINT_ACCOUNTING_CORRECTION.md`.
+- **[F]** No WU3 ZIP is present in the public tree; `CHECKPOINT_VERIFICATION.txt` returns 404.
+- **[RJ]** The local work-unit record reports that the ZIP was built and freshly verified, but this result could not be independently reproduced from GitHub. The ZIP is therefore reported-local, not publicly verified.
