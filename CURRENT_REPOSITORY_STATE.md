@@ -8,11 +8,11 @@ This section supersedes any older statement below that labels `a85c505` as the c
 
 - Repository: https://github.com/LNSDShere/idk-some-random-shit
 - Default branch: `main`.
-- Current main HEAD at this update: **`a1aaf2513c8c425c2ca67f8191e2253912c394c2`**.
+- WU3 payload-upload commit reviewed for this update: **`a1aaf2513c8c425c2ca67f8191e2253912c394c2`**. This is the upload baseline for the tree and manifest reconciliation below; it is not a claim that later documentation commits do not exist.
 - Commit timestamp: `2026-12-03T10:12:58Z` = **2026-12-03 15:42:58 IST**.
 - Parent: `a85c505981466f547ce5323a119bab671731f847`.
 - Commit diff: **100 files added, 0 modified, 0 removed**. The new upload consists of 98 WU3 payload files plus `MANIFEST.sha256` and `MANIFEST_META.json`.
-- The full recursive Git tree at `a1aaf25` was retrieved without truncation: 198 blobs in total (the prior 98 files plus the 100 additions).
+- The full recursive Git tree at `a1aaf25` was retrieved without truncation: 198 blobs in total (the prior 98 files plus the 100 additions). Six follow-up documentation commits then updated the WU3 status board, current-state record, checkpoint accounting, final report, adversarial cost summary, and decision log; the final commit in that recorded sequence was `a0d06704ac4177c222cd1c62ffa87969b7de707f`. Those changes do not alter the manifest's 21 missing paths or the unpublished ZIP status.
 
 ### WU3 manifest reconciliation
 
