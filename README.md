@@ -50,7 +50,7 @@ These are theoretical comparisons under specified baselines. They are not measur
 
 ## Public repository and checkpoint verification
 
-- Current public `main` HEAD at this update: `a1aaf2513c8c425c2ca67f8191e2253912c394c2`. The commit adds 100 files: 98 WU3 payload files plus `MANIFEST.sha256` and `MANIFEST_META.json`.
+- WU3 payload-upload commit: `a1aaf2513c8c425c2ca67f8191e2253912c394c2`. It added 100 files: 98 WU3 payload files plus `MANIFEST.sha256` and `MANIFEST_META.json`. Six documentation refresh commits followed (ending at `a0d06704ac4177c222cd1c62ffa87969b7de707f`); they changed the status/report documents, not the missing payload paths or archive status.
 - Public `MANIFEST.sha256` contains 119 paths. **98 paths are present in the GitHub tree; 21 paths are missing.** The missing paths are: `scripts_team_f2/team_h_cost_analysis.py`; `work_A/build_records.py`; `work_A/chunk1.txt`, `work_A/chunk1_records.py`; `work_A/chunk2.txt`, `work_A/chunk2_records.py`; `work_A/chunk3.txt`, `work_A/chunk3_records.py`; `work_A/chunk4.txt`, `work_A/chunk4_records.py`; `work_A/chunk5.txt`, `work_A/chunk5_records.py`; `work_A/chunk6.txt`, `work_A/chunk6_records.py`; `work_A/chunk7.txt`, `work_A/chunk7_records.py`; `work_A/chunk8.txt`, `work_A/chunk8_records.py`; `work_A/chunk9.txt`; `work_A/dump.py`; and `work_dev2a/build_dev2a.py`.
 - No `.zip` exists in the public GitHub tree. `CHECKPOINT_VERIFICATION.txt` also returns 404.
 - `MANIFEST_META.json` records 119 files, 12,481,619 bytes, build Git HEAD `a85c505`, and `push_status: LOCAL ONLY — NOT PUSHED`. The metadata is preserved as the original local checkpoint record. Its local fresh-extraction verification claim is not independently reproducible from the public repository.
