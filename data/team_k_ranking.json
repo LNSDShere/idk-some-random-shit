@@ -1,0 +1,2641 @@
+{
+ "scores": [
+  {
+   "idea_id": "IDEA-0405",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 4,
+    "efficiency": 4,
+    "retention_memory": 5,
+    "falsifiability": 5
+   },
+   "weighted": 4.0
+  },
+  {
+   "idea_id": "IDEA-0449",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 4,
+    "efficiency": 3,
+    "retention_memory": 5,
+    "falsifiability": 5
+   },
+   "weighted": 3.85
+  },
+  {
+   "idea_id": "IDEA-0186",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 4,
+    "math_coherence": 4,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 5
+   },
+   "weighted": 3.8
+  },
+  {
+   "idea_id": "IDEA-0130",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 4,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 4,
+    "falsifiability": 5
+   },
+   "weighted": 3.7
+  },
+  {
+   "idea_id": "IDEA-0246",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 4,
+    "efficiency": 4,
+    "retention_memory": 2,
+    "falsifiability": 5
+   },
+   "weighted": 3.7
+  },
+  {
+   "idea_id": "IDEA-0451",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 4,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 5
+   },
+   "weighted": 3.6
+  },
+  {
+   "idea_id": "IDEA-0435",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 5,
+    "falsifiability": 4
+   },
+   "weighted": 3.6
+  },
+  {
+   "idea_id": "IDEA-0395",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 4,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 5
+   },
+   "weighted": 3.6
+  },
+  {
+   "idea_id": "IDEA-0243",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 4,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 5
+   },
+   "weighted": 3.6
+  },
+  {
+   "idea_id": "IDEA-0400",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.6
+  },
+  {
+   "idea_id": "IDEA-0402",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.6
+  },
+  {
+   "idea_id": "IDEA-0043",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 4,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.55
+  },
+  {
+   "idea_id": "IDEA-0197",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 4,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.55
+  },
+  {
+   "idea_id": "IDEA-0084",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 4,
+    "math_coherence": 4,
+    "generalization": 2,
+    "efficiency": 3,
+    "retention_memory": 3,
+    "falsifiability": 5
+   },
+   "weighted": 3.5
+  },
+  {
+   "idea_id": "IDEA-0409",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 3,
+    "falsifiability": 5
+   },
+   "weighted": 3.5
+  },
+  {
+   "idea_id": "IDEA-0274",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 5
+   },
+   "weighted": 3.5
+  },
+  {
+   "idea_id": "IDEA-0322",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 3.5
+  },
+  {
+   "idea_id": "IDEA-0227",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 4,
+    "generalization": 4,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 3.5
+  },
+  {
+   "idea_id": "IDEA-0224",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 4,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 5
+   },
+   "weighted": 3.45
+  },
+  {
+   "idea_id": "IDEA-0399",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.45
+  },
+  {
+   "idea_id": "IDEA-0285",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 4,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.4
+  },
+  {
+   "idea_id": "IDEA-0326",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 4,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.4
+  },
+  {
+   "idea_id": "SUR-0008",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.4
+  },
+  {
+   "idea_id": "IDEA-0183",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.4
+  },
+  {
+   "idea_id": "IDEA-0207",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.4
+  },
+  {
+   "idea_id": "IDEA-0466",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.4
+  },
+  {
+   "idea_id": "IDEA-0280",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 3.35
+  },
+  {
+   "idea_id": "IDEA-0454",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 3.35
+  },
+  {
+   "idea_id": "IDEA-0109",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 3.35
+  },
+  {
+   "idea_id": "IDEA-0175",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 3.35
+  },
+  {
+   "idea_id": "IDEA-0407",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 3.35
+  },
+  {
+   "idea_id": "IDEA-0472",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 3.35
+  },
+  {
+   "idea_id": "IDEA-0387",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 2,
+    "falsifiability": 4
+   },
+   "weighted": 3.35
+  },
+  {
+   "idea_id": "SUR-0019",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 5,
+    "falsifiability": 5
+   },
+   "weighted": 3.3
+  },
+  {
+   "idea_id": "IDEA-0160",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 5
+   },
+   "weighted": 3.3
+  },
+  {
+   "idea_id": "IDEA-0110",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 3.3
+  },
+  {
+   "idea_id": "IDEA-0129",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 3.3
+  },
+  {
+   "idea_id": "IDEA-0131",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 3.3
+  },
+  {
+   "idea_id": "IDEA-0376",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 3.3
+  },
+  {
+   "idea_id": "IDEA-0463",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 3.3
+  },
+  {
+   "idea_id": "IDEA-0071",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 2,
+    "retention_memory": 5,
+    "falsifiability": 4
+   },
+   "weighted": 3.3
+  },
+  {
+   "idea_id": "IDEA-0462",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 5,
+    "falsifiability": 4
+   },
+   "weighted": 3.3
+  },
+  {
+   "idea_id": "IDEA-0386",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 3,
+    "falsifiability": 5
+   },
+   "weighted": 3.3
+  },
+  {
+   "idea_id": "IDEA-0261",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 2,
+    "falsifiability": 4
+   },
+   "weighted": 3.3
+  },
+  {
+   "idea_id": "IDEA-0181",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 5
+   },
+   "weighted": 3.25
+  },
+  {
+   "idea_id": "IDEA-0331",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 5,
+    "falsifiability": 4
+   },
+   "weighted": 3.25
+  },
+  {
+   "idea_id": "IDEA-0143",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 5,
+    "falsifiability": 4
+   },
+   "weighted": 3.25
+  },
+  {
+   "idea_id": "IDEA-0416",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 2,
+    "retention_memory": 2,
+    "falsifiability": 5
+   },
+   "weighted": 3.25
+  },
+  {
+   "idea_id": "IDEA-0228",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.25
+  },
+  {
+   "idea_id": "IDEA-0410",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.25
+  },
+  {
+   "idea_id": "IDEA-0305",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 4,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 5
+   },
+   "weighted": 3.25
+  },
+  {
+   "idea_id": "IDEA-0248",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.25
+  },
+  {
+   "idea_id": "IDEA-0446",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.25
+  },
+  {
+   "idea_id": "IDEA-0171",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.25
+  },
+  {
+   "idea_id": "IDEA-0187",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.25
+  },
+  {
+   "idea_id": "IDEA-0194",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.25
+  },
+  {
+   "idea_id": "IDEA-0479",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.25
+  },
+  {
+   "idea_id": "IDEA-0192",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.25
+  },
+  {
+   "idea_id": "IDEA-0264",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 3.25
+  },
+  {
+   "idea_id": "IDEA-0151",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 4,
+    "falsifiability": 5
+   },
+   "weighted": 3.2
+  },
+  {
+   "idea_id": "IDEA-0457",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 3,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 3.2
+  },
+  {
+   "idea_id": "IDEA-0329",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.2
+  },
+  {
+   "idea_id": "IDEA-0447",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.2
+  },
+  {
+   "idea_id": "SUR-0068",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.2
+  },
+  {
+   "idea_id": "IDEA-0232",
+   "scores": {
+    "novel_interaction": 2,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.2
+  },
+  {
+   "idea_id": "IDEA-0172",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 3.2
+  },
+  {
+   "idea_id": "SUR-0069",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 3
+   },
+   "weighted": 3.2
+  },
+  {
+   "idea_id": "IDEA-0225",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 4,
+    "generalization": 4,
+    "efficiency": 2,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 3.2
+  },
+  {
+   "idea_id": "IDEA-0057",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 4,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 3.2
+  },
+  {
+   "idea_id": "IDEA-0010",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 3.2
+  },
+  {
+   "idea_id": "IDEA-0222",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 3.2
+  },
+  {
+   "idea_id": "IDEA-0148",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 3.15
+  },
+  {
+   "idea_id": "IDEA-0427",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 3.15
+  },
+  {
+   "idea_id": "IDEA-0450",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 3.15
+  },
+  {
+   "idea_id": "IDEA-0411",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 3,
+    "falsifiability": 5
+   },
+   "weighted": 3.15
+  },
+  {
+   "idea_id": "IDEA-0428",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 3.15
+  },
+  {
+   "idea_id": "IDEA-0453",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 3.15
+  },
+  {
+   "idea_id": "SUR-0047",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 3.15
+  },
+  {
+   "idea_id": "IDEA-0483",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 2,
+    "falsifiability": 4
+   },
+   "weighted": 3.15
+  },
+  {
+   "idea_id": "IDEA-0182",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 2,
+    "falsifiability": 4
+   },
+   "weighted": 3.15
+  },
+  {
+   "idea_id": "IDEA-0250",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 2,
+    "falsifiability": 4
+   },
+   "weighted": 3.15
+  },
+  {
+   "idea_id": "SUR-0036",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 4,
+    "generalization": 4,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 3.15
+  },
+  {
+   "idea_id": "IDEA-0229",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.1
+  },
+  {
+   "idea_id": "IDEA-0404",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.1
+  },
+  {
+   "idea_id": "IDEA-0489",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.1
+  },
+  {
+   "idea_id": "IDEA-0202",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 3,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.1
+  },
+  {
+   "idea_id": "IDEA-0437",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 2,
+    "falsifiability": 4
+   },
+   "weighted": 3.1
+  },
+  {
+   "idea_id": "SUR-0021",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 2,
+    "efficiency": 3,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 3.05
+  },
+  {
+   "idea_id": "IDEA-0198",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.05
+  },
+  {
+   "idea_id": "IDEA-0384",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.05
+  },
+  {
+   "idea_id": "IDEA-0176",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.05
+  },
+  {
+   "idea_id": "IDEA-0444",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.05
+  },
+  {
+   "idea_id": "IDEA-0445",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.05
+  },
+  {
+   "idea_id": "IDEA-0465",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 3.05
+  },
+  {
+   "idea_id": "IDEA-0271",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 3.05
+  },
+  {
+   "idea_id": "IDEA-0383",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 3.05
+  },
+  {
+   "idea_id": "IDEA-0034",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 3.05
+  },
+  {
+   "idea_id": "IDEA-0035",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 3.05
+  },
+  {
+   "idea_id": "IDEA-0125",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 3.0
+  },
+  {
+   "idea_id": "IDEA-0102",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 2,
+    "falsifiability": 4
+   },
+   "weighted": 3.0
+  },
+  {
+   "idea_id": "IDEA-0343",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 4,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 3.0
+  },
+  {
+   "idea_id": "IDEA-0371",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 4,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 3.0
+  },
+  {
+   "idea_id": "IDEA-0007",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 3.0
+  },
+  {
+   "idea_id": "IDEA-0030",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 3.0
+  },
+  {
+   "idea_id": "IDEA-0206",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 3.0
+  },
+  {
+   "idea_id": "IDEA-0234",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 3.0
+  },
+  {
+   "idea_id": "IDEA-0244",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 3.0
+  },
+  {
+   "idea_id": "IDEA-0459",
+   "scores": {
+    "novel_interaction": 2,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 4,
+    "falsifiability": 4
+   },
+   "weighted": 2.95
+  },
+  {
+   "idea_id": "IDEA-0414",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 2,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 2.95
+  },
+  {
+   "idea_id": "IDEA-0406",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 2,
+    "falsifiability": 4
+   },
+   "weighted": 2.95
+  },
+  {
+   "idea_id": "IDEA-0347",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 2,
+    "falsifiability": 4
+   },
+   "weighted": 2.95
+  },
+  {
+   "idea_id": "IDEA-0184",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 2,
+    "falsifiability": 4
+   },
+   "weighted": 2.95
+  },
+  {
+   "idea_id": "IDEA-0421",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 2,
+    "falsifiability": 4
+   },
+   "weighted": 2.95
+  },
+  {
+   "idea_id": "IDEA-0235",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 2,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 2.9
+  },
+  {
+   "idea_id": "IDEA-0408",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 2,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 2.9
+  },
+  {
+   "idea_id": "IDEA-0097",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 2.9
+  },
+  {
+   "idea_id": "SUR-0020",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 2.9
+  },
+  {
+   "idea_id": "SUR-0018",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 2.9
+  },
+  {
+   "idea_id": "IDEA-0237",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.9
+  },
+  {
+   "idea_id": "IDEA-0394",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 4,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 2,
+    "retention_memory": 2,
+    "falsifiability": 4
+   },
+   "weighted": 2.85
+  },
+  {
+   "idea_id": "IDEA-0221",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 4,
+    "generalization": 3,
+    "efficiency": 2,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.85
+  },
+  {
+   "idea_id": "IDEA-0004",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.85
+  },
+  {
+   "idea_id": "IDEA-0254",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.85
+  },
+  {
+   "idea_id": "IDEA-0308",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.85
+  },
+  {
+   "idea_id": "IDEA-0320",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.85
+  },
+  {
+   "idea_id": "SUR-0035",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.85
+  },
+  {
+   "idea_id": "IDEA-0020",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.85
+  },
+  {
+   "idea_id": "IDEA-0040",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.85
+  },
+  {
+   "idea_id": "IDEA-0278",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.85
+  },
+  {
+   "idea_id": "IDEA-0012",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.85
+  },
+  {
+   "idea_id": "IDEA-0253",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.85
+  },
+  {
+   "idea_id": "IDEA-0328",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.85
+  },
+  {
+   "idea_id": "IDEA-0434",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.85
+  },
+  {
+   "idea_id": "IDEA-0349",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 3,
+    "retention_memory": 2,
+    "falsifiability": 4
+   },
+   "weighted": 2.8
+  },
+  {
+   "idea_id": "IDEA-0391",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 3,
+    "retention_memory": 2,
+    "falsifiability": 4
+   },
+   "weighted": 2.8
+  },
+  {
+   "idea_id": "IDEA-0439",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 3,
+    "retention_memory": 2,
+    "falsifiability": 4
+   },
+   "weighted": 2.8
+  },
+  {
+   "idea_id": "IDEA-0204",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 2,
+    "falsifiability": 4
+   },
+   "weighted": 2.8
+  },
+  {
+   "idea_id": "IDEA-0189",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 3
+   },
+   "weighted": 2.8
+  },
+  {
+   "idea_id": "IDEA-0240",
+   "scores": {
+    "novel_interaction": 2,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 4,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.8
+  },
+  {
+   "idea_id": "IDEA-0389",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 2,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 2.75
+  },
+  {
+   "idea_id": "SUR-0072",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 2,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 2.75
+  },
+  {
+   "idea_id": "IDEA-0424",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 2,
+    "efficiency": 3,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 2.75
+  },
+  {
+   "idea_id": "IDEA-0440",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 2,
+    "efficiency": 3,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 2.75
+  },
+  {
+   "idea_id": "SUR-0014",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 2,
+    "efficiency": 3,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 2.75
+  },
+  {
+   "idea_id": "IDEA-0080",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 4,
+    "generalization": 1,
+    "efficiency": 2,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.75
+  },
+  {
+   "idea_id": "IDEA-0051",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 2,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.75
+  },
+  {
+   "idea_id": "IDEA-0055",
+   "scores": {
+    "novel_interaction": 4,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 2,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.75
+  },
+  {
+   "idea_id": "IDEA-0006",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 2,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.7
+  },
+  {
+   "idea_id": "IDEA-0026",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 2,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.7
+  },
+  {
+   "idea_id": "IDEA-0469",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.7
+  },
+  {
+   "idea_id": "IDEA-0212",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 2,
+    "retention_memory": 3,
+    "falsifiability": 3
+   },
+   "weighted": 2.7
+  },
+  {
+   "idea_id": "IDEA-0001",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.7
+  },
+  {
+   "idea_id": "IDEA-0023",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.7
+  },
+  {
+   "idea_id": "IDEA-0247",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.7
+  },
+  {
+   "idea_id": "IDEA-0173",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.7
+  },
+  {
+   "idea_id": "IDEA-0252",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 2,
+    "retention_memory": 2,
+    "falsifiability": 4
+   },
+   "weighted": 2.65
+  },
+  {
+   "idea_id": "SUR-0058",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 2,
+    "retention_memory": 2,
+    "falsifiability": 4
+   },
+   "weighted": 2.65
+  },
+  {
+   "idea_id": "SUR-0011",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 2,
+    "math_coherence": 2,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 3,
+    "falsifiability": 3
+   },
+   "weighted": 2.65
+  },
+  {
+   "idea_id": "IDEA-0233",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 2,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.65
+  },
+  {
+   "idea_id": "IDEA-0301",
+   "scores": {
+    "novel_interaction": 2,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.65
+  },
+  {
+   "idea_id": "IDEA-0013",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 2,
+    "retention_memory": 1,
+    "falsifiability": 3
+   },
+   "weighted": 2.65
+  },
+  {
+   "idea_id": "IDEA-0031",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 3
+   },
+   "weighted": 2.65
+  },
+  {
+   "idea_id": "IDEA-0458",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 2,
+    "math_coherence": 3,
+    "generalization": 3,
+    "efficiency": 2,
+    "retention_memory": 2,
+    "falsifiability": 4
+   },
+   "weighted": 2.6
+  },
+  {
+   "idea_id": "IDEA-0478",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 2,
+    "math_coherence": 2,
+    "generalization": 2,
+    "efficiency": 3,
+    "retention_memory": 4,
+    "falsifiability": 3
+   },
+   "weighted": 2.6
+  },
+  {
+   "idea_id": "IDEA-0460",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 2,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 2,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 2.55
+  },
+  {
+   "idea_id": "SUR-0013",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 2,
+    "math_coherence": 2,
+    "generalization": 2,
+    "efficiency": 3,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 2.55
+  },
+  {
+   "idea_id": "SUR-0060",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 3,
+    "generalization": 2,
+    "efficiency": 2,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.55
+  },
+  {
+   "idea_id": "IDEA-0024",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 2,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.55
+  },
+  {
+   "idea_id": "IDEA-0317",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 2,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.55
+  },
+  {
+   "idea_id": "IDEA-0471",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 2,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.55
+  },
+  {
+   "idea_id": "SUR-0025",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 2,
+    "math_coherence": 2,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 2,
+    "falsifiability": 3
+   },
+   "weighted": 2.55
+  },
+  {
+   "idea_id": "IDEA-0481",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 2,
+    "efficiency": 2,
+    "retention_memory": 2,
+    "falsifiability": 4
+   },
+   "weighted": 2.5
+  },
+  {
+   "idea_id": "IDEA-0345",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 2,
+    "math_coherence": 2,
+    "generalization": 3,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.5
+  },
+  {
+   "idea_id": "IDEA-0190",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 2,
+    "math_coherence": 2,
+    "generalization": 2,
+    "efficiency": 4,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.5
+  },
+  {
+   "idea_id": "IDEA-0436",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 3,
+    "math_coherence": 2,
+    "generalization": 2,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 3
+   },
+   "weighted": 2.5
+  },
+  {
+   "idea_id": "IDEA-0196",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 2,
+    "math_coherence": 2,
+    "generalization": 2,
+    "efficiency": 3,
+    "retention_memory": 2,
+    "falsifiability": 4
+   },
+   "weighted": 2.45
+  },
+  {
+   "idea_id": "IDEA-0464",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 2,
+    "math_coherence": 2,
+    "generalization": 2,
+    "efficiency": 2,
+    "retention_memory": 3,
+    "falsifiability": 4
+   },
+   "weighted": 2.4
+  },
+  {
+   "idea_id": "SUR-0039",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 2,
+    "math_coherence": 2,
+    "generalization": 2,
+    "efficiency": 2,
+    "retention_memory": 2,
+    "falsifiability": 3
+   },
+   "weighted": 2.25
+  },
+  {
+   "idea_id": "IDEA-0364",
+   "scores": {
+    "novel_interaction": 3,
+    "learnability": 2,
+    "math_coherence": 2,
+    "generalization": 2,
+    "efficiency": 2,
+    "retention_memory": 1,
+    "falsifiability": 4
+   },
+   "weighted": 2.2
+  },
+  {
+   "idea_id": "IDEA-0357",
+   "scores": {
+    "novel_interaction": 2,
+    "learnability": 2,
+    "math_coherence": 2,
+    "generalization": 2,
+    "efficiency": 3,
+    "retention_memory": 1,
+    "falsifiability": 3
+   },
+   "weighted": 2.1
+  }
+ ],
+ "k_top100": [
+  "IDEA-0405",
+  "IDEA-0449",
+  "IDEA-0186",
+  "IDEA-0130",
+  "IDEA-0246",
+  "IDEA-0451",
+  "IDEA-0435",
+  "IDEA-0395",
+  "IDEA-0243",
+  "IDEA-0400",
+  "IDEA-0402",
+  "IDEA-0043",
+  "IDEA-0197",
+  "IDEA-0084",
+  "IDEA-0409",
+  "IDEA-0274",
+  "IDEA-0322",
+  "IDEA-0227",
+  "IDEA-0224",
+  "IDEA-0399",
+  "IDEA-0285",
+  "IDEA-0326",
+  "SUR-0008",
+  "IDEA-0183",
+  "IDEA-0207",
+  "IDEA-0466",
+  "IDEA-0280",
+  "IDEA-0454",
+  "IDEA-0109",
+  "IDEA-0175",
+  "IDEA-0407",
+  "IDEA-0472",
+  "IDEA-0387",
+  "SUR-0019",
+  "IDEA-0160",
+  "IDEA-0110",
+  "IDEA-0129",
+  "IDEA-0131",
+  "IDEA-0376",
+  "IDEA-0463",
+  "IDEA-0071",
+  "IDEA-0462",
+  "IDEA-0386",
+  "IDEA-0261",
+  "IDEA-0181",
+  "IDEA-0331",
+  "IDEA-0143",
+  "IDEA-0416",
+  "IDEA-0228",
+  "IDEA-0410",
+  "IDEA-0305",
+  "IDEA-0248",
+  "IDEA-0446",
+  "IDEA-0171",
+  "IDEA-0187",
+  "IDEA-0194",
+  "IDEA-0479",
+  "IDEA-0192",
+  "IDEA-0264",
+  "IDEA-0151",
+  "IDEA-0457",
+  "IDEA-0329",
+  "IDEA-0447",
+  "SUR-0068",
+  "IDEA-0232",
+  "IDEA-0172",
+  "SUR-0069",
+  "IDEA-0225",
+  "IDEA-0057",
+  "IDEA-0010",
+  "IDEA-0222",
+  "IDEA-0148",
+  "IDEA-0427",
+  "IDEA-0450",
+  "IDEA-0411",
+  "IDEA-0428",
+  "IDEA-0453",
+  "SUR-0047",
+  "IDEA-0483",
+  "IDEA-0182",
+  "IDEA-0250",
+  "SUR-0036",
+  "IDEA-0229",
+  "IDEA-0404",
+  "IDEA-0489",
+  "IDEA-0202",
+  "IDEA-0437",
+  "SUR-0021",
+  "IDEA-0198",
+  "IDEA-0384",
+  "IDEA-0176",
+  "IDEA-0444",
+  "IDEA-0445",
+  "IDEA-0465",
+  "IDEA-0271",
+  "IDEA-0383",
+  "IDEA-0034",
+  "IDEA-0035",
+  "IDEA-0125",
+  "IDEA-0102"
+ ],
+ "k_top30": [
+  {
+   "idea_id": "IDEA-0405",
+   "name": "Concept-Permanence Retention Operator",
+   "justification": "Retention becomes a learned operator trained on (absence-gap, utility-at-return) events - a complete, cheap promote/revoke loop that IS a memory policy, with the cleanest falsification design in the subset."
+  },
+  {
+   "idea_id": "IDEA-0449",
+   "name": "Lineage-Committed Memory Lifetimes",
+   "justification": "Solved problems are committed to cost-profiled stores (effector/memory/plasma) by an outcome-trained commitment network - memory allocation becomes a learnable lifecycle with an explicit total-cost test."
+  },
+  {
+   "idea_id": "IDEA-0186",
+   "name": "Growth-Tested Sufficient Statistics",
+   "justification": "Exponential-family state diagnoses itself: closed-form updates, score-test statistic recruitment, retirement of dead parameters - statistically grounded, cheap, and the detection/false-recruit test is decisive."
+  },
+  {
+   "idea_id": "IDEA-0130",
+   "name": "Gist-Exception Online Splitter",
+   "justification": "Online L+S split with a router threshold learned from downstream utility keeps the bulk predictable and exceptions sharp at RLS-level cost; crisp 95/5 low-rank-plus-anomaly test."
+  },
+  {
+   "idea_id": "IDEA-0246",
+   "name": "Meta-Predicted Error Surprise",
+   "justification": "Surprise redefined as unpredictability of the error itself by a learned meta-model, so habituated biases stop teaching - a genuinely new gate with a decisive bias-injection/removal test."
+  },
+  {
+   "idea_id": "IDEA-0451",
+   "name": "Validated Tolerance Non-Response Learning",
+   "justification": "Learned NOT-learning: persistent, generatively validated non-response signatures remove irrelevant inputs from future learning, trading bounded risk for large compute savings."
+  },
+  {
+   "idea_id": "IDEA-0435",
+   "name": "Dormancy-Consolidation Memory States",
+   "justification": "Learned dormancy with cue-armed reactivation gives near-zero-cost retention without replay or retraining; policy trained on future-utility statistics, judged against LRU at fixed memory."
+  },
+  {
+   "idea_id": "IDEA-0395",
+   "name": "Calibration-Triggered Rule Specialization",
+   "justification": "Rules carry conjugate posteriors and specialize only on calibration drift - structure change gets a principled statistical trigger with an adaptation-lag falsification."
+  },
+  {
+   "idea_id": "IDEA-0243",
+   "name": "Fallibility-Aware Self-Distillation",
+   "justification": "Student predicts the teacher's future error and later uses it as a trust weight - distills calibrated reliability rather than only representations, at the cost of one small head."
+  },
+  {
+   "idea_id": "IDEA-0400",
+   "name": "Composition-Failure Type Lattice Induction",
+   "justification": "The is-a lattice is induced from the learner's own composition failures under a success-preservation constraint - structural error signal, cheap growth, clean pre-emption test."
+  },
+  {
+   "idea_id": "IDEA-0402",
+   "name": "Learned Commutation License Algebra",
+   "justification": "Order-invariance licenses with context guards are the learnable unit of algebra; evidence accumulates, counterexamples demote - an induced rewrite system tested by planted commuting pairs."
+  },
+  {
+   "idea_id": "IDEA-0043",
+   "name": "Trace-Vault Offline Local Solves",
+   "justification": "Standing staleness-weighted local ridge solves on idle cycles, installed only when a live probe confirms improvement - well-specified reuse of idle compute with a drift benchmark."
+  },
+  {
+   "idea_id": "IDEA-0197",
+   "name": "Error-Driven Quotient Partition States",
+   "justification": "Partition refinement/merge driven by outcome purity and KL-agreement tests - a complete online state-abstraction loop grown from raw streams, verified by ARI against planted classes."
+  },
+  {
+   "idea_id": "IDEA-0084",
+   "name": "Residual-Grown Koopman Eigenbasis",
+   "justification": "Spectral completion is the only learning event: frozen-on-admission eigenfunctions with residual-gated growth; the admission-count test on a two-timescale oscillator is unusually decisive."
+  },
+  {
+   "idea_id": "IDEA-0409",
+   "name": "Counterfactual-Validated Behavior Distillation",
+   "justification": "Explicit rules are promoted only on interventional agreement, not fit - distillation becomes causal validation with a spurious-pass-rate falsification."
+  },
+  {
+   "idea_id": "IDEA-0274",
+   "name": "Interface-Front Rule Learning",
+   "justification": "Learning fires only at interface fronts where a rule's consequences are observable, and the falsification honestly demands failure on bulk transforms - mechanistic specificity you can check."
+  },
+  {
+   "idea_id": "IDEA-0322",
+   "name": "Fisher-Scaled Local Plasticity",
+   "justification": "A continuously updated Fisher proxy scales per-parameter plasticity with drift-triggered anchoring - one line of math integrating optimization and consolidation, cheap and testable."
+  },
+  {
+   "idea_id": "IDEA-0227",
+   "name": "Codebook-Bounded Positive Prediction",
+   "justification": "Predictive-information learning without negatives via a co-evolving codebook whose cross-entropy MI is directly computable - cheap, simple, sharp information-recovery test."
+  },
+  {
+   "idea_id": "IDEA-0224",
+   "name": "Minimal-Correction World Models",
+   "justification": "Observations enter only as explicitly penalized corrections, forcing the transition model to internalize dynamics; the correction stream is a legible learning-focus signal (wind-spike test)."
+  },
+  {
+   "idea_id": "IDEA-0399",
+   "name": "Probe-Then-Merge Behavior Grammar",
+   "justification": "Grammar growth is driven by designed probe actions whose outcomes select among candidate merges - the environment becomes the oracle, tested by steps-to-convergence."
+  },
+  {
+   "idea_id": "IDEA-0285",
+   "name": "Controlled Sparse-Observable Operator Library",
+   "justification": "Residual-gated observable dictionary growth with regime changes as sparse operator-support edits - a self-extending Koopman/SINDy library with a mid-episode regime test."
+  },
+  {
+   "idea_id": "IDEA-0326",
+   "name": "Conditional-Independence Discovery Learning",
+   "justification": "Conditional-independence tests are atomic knowledge events that re-parameterize the forward computation; principled GCM trigger, timestamped graph events, graph-F1 falsification."
+  },
+  {
+   "idea_id": "SUR-0008",
+   "name": "Surprise-Checkpointed Sensitivity Store",
+   "justification": "Event-driven piecewise-constant eligibility with error-integral stitching is a real memory-compaction scheme over e-prop, tested at equal memory on sparse-event tasks."
+  },
+  {
+   "idea_id": "IDEA-0183",
+   "name": "Prototype-Plus-Error-Archetype Codes",
+   "justification": "Recurring residuals become reusable corrective concepts (archetypes) rather than stored items - cheap per-class taxonomy with known-confusion-mode recovery."
+  },
+  {
+   "idea_id": "IDEA-0207",
+   "name": "Recurrence-Grown Substitution Part Codes",
+   "justification": "Grammar induction whose rules are admitted by outcome predictiveness, not frequency - compression becomes a live predictive representation (planted-motif vs decoy test)."
+  },
+  {
+   "idea_id": "IDEA-0466",
+   "name": "Novelty-Trophic Pruning Schedule",
+   "justification": "Connections survive on recent novelty credit, not magnitude - preserves adaptive capacity over habit strength, tested by adaptation speed after pruning."
+  },
+  {
+   "idea_id": "IDEA-0280",
+   "name": "Proximal-Term Monotone Knowledge Addition",
+   "justification": "Knowledge acquisition = adding frozen monotone operator terms with certified-unique composite fixed points - forgetting is structurally impossible; tested on permuted-MNIST."
+  },
+  {
+   "idea_id": "IDEA-0454",
+   "name": "Wound Closure Self-Repair",
+   "justification": "Damage triggers rim-organized migration and duplication restoring coverage without any data replay - repair as retention, with a 30%-deletion error-bound test."
+  },
+  {
+   "idea_id": "IDEA-0109",
+   "name": "Audited Offline Restructuring Passes",
+   "justification": "Offline passes restructure the store via audited structural edits rather than replaying samples - a distinct consolidation channel with a size-cut/degradation test."
+  },
+  {
+   "idea_id": "IDEA-0175",
+   "name": "Append-Only Residual Concept Codebook",
+   "justification": "Codewords frozen at birth make interference impossible by construction; monotone concept growth traded against revision correctness, tested by NMI parity with online k-means."
+  }
+ ],
+ "promotion_flags": [
+  {
+   "idea_id": "IDEA-0155",
+   "reason": "Ablation-Measured Utility Retention: measures each memory item's importance by realized ablation effects rather than predicting it - the direct rival to my #1 (IDEA-0405's predicted permanence) and to the whole learned-retention cluster; outside the subset it should have competed for top-30."
+  },
+  {
+   "idea_id": "IDEA-0136",
+   "reason": "Reuse-Fit Class Decay Curves: forgetting as compression along learned per-class decay curves collapsing into centroids - same memory-economics family as my #2/#7 (lineage lifetimes, dormancy); a full lifecycle policy in 30 words."
+  },
+  {
+   "idea_id": "IDEA-0141",
+   "reason": "Hindsight-Tuned Gist Budget: a fixed bit budget split between durable gist and perishable details, tuned from hindsight utility - peer competitor to IDEA-0130 (#4) on learned memory-budget allocation."
+  },
+  {
+   "idea_id": "IDEA-0158",
+   "reason": "Age-Stratified Resolution Cascade: items re-encoded into coarser summaries as they age by learned residual usefulness - same retention-vs-compute trade as my #7, likely a top-30 peer."
+  },
+  {
+   "idea_id": "IDEA-0072",
+   "reason": "MDL Event-Gated Structure Growth: every structural event (split/merge/add/delete) scored by exact two-part codelength - the natural rival to the structure-growth entries in my top 30 (IDEA-0400, IDEA-0407 family)."
+  },
+  {
+   "idea_id": "IDEA-0063",
+   "reason": "Parse-Failure Grammar Growth: parse failures force rule creation at the failure site; ambiguity drives merges - a structural-failure learning signal parallel to IDEA-0207 (#25) and IDEA-0400 (#10)."
+  },
+  {
+   "idea_id": "IDEA-0085",
+   "reason": "Learned Operator Composition Algebra: a learned composition law synthesizes composite operators on demand - competes directly with IDEA-0402 (#11) on learned algebraic composition knowledge."
+  },
+  {
+   "idea_id": "IDEA-0088",
+   "reason": "Counterexample-Grown Constraint Set: knowledge is a constraint set grown exclusively from solver counterexamples - the constraint-growth counterpart of IDEA-0400's failure-driven lattice; deserves comparison."
+  },
+  {
+   "idea_id": "IDEA-0238",
+   "reason": "Granger-Gated Structure Growth: Granger-style causal statistics add/prune unit connections - a statistically principled structural trigger rivaling IDEA-0326 (#22) and IDEA-0384."
+  },
+  {
+   "idea_id": "IDEA-0344",
+   "reason": "Lazy Dual-Averaging Consolidation: sparse per-example evidence accumulates in a dual accumulator with occasional closed-form master solves - lazy-consolidation mechanism adjacent to my #12 (Trace-Vault offline solves)."
+  }
+ ],
+ "reviewer": "TEAM-K"
+}

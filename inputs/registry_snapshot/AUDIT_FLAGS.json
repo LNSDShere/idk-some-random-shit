@@ -1,0 +1,75 @@
+{
+  "source": "Days 1-5 INITIAL audits. REVIEW-A: audits/DUPLICATE_AND_NOVELTY_AUDIT.md (duplicate/novelty). REVIEW-B: audits/PRIOR_ART_AND_NOVELTY_AUDIT.md (prior art). REVIEW-C: AGENT_REPORTS/REVIEW-C_MATH_COST_AUDIT.md (math validity / hidden costs). Registry statuses are intentionally unchanged: these flags are inputs to the Days 6-9 screening funnel (deduplicate-and-audit step of the selection funnel). Reviewer disagreements are preserved verbatim in their reports.",
+  "renamed_duplicates_confirmed": [
+    {"prov": ["TEAM02A-34", "TEAM02B-28"], "verdict": "RD (near-true)", "note": "online behavioral-equivalence quotienting of a transition model as the learning event (REVIEW-A cluster 1)"},
+    {"prov": ["TEAM03A-06", "TEAM03A-28"], "verdict": "RD", "note": "both train associative-memory encoding from retrieval/readout error (REVIEW-A cluster 2; TEAM-03A self-flag confirmed)"},
+    {"prov": ["TEAM10A-10", "TEAM10B-01"], "verdict": "RD", "note": "error-triggered clonal expansion of the responsible population member (REVIEW-A cluster 3)"},
+    {"prov": ["TEAM07-11", "TEAM07-25"], "verdict": "RD (borderline strength)", "note": "per-example adaptive information statistic scales/triggers identical update (REVIEW-A cluster 4; TEAM-07 self-flag confirmed)"}
+  ],
+  "renamed_duplicate_probable": [
+    {"prov": ["TEAM02A-24", "TEAM07-12"], "note": "structural events admitted by description-length accounting (REVIEW-A cluster 5)"}
+  ],
+  "borderline_pairs": [
+    {"prov": ["TEAM07-03", "TEAM07-18"], "note": "per-edge MI-vs-capacity economy, different plastic object (cluster 6)"},
+    {"prov": ["TEAM03A-09", "TEAM03A-14"], "note": "novelty-gated writes, different novelty estimator (cluster 7)"},
+    {"prov": ["TEAM03A-08", "TEAM03A-19"], "note": "learned forgetting policy, different substrate (cluster 8)"},
+    {"prov": ["TEAM03A-15", "TEAM03A-23"], "note": "bits-saved growth economy, different structure object (cluster 9)"},
+    {"prov": ["TEAM03B-07", "TEAM03A-05"], "note": "learned-dosage interference controller shape (cluster 10)"},
+    {"prov": ["TEAM01A-10", "TEAM01B-06"], "note": "learned credit-variance plasticity gates (cluster 12)"},
+    {"prov": ["TEAM01A-15", "TEAM01B-17"], "note": "outcome-supervised learned credit gates (cluster 13)"},
+    {"prov": ["TEAM01A-22", "TEAM01B-03"], "note": "same probe machinery, different use (cluster 14)"},
+    {"prov": ["TEAM01A-21", "TEAM02A-23"], "note": "identical sampled-Shapley estimator, different consumer (cluster 17)"},
+    {"prov": ["TEAM04A-05", "TEAM09B-03"], "note": "learned commutation algebra, different semantics (cluster 18)"},
+    {"prov": ["TEAM04A-22", "TEAM04B-27"], "note": "order-only states, different readout (cluster 26; found by REVIEW-A catalog pass, not self-flagged)"},
+    {"prov": ["TEAM02B-20", "TEAM04A-21"], "note": "exponential-family sufficient-statistic accumulation (cluster 27; found by REVIEW-A)"},
+    {"prov": ["TEAM08A-01", "TEAM08A-02"], "note": "multiplicative-weights mass reallocation at synapse (cluster 28; TEAM-08A report missed this pair - REVIEW-A finding)"},
+    {"prov": ["TEAM08A-09", "TEAM01A-24"], "note": "low-dimensional perturbation basis for ZO estimation (cluster 29)"},
+    {"prov": ["TEAM01B-22", "TEAM01B-20"], "note": "per-layer stochastic search over weight deltas (cluster 33)"},
+    {"prov": ["TEAM10C-18", "TEAM10C-19"], "note": "survival-economy elimination, different schedule statistic (cluster 36)"},
+    {"prov": ["TEAM10E-01", "TEAM10E-02"], "note": "idempotent-addition exploitation (cluster 39)"},
+    {"prov": ["TEAM02A-37", "TEAM02B-06"], "note": "constraint-set growth from solver-world mismatch (cluster 43)"},
+    {"prov": ["TEAM06A-22", "TEAM06A-04"], "note": "EqProp-family two-phase contrastive; REVIEW-A DISAGREES with TEAM-06A's preferred merge and keeps both (cluster 49)"}
+  ],
+  "behavioral_equivalence_family": {
+    "prov": ["TEAM02A-34", "TEAM02B-28", "TEAM10E-03", "TEAM09A-21"],
+    "note": "bisimulation/coalgebra/epsilon-machine family - at most 3 distinct mechanisms at mechanism granularity (REVIEW-A cluster 40)"
+  },
+  "disguised_renaming": [
+    {"prov": "TEAM10D-07", "note": "leaky RLS restated (REVIEW-A)"},
+    {"prov": "TEAM05-24", "note": "CNP-class amortized prediction; conditional neural process prior art missing (REVIEW-A)"},
+    {"prov": "TEAM06B-03", "note": "verbatim MRAC law (REVIEW-A)"}
+  ],
+  "prior_art_missing_credit": [
+    {"idea": "IDEA-0027", "note": "must credit target-propagation decoders (Bengio 2015 / LDRP) - REVIEW-B"},
+    {"idea": "IDEA-0016", "note": "per-edge learned credit = DNI/synthetic gradients (Jaderberg 2017) - REVIEW-B"},
+    {"idea": "IDEA-0113", "note": "Boltzmann-machine posterior-sampling lineage (1985) - REVIEW-B"},
+    {"idea": "IDEA-0136", "note": "half-life regression / spaced repetition (Settles & Meeder 2016) - REVIEW-B"},
+    {"idea": "IDEA-0418", "note": "Gardenfors Conceptual Spaces (2000) - REVIEW-B"}
+  ],
+  "math_incoherent": [
+    {"idea": "IDEA-0077", "note": "Joule-Heat Conductance Learning: interior-edge error undefined; credit problem assumed away; cost understated ~100x (REVIEW-C)"},
+    {"idea": "IDEA-0480", "note": "Pneumatic Delay-Coincidence Learner: feedback-pulse routing undefined for feedforward graphs (REVIEW-C)"}
+  ],
+  "math_cannot_learn": [
+    {"idea": "IDEA-0016", "note": "Learned Relay Automaton Credit: relay distribution undefined; O(E)-param RL from one scalar outcome (REVIEW-C; also REVIEW-B missing-credit)"},
+    {"idea": "IDEA-0054", "note": "Maxwell Demon Information Ratchet: sign-gated random search with decorative bookkeeping (REVIEW-C)"},
+    {"idea": "IDEA-0346", "note": "Counterfactual Regret Parameter Play: no plausible convergence beyond toys (REVIEW-C)"}
+  ],
+  "hidden_cost_top": [
+    {"idea": "IDEA-0318", "note": "per-message entropy pricing unmeasurable; claimed 1.3x, realistic 10-100x (REVIEW-C)"},
+    {"idea": "IDEA-0128", "note": "per-trace decay bookkeeping O(T*d)/step vs claimed O(d*r) (REVIEW-C)"},
+    {"idea": "IDEA-0484", "note": "O(d^3) closure + d^2 persistent memory vs claimed O(k^2) (REVIEW-C)"}
+  ],
+  "exclusion_flag_disagreements": [
+    {"idea": "IDEA-0269", "note": "REVIEW-C: hebbian-only exclusion flag applies"},
+    {"idea": "IDEA-0333", "note": "REVIEW-C: exclusion-flag review needed"},
+    {"idea": "IDEA-0430", "note": "REVIEW-C: exclusion-flag review needed"},
+    {"idea": "IDEA-0241", "note": "REVIEW-C: exclusion-flag review needed"}
+  ],
+  "reviewer_estimates": {
+    "entry_level_distinct_of_500": "approx 486 (range 480-491) after honest merges - REVIEW-A",
+    "mechanism_granularity": "approx 415 +/- 20 fundamentally different mechanisms due to ~10 over-fragmented horizontal families - REVIEW-A",
+    "days_6_9_recommendation": "REVIEW-C: gate screening on 'is the learning signal computable?'; REVIEW-A: archive 4 confirmed pairs, annotate 20 borderlines + horizontal families, audit the 88-entry surplus"
+  },
+  "citation_repair_note": "TEAM-01A entries used short-form citation brackets '[high]' instead of the spec form. Expanded deterministically at merge time to '[citation confidence: ...]'; hygiene issue flagged by REVIEW-B. Verified by codepoint inspection: no truncation, only abbreviation."
+}

@@ -1,0 +1,112 @@
+{
+  "missing_credit": [
+    {
+      "idea_id": "IDEA-0027",
+      "prov_id": "TEAM01B-07",
+      "claimed_prior_art": "target-propagation decoders (Bengio 2015 / LDRP) - REVIEW-B flag",
+      "verdict": "VERIFIED_WITH_CORRECTION",
+      "corrected_attribution": "Credited prior art: target propagation - layer-local inverse/generator maps that supply layer targets by reconstruction instead of transported gradients - Bengio et al., 'Towards Biologically Plausible Deep Learning' (arXiv:1502.04156, 2015) and Lee, Zhang, Fischer & Bengio, 'Difference Target Propagation' (ECML PKDD 2015, DOI 10.1007/978-3-319-23528-8_31; arXiv:1412.7525). Chained local reconstruction targets as the credit channel are therefore not new; the correct DTP author list is Lee, Zhang, Fischer & Bengio (the TEAM-01B report's 'Saatchi, Hu' are not authors - 'Saatchi' is plausibly a corruption of 'Saizheng' Zhang), and REVIEW-B's unexpanded 'LDRP' label should be replaced by these two exact references. Potentially distinct: rank-budgeted backward fidelity (chained decoders with explicit rank budgets controlling the credit channel), which neither TP nor DTP has; the entry should rest its delta on that mechanism, not on chained reconstruction itself.",
+      "sources": [
+        {"title": "Towards Biologically Plausible Deep Learning", "authors": ["Yoshua Bengio", "Dong-Hyun Lee", "Jorg Bornschein", "Thomas Mesnard", "Zhouhan Lin"], "year": 2015, "venue": "arXiv preprint arXiv:1502.04156", "url": "https://arxiv.org/abs/1502.04156"},
+        {"title": "Difference Target Propagation", "authors": ["Dong-Hyun Lee", "Saizheng Zhang", "Asja Fischer", "Yoshua Bengio"], "year": 2015, "venue": "ECML PKDD 2015, Lecture Notes in Computer Science (DOI 10.1007/978-3-319-23528-8_31)", "url": "https://doi.org/10.1007/978-3-319-23528-8_31"},
+        {"title": "Difference Target Propagation (arXiv version)", "authors": ["Dong-Hyun Lee", "Saizheng Zhang", "Asja Fischer", "Yoshua Bengio"], "year": 2015, "venue": "arXiv preprint arXiv:1412.7525", "url": "https://arxiv.org/abs/1412.7525"}
+      ]
+    },
+    {
+      "idea_id": "IDEA-0016",
+      "prov_id": "TEAM01A-18",
+      "claimed_prior_art": "per-edge learned credit = DNI/synthetic gradients (Jaderberg 2017) - REVIEW-B flag",
+      "verdict": "VERIFIED",
+      "corrected_attribution": "Credited prior art: Decoupled Neural Interfaces / synthetic gradients - Jaderberg et al., 'Decoupled Neural Interfaces using Synthetic Gradients' (ICML 2017, PMLR v70; arXiv:1608.05343) - which already learns, at every network interface, a local module that emits credit (synthetic gradients) without backprop transport; a per-edge relay cell with a learned passing rule is DNI instantiated at edge granularity, so the claim 'prior local rules fix the relay as identity, transpose, or random' is false as stated. Potentially distinct: the relay rule space is an explicit automaton (retain/transform state semantics) trained by outcome reinforcement rather than by gradient descent on synthetic-gradient reconstruction losses; no policy-gradient-trained automaton relay was found, and the entry should keep only that delta (REVIEW-C's separate 'cannot learn' flag is unaffected by this attribution fix).",
+      "sources": [
+        {"title": "Decoupled Neural Interfaces using Synthetic Gradients", "authors": ["Max Jaderberg", "Wojciech Marian Czarnecki", "Simon Osindero", "Oriol Vinyals", "Alex Graves", "David Silver", "Koray Kavukcuoglu"], "year": 2017, "venue": "ICML 2017, Proceedings of Machine Learning Research v70 (published 2017-07-17)", "url": "https://proceedings.mlr.press/v70/jaderberg17a.html"},
+        {"title": "Decoupled Neural Interfaces using Synthetic Gradients (arXiv version)", "authors": ["Max Jaderberg", "Wojciech Marian Czarnecki", "Simon Osindero", "Oriol Vinyals", "Alex Graves", "David Silver", "Koray Kavukcuoglu"], "year": 2016, "venue": "arXiv preprint arXiv:1608.05343", "url": "https://arxiv.org/abs/1608.05343"}
+      ]
+    },
+    {
+      "idea_id": "IDEA-0113",
+      "prov_id": "TEAM02A-05",
+      "claimed_prior_art": "Boltzmann-machine posterior-sampling lineage (Ackley, Hinton & Sejnowski 1985) - REVIEW-B flag",
+      "verdict": "VERIFIED",
+      "corrected_attribution": "Credited prior art: the Boltzmann machine - Ackley, Hinton & Sejnowski, 'A Learning Algorithm for Boltzmann Machines' (Cognitive Science 9(1):147-169, 1985, DOI 10.1016/S0364-0213(85)80012-4) - which already defines learning as Gibbs/posterior sampling over a stochastic coupled-unit network, the direct ancestor of 'training as thermalization'; the entry's thermodynamic/Ising/annealing hardware citations stand but the 1985 BM ancestor must be added. Potentially distinct: positioning the substrate as the posterior-over-parameters learner itself (successive data blocks re-biasing the stationary distribution over weights) rather than as an optimizer or inference sampler; state that delta explicitly against BM learning.",
+      "sources": [
+        {"title": "A Learning Algorithm for Boltzmann Machines", "authors": ["David H. Ackley", "Geoffrey E. Hinton", "Terrence J. Sejnowski"], "year": 1985, "venue": "Cognitive Science 9(1):147-169 (DOI 10.1016/S0364-0213(85)80012-4)", "url": "https://doi.org/10.1016/s0364-0213(85)80012-4"}
+      ]
+    },
+    {
+      "idea_id": "IDEA-0136",
+      "prov_id": "TEAM03A-19",
+      "claimed_prior_art": "half-life regression / spaced repetition (Settles & Meeder 2016) - REVIEW-B flag",
+      "verdict": "VERIFIED",
+      "corrected_attribution": "Credited prior art: half-life regression - Settles & Meeder, 'A Trainable Spaced Repetition Model for Language Learning' (ACL 2016, DOI 10.18653/v1/P16-1174) - which fits parametric decay half-lives from realized recall statistics per item, i.e., the core move of 'fitting decay-curve parameters from observed future reuse'; per-class decay curves are HLR pooled to the class level, on top of the already-cited Ebbinghaus (1885) forgetting-curve lineage. Potentially distinct: the strength floor that triggers structural compression of decayed traces into class centroids (forgetting as lossy compression); HLR schedules reviews but never collapses structure, so the entry should keep that floor-collapse mechanism as its delta.",
+      "sources": [
+        {"title": "A Trainable Spaced Repetition Model for Language Learning", "authors": ["Burr Settles", "Brendan Meeder"], "year": 2016, "venue": "Proceedings of ACL 2016 (Volume 1: Long Papers), DOI 10.18653/v1/P16-1174", "url": "https://aclanthology.org/P16-1174/"},
+        {"title": "A Trainable Spaced Repetition Model for Language Learning (Crossref record)", "authors": ["Burr Settles", "Brendan Meeder"], "year": 2016, "venue": "ACL 2016", "url": "https://doi.org/10.18653/v1/p16-1174"}
+      ]
+    },
+    {
+      "idea_id": "IDEA-0418",
+      "prov_id": "TEAM09A-16",
+      "claimed_prior_art": "Gärdenfors Conceptual Spaces (2000) - REVIEW-B flag",
+      "verdict": "VERIFIED",
+      "corrected_attribution": "Credited prior art: Gärdenfors, 'Conceptual Spaces: The Geometry of Thought' (MIT Press, 2000, DOI 10.7551/mitpress/2076.001.0001), which makes cross-category convexity of concept regions the governing geometric axiom of a conceptual space; making convexity the training objective is the direct operationalization of that axiom, and the cited metric-learning line (Xing et al. 2002; Weinberger & Saul 2009) supplies only the parameterization, not the convexity objective. Potentially distinct: jointly estimating a single reusable metric tensor from many concepts by optimizing a convexity-violation energy - Gärdenfors posits convexity as an axiom but never fits the geometry from data; state the delta as estimation-not-axiom plus the one-shot new-concept payoff.",
+      "sources": [
+        {"title": "Conceptual Spaces: The Geometry of Thought", "authors": ["Peter Gärdenfors"], "year": 2000, "venue": "MIT Press, Cambridge, MA (DOI 10.7551/mitpress/2076.001.0001)", "url": "https://doi.org/10.7551/mitpress/2076.001.0001"},
+        {"title": "Conceptual Spaces: The Geometry of Thought; Peter Gärdenfors; MIT Press, Cambridge, MA, 2000 (book review confirming full title/publisher/year)", "authors": ["Peter C.M. Molenaar"], "year": 2001, "venue": "Acta Psychologica (DOI 10.1016/S0001-6918(00)00067-6)", "url": "https://doi.org/10.1016/s0001-6918(00)00067-6"}
+      ]
+    }
+  ],
+  "review_b_unverified": [
+    {
+      "citation_as_stated": "Neural Lyapunov Control (Chang, Ro & Kwak, 2019) [registry IDEA-0283, TEAM06B-04; REVIEW-B §3 row 9, UNVERIFIED]",
+      "verdict": "VERIFIED_WITH_CORRECTION",
+      "sources": [
+        {"title": "Neural Lyapunov Control", "authors": ["Ya-Chien Chang", "Nima Roohi", "Sicun Gao"], "year": 2019, "venue": "Advances in Neural Information Processing Systems 32 (NeurIPS 2019), paper hash 2647c1dba23bc0e0f9cdf75339e120d2", "url": "https://papers.nips.cc/paper_files/paper/2019/hash/2647c1dba23bc0e0f9cdf75339e120d2-Abstract.html"},
+        {"title": "Neural Lyapunov Control (arXiv version)", "authors": ["Ya-Chien Chang", "Nima Roohi", "Sicun Gao"], "year": 2020, "venue": "arXiv preprint arXiv:2005.00611 (v1 2020-05-01)", "url": "https://arxiv.org/abs/2005.00611"}
+      ],
+      "note": "The paper is real and NeurIPS 2019 is the correct venue, resolving REVIEW-B's Days 6-9 action. Author triple must be corrected: Chang, Roohi & Gao - the registry's 'Chang, Ro & Kwak, 2019' has 'Ro' = Roohi (truncated) and 'Kwak' is wrong (third author is Sicun Gao). No 'Kwak' on the paper (verified on both the NeurIPS proceedings page and the arXiv metadata)."
+    },
+    {
+      "citation_as_stated": "Codelength training (Blier & Oord, 2018) [registry IDEA-0312/TEAM07-14, IDEA-0240/TEAM05-25; REVIEW-B §3 row 12, UNVERIFIED]",
+      "verdict": "VERIFIED_WITH_CORRECTION",
+      "sources": [
+        {"title": "The Description Length of Deep Learning Models", "authors": ["Léonard Blier", "Yann Ollivier"], "year": 2018, "venue": "arXiv preprint arXiv:1802.07044 (v5; arXiv-only, never formally published - consistent with Crossref absence)", "url": "https://arxiv.org/abs/1802.07044"},
+        {"title": "Sequential Learning Of Neural Networks for Prequential MDL (independent confirmation: its bibliography cites 'Léonard Blier and Yann Ollivier. The description length of deep learning models. February 2018')", "authors": ["Jorg Bornschein", "Yazhe Li", "Marcus Hutter"], "year": 2022, "venue": "ICLR 2023; arXiv:2210.07931 (source main.bbl inspected)", "url": "https://arxiv.org/abs/2210.07931"}
+      ],
+      "note": "Resolves REVIEW-B's row 12 with a NEW correction REVIEW-B did not flag: the work is real but the co-author is Yann Ollivier, NOT (van den) 'Oord' - Aaron van den Oord has no such paper (checked arXiv au:Blier listing and the citing Bornschein et al. bibliography). Exact title is 'The Description Length of Deep Learning Models' (the registry's label 'Codelength training' and IDEA-0240's 'Prequential coding dissection of neural language modeling' are descriptive paraphrases, not the title). Registry entries IDEA-0312 and IDEA-0240 should change 'Blier & Oord, 2018' to 'Blier & Ollivier, 2018 (arXiv:1802.07044)'. REVIEW-B's 'internal-knowledge: real; exact title unconfirmed' was right about existence and about the arXiv-only status."
+    },
+    {
+      "citation_as_stated": "Weight mirror (Kunin et al., 2019) [registry IDEA-0008/TEAM01A-09; REVIEW-B §3 row 13, UNVERIFIED]",
+      "verdict": "VERIFIED_WITH_CORRECTION",
+      "sources": [
+        {"title": "Deep Learning without Weight Transport", "authors": ["Mohamed Akrout", "Collin Wilson", "Peter C. Humphreys", "Timothy Lillicrap", "Douglas Tweed"], "year": 2019, "venue": "arXiv preprint arXiv:1904.05391 (introduces the 'weight mirror' neural circuit/algorithm)", "url": "https://arxiv.org/abs/1904.05391"},
+        {"title": "Two Routes to Scalable Credit Assignment without Weight Symmetry (independent confirmation: 'Akrout et al. (2019) introduced weight mirror (WM)', source main.tex/main.bbl inspected)", "authors": ["Daniel Kunin", "Aran Nayebi", "Javier Sagastuy-Brena", "Surya Ganguli", "Jonathan M. Bloom", "Daniel L. K. Yamins"], "year": 2020, "venue": "NeurIPS 2020; arXiv:2003.01513", "url": "https://arxiv.org/abs/2003.01513"},
+        {"title": "Loss Landscapes of Regularized Linear Autoencoders (what 'Kunin et al., 2019' actually is - encoder-decoder weight-symmetry idea, a different contribution)", "authors": ["Daniel Kunin", "Jonathan M. Bloom", "Aleksandrina Goeva", "Cotton Seed"], "year": 2019, "venue": "ICLR 2019; arXiv:1901.08168", "url": "https://arxiv.org/abs/1901.08168"}
+      ],
+      "note": "The weight-mirror method is real but was introduced by Akrout, Wilson, Humphreys, Lillicrap & Tweed (2019), not by Kunin et al. - confirmed by Kunin et al.'s own NeurIPS 2020 paper, which cites 'akrout_deep_2019' as the introducer of weight mirror. 'Kunin et al., 2019' is a different real paper (Loss Landscapes of Regularized Linear Autoencoders, ICLR 2019) whose encoder-decoder symmetry idea is adjacent to IDEA-0008's low-rank feedback correction. Registry IDEA-0008 should cite 'weight mirror (Akrout et al., 2019, arXiv:1904.05391)' and may keep 'Kunin et al., 2019' as a separate adjacent citation. REVIEW-B's 'ICLR-era DFA/weight-transport paper exists' internal-knowledge call was directionally right but the attribution needed this fix."
+    }
+  ],
+  "review_b_uncertain": [
+    {
+      "case_as_stated": "IDEA-0017 Phase-Lag Oscillatory Credit (TEAM01A-19) - UNCERTAIN: 'a family of published oscillatory/phase-based learning rules exists that I cannot rule out offline' (REVIEW-B §4.1 / §5 row 14)",
+      "resolution": "RESOLVED - the family exists and must be credited; the entry is not verbatim-published but its novelty is lower than claimed. Published phase-based credit/learning rules verified online: (a) Hoppensteadt & Izhikevich, 'Pattern recognition via synchronization in phase-locked loop neural networks' (IEEE Trans. Neural Networks 11(3), 2000) - learning/pattern recognition driven by phase locking in oscillator networks, with the weakly-connected-oscillator associative-memory line (ICNN'97; Springer book 'Weakly Connected Neural Networks', 1997); (b) Scarpetta/de Candia & Giacco (2011, 2012) - plasticity rules that learn phase-coded spike patterns via oscillation-phase-window STDP; (c) Karimian et al. (2019) - synaptic plasticity and learning in Kuramoto phase-oscillator networks; (d) Ahmadi (2026), 'The Phase Is the Gradient: Equilibrium Propagation for Frequency Learning in Kuramoto Networks' - phase displacement under nudging literally serves as the gradient/credit signal, the closest single published analog to 'error as a phase shift consumed by local phase-difference rules'. Recommendation: keep IDEA-0017 as potentially distinct ONLY at the specific-rule level (broadcast label-implied target phase phi* + sign-symmetric sin(psi_i - psi_ref) credit with slow reference recalibration - no verbatim match found in arXiv/Crossref/OpenReview-searchable corpora), add sources (a)-(d) plus the already-cited SuperSpike, and lower confidence/novelty accordingly.",
+      "sources": [
+        {"title": "Pattern recognition via synchronization in phase-locked loop neural networks", "authors": ["F.C. Hoppensteadt", "E.M. Izhikevich"], "year": 2000, "venue": "IEEE Transactions on Neural Networks 11(3) (DOI 10.1109/72.846744)", "url": "https://doi.org/10.1109/72.846744"},
+        {"title": "The Phase Is the Gradient: Equilibrium Propagation for Frequency Learning in Kuramoto Networks", "authors": ["Mani Rash Ahmadi"], "year": 2026, "venue": "arXiv preprint arXiv:2604.10272", "url": "https://arxiv.org/abs/2604.10272"},
+        {"title": "Effects of Synaptic and Myelin Plasticity on Learning in a Network of Kuramoto Phase Oscillators", "authors": ["Maryam Karimian", "Domenica Dibenedetto", "Michelle Moerel", "Thomas Burwick", "Ronald Westra", "Peter De Weerd", "Mario Senden"], "year": 2019, "venue": "arXiv preprint arXiv:1902.06272", "url": "https://arxiv.org/abs/1902.06272"},
+        {"title": "Storage capacity of phase-coded patterns in sparse neural networks", "authors": ["Siliva Scarpetta", "Ferdinando Giacco", "Antonio de Candia"], "year": 2011, "venue": "arXiv preprint arXiv:1106.2032", "url": "https://arxiv.org/abs/1106.2032"},
+        {"title": "Attractor networks and memory replay of phase coded spike patterns", "authors": ["Ferdinando Giacco", "Silvia Scarpetta"], "year": 2012, "venue": "arXiv preprint arXiv:1210.6979", "url": "https://arxiv.org/abs/1210.6979"}
+      ]
+    },
+    {
+      "case_as_stated": "IDEA-0306 Transfer-Entropy Synaptic Update Rule (TEAM07-06) - UNCERTAIN: 'information-theoretic plasticity literature (e.g., STDP-as-information-optimization, Toyoizumi et al., 2005) is close; not verifiable offline' (REVIEW-B §4.1 / §5 row 13)",
+      "resolution": "RESOLVED (family confirmed, exact rule not found). The hypothesized close literature is real and verified: Toyoizumi, Pfister, Aihara & Gerstner, 'Generalized Bienenstock-Cooper-Munro rule for spiking neurons that maximizes information transmission' (PNAS 102(14):5233-5238, 2005) derives a plasticity rule by maximizing information transmission (mutual information, not transfer entropy) - this is the info-theoretic-plasticity ancestor the entry must add. Additionally, transfer entropy has been used inside neural-network training: Moldovan, Cătaron & Andonie (2021; extended 2024) measure TE on feedback connections and use it to modulate a backprop-type training algorithm. However, no published rule was found in which each synapse's update magnitude is a signed, locally-estimated transfer entropy with time-lag conditioning (arXiv, Crossref, OpenReview search; DBLP blocked). Recommendation: verdict stays HONEST-with-lowered-novelty - add Toyoizumi et al. 2005 (info-max plasticity) and Moldovan et al. 2021/2024 (TE-in-training) to closest_prior_art; keep IDEA-0306 as potentially distinct at the mechanism level (signed local TE as the entire update magnitude, computed from per-synapse histograms), with confidence lowered to low and the residual 'exhaustive search impossible' caveat preserved.",
+      "sources": [
+        {"title": "Generalized Bienenstock-Cooper-Munro rule for spiking neurons that maximizes information transmission", "authors": ["Taro Toyoizumi", "Jean-Pascal Pfister", "Kazuyuki Aihara", "Wulfram Gerstner"], "year": 2005, "venue": "PNAS 102(14):5233-5238 (DOI 10.1073/pnas.0500495102)", "url": "https://doi.org/10.1073/pnas.0500495102"},
+        {"title": "Learning in Feedforward Neural Networks Accelerated by Transfer Entropy", "authors": ["Adrian Moldovan", "Angel Caţaron", "Răzvan Andonie"], "year": 2021, "venue": "arXiv preprint arXiv:2104.14616 (extended version arXiv:2404.02943, 2024)", "url": "https://arxiv.org/abs/2104.14616"},
+        {"title": "Learning in Convolutional Neural Networks Accelerated by Transfer Entropy", "authors": ["Adrian Moldovan", "Angel Caţaron", "Răzvan Andonie"], "year": 2024, "venue": "arXiv preprint arXiv:2404.02943", "url": "https://arxiv.org/abs/2404.02943"}
+      ]
+    }
+  ],
+  "reviewer": "TEAM-F1"
+}

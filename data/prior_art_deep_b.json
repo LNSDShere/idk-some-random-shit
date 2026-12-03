@@ -1,0 +1,251 @@
+[
+  {
+    "idea_id": "IDEA-0469",
+    "label": "KNOWN_VARIANT",
+    "closest_mechanism": "Adaptive temperature schedules in (parallel) simulated annealing: Miki et al. 2003 adapt per-subsystem temperatures in parallel SA via a genetic algorithm over schedules; SAMURAI (Catthoor et al. 1988) fully adapts annealing parameters. In the thermodynamic-computing line, Whitelam & Casert 2024 (nonlinear thermodynamic computing out of equilibrium) and Whitelam 2025 (training thermodynamic computers by gradient descent) implement Langevin-style noisy updates at a (global) temperature; Lockwood et al. 2026 blueprint differentiable continuous-variable thermodynamic computing; Wang & Deng 2026 online local learning for generative thermodynamic computing.",
+    "shared_operation": "Parameter updates drawn as theta_i <- theta_i + sqrt(2*T_i*gamma)*xi with xi~N(0,1) (Langevin/annealing noise at temperature T_i), plus an outer loop that adjusts temperature parameters from a performance signal. The candidate's reallocation rule T_i(t+1) = B_tot*I_i/(eps+sum_j I_j) is a multiplicative re-weighting of noise scales by a measured signal.",
+    "exact_difference": "Prior retrieved art adapts temperatures (a) globally and monotonically (annealing schedules), (b) by offline/meta optimization of schedules (Miki 2003 GA), or (c) not at all (single-T thermodynamic training). None imposes a CONSERVED global budget sum_i T_i = B_tot reallocated online by measured per-subsystem information gain (KL of posterior over parameters), and none treats the hot/cold temperature field as the legible certainty representation. Information-gain-proportional noise allocation with conservation is the distinct part.",
+    "fundamental_or_variation": "variation",
+    "exact_interaction_found_in_paper": "No retrieved paper combines conserved entropy-budget reallocation with information-gain measurement as the temperature control law; per-subsystem adaptive temperatures exist but are meta-optimized (GA over schedules), not online-conserved.",
+    "unexplored_remainder": "Online conserved-budget entropy bookkeeping (heat flows to still-learning subsystems at the expense of converged ones) as the exploration mechanism of a physical/thermodynamic learner, with the temperature map as first-class persistent state; none of the retrieved thermodynamic-computing papers learn the temperature allocation from information gain.",
+    "sources": [
+      {"title": "Adaptive temperature schedule determined by genetic algorithm for parallel simulated annealing", "authors": "Miki, Hiroyasu, Wako, Yoshida", "year": 2003, "venue": "IEEE Congress on Evolutionary Computation", "url": "https://doi.org/10.1109/cec.2003.1299611"},
+      {"title": "SAMURAI: A general and efficient simulated-annealing schedule with fully adaptive annealing parameters", "authors": "Catthoor, de Man, Vandewalle", "year": 1988, "venue": "Integration", "url": "https://doi.org/10.1016/0167-9260(88)90037-5"},
+      {"title": "Nonlinear thermodynamic computing out of equilibrium", "authors": "Stephen Whitelam, Corneel Casert", "year": 2024, "venue": "arXiv", "url": "http://arxiv.org/abs/2412.17183v3"},
+      {"title": "Training thermodynamic computers by gradient descent", "authors": "Stephen Whitelam", "year": 2025, "venue": "arXiv", "url": "http://arxiv.org/abs/2509.15324v1"},
+      {"title": "A Blueprint for Equilibrium-Based Differentiable Continuous-Variable Thermodynamic Computing", "authors": "Owen Lockwood, Jérémy Béjanin, Joost Bus, Christopher Chamberland", "year": 2026, "venue": "arXiv", "url": "http://arxiv.org/abs/2607.16183v2"},
+      {"title": "Online local learning for generative thermodynamic computing", "authors": "Huilin Wang, Weibing Deng", "year": 2026, "venue": "arXiv", "url": "http://arxiv.org/abs/2609.15439v1"}
+    ],
+    "reviewer": "TEAM-F2"
+  },
+  {
+    "idea_id": "IDEA-0197",
+    "label": "KNOWN_VARIANT",
+    "closest_mechanism": "McCallum's UTree (Instance-Based Utile Distinctions, ICML 1995): grows a tree over observation histories and SPLITS leaves exactly when utility/predictive inconsistency is detected — error-driven partition refinement of a state space. The broader split-and-merge hierarchical clustering family (Zhong/Miao/Fränti 2011 MST split-and-merge; Boeva et al. 2019 split-merge evolutionary clustering) supplies the bidirectional split/merge operators on partitions.",
+    "shared_operation": "Maintain a partition; on predictive inconsistency, split the offending class along the attribute maximizing impurity reduction; merge classes with statistically indistinguishable outcome distributions (candidate: KL(N(C1,.)||N(C2,.)) < eps; UTree-family: utility difference tests). Count-table updates per class.",
+    "exact_difference": "UTree (retrieved) is a TREE of utile distinctions over observation-history instances, built for POMDP utility, not an arbitrary equivalence relation with (a) stored attribute-signature interval sets as cheap invariant tests, (b) explicit merge-back events using signature compatibility, and (c) zero per-example storage. Split-merge clustering (retrieved) merges on input similarity, not on outcome-purity + signature-compatibility jointly. The combination of both signals with undoable split history is the candidate's variation.",
+    "fundamental_or_variation": "variation",
+    "exact_interaction_found_in_paper": "Split-on-prediction-error is established (UTree 1995). The exact interaction 'split on outcome impurity, merge on KL of outcome tables + signature overlap, with reversible split history' was not found in one retrieved paper; split-merge clustering merges on feature-space criteria only.",
+    "unexplored_remainder": "A no-per-example-storage quotient representation whose merge/split history is itself inspectable persistent state and can undo bad splits — retrieval found split-merge clustering and UTree but no equivalence-relation learner with signature-guarded reversible merges.",
+    "sources": [
+      {"title": "Instance-Based Utile Distinctions for Reinforcement Learning with Hidden State", "authors": "Andrew McCallum", "year": 1995, "venue": "ICML (Machine Learning Proceedings 1995)", "url": "https://doi.org/10.1016/b978-1-55860-377-6.50055-4"},
+      {"title": "Minimum spanning tree based split-and-merge: A hierarchical clustering method", "authors": "Zhong, Miao, Fränti", "year": 2011, "venue": "Information Sciences", "url": "https://doi.org/10.1016/j.ins.2011.04.013"},
+      {"title": "A Split-Merge Evolutionary Clustering Algorithm", "authors": "Boeva, Angelova, Tsiporkova", "year": 2019, "venue": " Proc. 11th Int. Conf. (KES)", "url": "https://doi.org/10.5220/0007573103370346"}
+    ],
+    "reviewer": "TEAM-F2"
+  },
+  {
+    "idea_id": "IDEA-0222",
+    "label": "COMBINATION",
+    "closest_mechanism": "Adaptive Conformal Inference (Gibbs & Candès 2021, retrieved): the interval/quantile level is updated by a Robbins-Monro recursion to hold the VIOLATION (miscoverage) RATE at a target theta — equation-level twin of the candidate's band rule tau(t+1) = tau + kappa*(1[|e|>tau] - theta). Surprise-gated plasticity (Mouchon 2026, retrieved) gates weight updates on surprise signals; magnitude/threshold-gated memory writes (e.g., Titans line, per candidate CPA) gate by error size with fixed thresholds. Robbins-Monro threshold estimation itself is classical (Robbins & Monro 1951, retrieved via Crossref).",
+    "shared_operation": "Stochastic approximation on a scalar threshold from a violation indicator; multiplicative/additive gating of updates by comparison of error to that threshold.",
+    "exact_difference": "ACI adjusts prediction-interval widths but never gates or scales weight updates; surprise-gated plasticity gates updates but uses fixed/magnitude thresholds without a rate-control loop on the threshold. The candidate couples BOTH roles to one learned variable: the tolerance half-width is simultaneously (i) the rate-controlled quantity (hold violation rate at theta) and (ii) the plasticity gate (delta-rule update only on violations, magnitude = residual). No retrieved paper makes the tolerance band the learned plasticity variable via a violation-rate loop.",
+    "fundamental_or_variation": "variation (a specific recombination: rate-controlled band from ACI + violation-gated delta rule from gated plasticity)",
+    "exact_interaction_found_in_paper": "Partial: ACI's update equation is the same Robbins-Monro rate-control form (strongest collision-adjacent finding of this batch — the band update itself is prior art as an equation form); the plasticity-gating coupling of the same variable was not found in a retrieved paper.",
+    "unexplored_remainder": "Tolerance band as first-class persistent state that simultaneously self-calibrates to a violation-rate target AND structurally protects consolidated knowledge (in-tolerance samples cause no writes); i.e., closed-loop plasticity budgeting with one learned variable per unit.",
+    "sources": [
+      {"title": "Adaptive Conformal Inference Under Distribution Shift", "authors": "Isaac Gibbs, Emmanuel Candès", "year": 2021, "venue": "arXiv", "url": "http://arxiv.org/abs/2106.00170v3"},
+      {"title": "Surprise as a Signal for Plasticity and Metacognition", "authors": "Louis Mouchon", "year": 2026, "venue": "arXiv", "url": "http://arxiv.org/abs/2606.31495v1"},
+      {"title": "A Stochastic Approximation Method", "authors": "Robbins, Monro", "year": 1951, "venue": "Ann. Math. Statist. (retrieved in Herbert Robbins Selected Papers, Springer)", "url": "https://doi.org/10.1007/978-1-4612-5110-1_9"}
+    ],
+    "reviewer": "TEAM-F2"
+  },
+  {
+    "idea_id": "IDEA-0449",
+    "label": "COMBINATION",
+    "closest_mechanism": "Learned/adaptive memory management for agents: the 2026 survey 'Agent Memory in the Second Half: Towards Self-Evolving and Long-Horizon Agents' (retrieved) documents self-evolving store/forget/consolidate policies with multiple memory stores; AdaER (Li/Tang/Li 2023, retrieved) adapts experience replay for lifelong learning; state-based episodic memory for MARL (Ma & Li 2023, retrieved). Complementary Learning Systems (McClelland et al. 1995, candidate CPA, not re-retrieved) is the canonical fast/slow multi-store architecture.",
+    "shared_operation": "A policy/network decides what to store, how long to keep it, and when to consolidate or discard; multiple stores with different lifetimes; adaptation of the storage policy from realized utility.",
+    "exact_difference": "Retrieved art fixes a small set of store types globally and learns WHAT/WHEN within them. The candidate makes each solved problem's LIFETIME-AND-COST-PROFILE itself a learned, revisable commitment among three mechanically distinct lineages — decaying active effector trace, dormant key-indexed memory (reactivation on key match), continuously-secreting plasma channel injecting predictions downstream at ongoing compute cost — plus learned migration between lineages from lifecycle outcomes. The plasma 'always-on secretion' store (trade continuous compute for zero retrieval latency) and migration-as-learned-commitment were not found in retrieved work.",
+    "fundamental_or_variation": "variation (multi-store memory management is known; the lineage commitment/migration structure over cost profiles is the variation)",
+    "exact_interaction_found_in_paper": "No retrieved paper assigns per-memory lineage commitments with qualitatively different cost profiles and learned migration among them; the closest are adaptive replay (what to keep) and self-evolving memory policies (when to forget/merge).",
+    "unexplored_remainder": "Per-memory learned commitment to cost-profiled lifetimes (esp. a paid continuously-active store) with lifecycle-outcome-trained migration; the effector/memory/plasma triple as an engineering taxonomy.",
+    "sources": [
+      {"title": "A Survey of Agent Memory in the Second Half: Towards Self-Evolving and Long-Horizon Agents", "authors": "Wei-Chieh Huang, Weizhi Zhang, Yueqing Liang, Yuanchen Bei", "year": 2026, "venue": "arXiv", "url": "http://arxiv.org/abs/2602.06052v4"},
+      {"title": "AdaER: An Adaptive Experience Replay Approach for Continual Lifelong Learning", "authors": "Xingyu Li, Bo Tang, Haifeng Li", "year": 2023, "venue": "arXiv", "url": "http://arxiv.org/abs/2308.03810v2"},
+      {"title": "State-based episodic memory for multi-agent reinforcement learning", "authors": "Ma, Li", "year": 2023, "venue": "Machine Learning", "url": "https://doi.org/10.1007/s10994-023-06365-2"}
+    ],
+    "reviewer": "TEAM-F2"
+  },
+  {
+    "idea_id": "IDEA-0450",
+    "label": "KNOWN_VARIANT",
+    "closest_mechanism": "Scaled Gradient Projection (Saha & Roy 2023, retrieved): modulates the gradient by learned per-direction scalars/masks that protect old-task subspaces — functionally g' = g * scale, the same equation form as the candidate's g' = g*(1 - suppressor). Conceptor-based gradient projection CODE-CL (Apolinario et al. 2024, retrieved) and Restricted Orthogonal Gradient Projection (Yang et al. 2023, retrieved) learn subspace protectors online; MANGO (Awasthi et al. 2026, retrieved) meta-adapts gradient optimization for online CL. EWC/GEM (candidate CPA) are the classical penalty/projection baselines.",
+    "shared_operation": "Multiplicative attenuation of update components along directions learned to be protected, using statistics of old tasks; gradient is modulated, not replaced.",
+    "exact_difference": "Retrieved art learns protectors from task-boundary statistics or online activation covariance; the candidate creates protectors as a GROWING POPULATION triggered by observed interference events themselves (damage-direction prototypes, clonal expansion, dormancy shrinkage, consolidation by merging when cos > 0.95). Event-created, population-dynamic suppressor banks with Treg-style specificity are the variation; the multiplicative gating form itself is prior art (SGP).",
+    "fundamental_or_variation": "variation",
+    "exact_interaction_found_in_paper": "Multiplicative learned gradient scaling: yes (SGP 2023). Creation of gates from interference events with population growth/shrink/merge dynamics: not found in retrieved papers.",
+    "unexplored_remainder": "Interference-event-driven clonal-expansion dynamics of a suppressor population over update-space (damage creates detectors; non-interference lets them persist; redundancy merges them) — population dynamics of the protection mechanism rather than a fixed or slowly-adapted protector set.",
+    "sources": [
+      {"title": "Continual Learning with Scaled Gradient Projection", "authors": "Gobinda Saha, Kaushik Roy", "year": 2023, "venue": "arXiv", "url": "http://arxiv.org/abs/2302.01386v1"},
+      {"title": "CODE-CL: Conceptor-Based Gradient Projection for Deep Continual Learning", "authors": "Marco Paul E. Apolinario, Sakshi Choudhary, Kaushik Roy", "year": 2024, "venue": "arXiv", "url": "http://arxiv.org/abs/2411.15235v3"},
+      {"title": "Restricted Orthogonal Gradient Projection for Continual Learning", "authors": "Zeyuan Yang, Zonghan Yang, Peng Li, Yang Liu", "year": 2023, "venue": "arXiv", "url": "http://arxiv.org/abs/2301.12131v1"},
+      {"title": "MANGO: Meta-Adaptive Network Gradient Optimization for Online Continual Learning", "authors": "Ankita Awasthi, Marco Apolinario, Kaushik Roy", "year": 2026, "venue": "arXiv", "url": "http://arxiv.org/abs/2605.19080v1"}
+    ],
+    "reviewer": "TEAM-F2"
+  },
+  {
+    "idea_id": "IDEA-0125",
+    "label": "COMBINATION",
+    "closest_mechanism": "Learning to Replay (Yu, Feng, Qiu, Wang, Pattern Recognition, DOI 2026/114745, retrieved): a meta-RL policy learns HOW to replay in continual learning; AdaER (retrieved) adapts replay sampling adaptively; Balancing Synthetic Data and Replay (Spiegelhalter et al. 2025, retrieved) tunes the synthetic-vs-replay mix; Non-Uniform Memory Sampling (Krutsylo 2025, retrieved) adapts memory sampling. Gradient-conflict measurement between objectives is standard in multi-task learning (PCGrad, candidate CPA) and in continual learning baselines (GEM, candidate CPA).",
+    "shared_operation": "Measure alignment/conflict between new-data and memory gradients (cosine of the two gradients); adapt the replay contribution accordingly.",
+    "exact_difference": "Retrieved adaptive-replay work learns WHAT to replay or tunes mixes by meta-learning/validation, and GEM/PCGrad modify the gradient (projection/surgery, GEM via QP). The candidate treats the replay DOSAGE (batch share n_t) as the controlled variable of a discrete feedback controller on the measured conflict cosine c_t = |g_new·g_mem|/(||g_new||·||g_mem||), with controller gains and setpoint learned from forgetting-event telemetry via a meta-bandit, leaving gradients untouched. The closed-loop scalar-integrator dosage controller was not retrieved as such.",
+    "fundamental_or_variation": "variation (components known: conflict cosine; adaptive replay; the control-loop formulation is the twist)",
+    "exact_interaction_found_in_paper": "Adaptive replay exists (AdaER, Learning-to-Replay); neither retrieved paper uses a gradient-conflict feedback loop on replay AMOUNT with learned setpoint — no exact interaction found.",
+    "unexplored_remainder": "Replay dosage as a first-class controlled variable with an explicit learned setpoint on gradient conflict (interference held near target rather than minimized), composable with any optimizer.",
+    "sources": [
+      {"title": "Learning to Replay: A meta-reinforcement learning approach to experience replay in continual learning", "authors": "Yu, Feng, Qiu, Wang", "year": 2027, "venue": "Pattern Recognition", "url": "https://doi.org/10.1016/j.patcog.2026.114745"},
+      {"title": "Balancing Synthetic Data and Replay for Enhancing Task-Specific Capabilities", "authors": "Urs Spiegelhalter, Jörg K. H. Franke, Frank Hutter", "year": 2025, "venue": "arXiv", "url": "http://arxiv.org/abs/2510.11842v1"},
+      {"title": "Non-Uniform Memory Sampling in Experience Replay", "authors": "Andrii Krutsylo", "year": 2025, "venue": "arXiv", "url": "http://arxiv.org/abs/2502.11305v1"}
+    ],
+    "reviewer": "TEAM-F2"
+  },
+  {
+    "idea_id": "IDEA-0404",
+    "label": "COMBINATION",
+    "closest_mechanism": "Compositional Transfer in Hierarchical Reinforcement Learning (Wulfmeier et al., RSS 2020, retrieved): composes hierarchical policies across tasks for transfer. Option discovery literature (Laplacian framework for option discovery, Machado et al. 2017, retrieved; iterative option discovery, Young & Sutton 2023, retrieved) grows option sets; skill-library lifecycle management for agents (Zhu et al. 2026, retrieved) manages reusable skills. Options framework with initiation sets (Sutton/Precup/Singh 1999, candidate CPA).",
+    "shared_operation": "Build higher-level skills as sequences/compositions of lower-level options with guards (initiation sets); validate compositions by success/return statistics; reuse with count-based priors.",
+    "exact_difference": "Retrieved HRL composition and skill-library work admit/keep skills by in-distribution return or by lifecycle heuristics. The candidate's admission gate is an explicit TRANSFER test: a guarded production (o1 o2 -> S) is stored only if its composed success on held-out contexts K' DISJOINT from the acquisition context set K beats max(success(o1,K'), success(o2,K')) by delta, and accepted productions are recursively composable grammar rules with success ledgers. OOD-disjoint-context admission as the gate plus grammar-recursive storage was not found in retrieved work.",
+    "fundamental_or_variation": "variation (composition + guards are known; the disjoint-context transfer admission gate is the variation)",
+    "exact_interaction_found_in_paper": "No retrieved paper gates composition admission on held-out disjoint-context superiority over the best component; Wulfmeier 2020 composes for transfer but without a per-composition admission test; no grammar-production recursion with success ledgers found.",
+    "unexplored_remainder": "Transfer-gated grammar induction over options: schema admission judged only on contexts disjoint from acquisition, with recursive symbolic composition as the representation of growing skill taxonomies.",
+    "sources": [
+      {"title": "Compositional Transfer in Hierarchical Reinforcement Learning", "authors": "Markus Wulfmeier, Abbas Abdolmaleki, Roland Hafner, Jost Tobias Springenberg", "year": 2020, "venue": "Robotics: Science and Systems XVI", "url": "https://doi.org/10.15607/rss.2020.xvi.054"},
+      {"title": "A Laplacian Framework for Option Discovery in Reinforcement Learning", "authors": "Marlos C. Machado, Marc G. Bellemare, Michael Bowling", "year": 2017, "venue": "arXiv", "url": "http://arxiv.org/abs/1703.00956v2"},
+      {"title": "Trackable Skill Library Lifecycle Management for Agentic Reinforcement Learning", "authors": "Xi Zhu, Yuanlin Duan, Changyi Yang, Kai Mei", "year": 2026, "venue": "arXiv", "url": "http://arxiv.org/abs/2610.25126v1"}
+    ],
+    "reviewer": "TEAM-F2"
+  },
+  {
+    "idea_id": "IDEA-0457",
+    "label": "KNOWN_VARIANT",
+    "closest_mechanism": "Growing Hierarchical Tree SOM (Forti & Foresti 2006, retrieved): an unsupervised neural tree that grows by splitting nodes whose error is high, children inheriting the parent's local structure — division-by-error as a growth law. Cascade-Correlation (Fahlman & Lebiere 1990, candidate CPA) adds units driven by residual error and freezes inputs. Mask-based specialization: KSM kernel-wise soft masks (Yang et al. 2020, retrieved) and the PackNet line learn per-task masks over shared weights.",
+    "shared_operation": "Split a high-error unit into children that inherit parent parameters; restrict subsequent adaptation of each child (mask/freeze); grow tree structure online.",
+    "exact_difference": "GHTS splits by quantization error with new weight vectors per child; Cascade-Correlation installs fresh units with frozen inputs; mask methods impose masks sequentially over one network. The candidate's trigger is dual (residual variance AND cluster separation/silhouette), division is IRREVERSIBLE with complementary masks m_L + m_R >= 1 over one shared program space, and the tree is simultaneously the routing structure and the model's taxonomy of specializations with a frozen ancestor chain. Complementary-mask inheritance at division events was not found in retrieved art.",
+    "fundamental_or_variation": "variation",
+    "exact_interaction_found_in_paper": "Error-driven node splitting with inheritance: yes (GHTS 2006). Complementary masked inheritance + irreversible commitment + tree-as-taxonomy: not found in retrieved papers.",
+    "unexplored_remainder": "Complementary mask partitioning of a shared program at division (children carve up the parent's capacity with m_L + m_R >= 1), giving an inspectable lineage tree of commitments; retrieved growing-tree methods create new parameters instead of partitioning parent masks.",
+    "sources": [
+      {"title": "Growing Hierarchical Tree SOM: An unsupervised neural network with dynamic topology", "authors": "Alessandro Forti, Gian Luca Foresti", "year": 2006, "venue": "Neural Networks", "url": "https://doi.org/10.1016/j.neunet.2006.02.009"},
+      {"title": "KSM: Fast Multiple Task Adaption via Kernel-wise Soft Mask Learning", "authors": "Li Yang, Zhezhi He, Junshan Zhang, Deliang Fan", "year": 2020, "venue": "arXiv", "url": "http://arxiv.org/abs/2009.05668v1"}
+    ],
+    "reviewer": "TEAM-F2"
+  },
+  {
+    "idea_id": "SUR-0021",
+    "label": "POTENTIALLY_DISTINCT",
+    "closest_mechanism": "Digital pre-distortion (DPD) in communications engineering (retrieved: Berenguer et al. 2017; Seimiya et al. 2025; Cao/Eriksson et al. 2008): adaptively learn a compensator applied WITH the signal so downstream distortion is cancelled — the exact 'pre-compensation' pattern. Within ML, the retrieved neighbors avoid interference rather than cancel it: Gradient Projection Memory (Saha et al. 2021, retrieved) projects updates onto orthogonal complements; VSA decoding work (Kleyko et al. 2023, retrieved) manages crosstalk at readout; Kohonen delta-rule correction (candidate CPA) iteratively reduces error after writes.",
+    "shared_operation": "Learned corrective term issued together with the primary operation so that downstream observable quantities of previously-stored content are preserved; compensator trained from measured residual error (DPD: measured transmit distortion; candidate: post-write readout drift).",
+    "exact_difference": "Retrieved ML memory/continual-learning methods either avoid the interfering subspace (projection/orthogonalization) or correct at read time; no retrieved ML paper issues a WRITE as a bundle (new trace + per-entry compensation deltas chosen so entangled old entries' readouts stay within tolerance) with the coupling model and compensator trained from realized post-write drift. DPD is the exact structural analog but lives in signal-chain engineering, not learned-memory writes.",
+    "fundamental_or_variation": "variation (of the DPD principle transplanted to memory writes; distinct from the ML avoidance family)",
+    "exact_interaction_found_in_paper": "The write-bundle-with-compensation interaction was NOT found in ML literature retrieved; the engineering analog (adaptive pre-distortion) is established practice, retrieved.",
+    "unexplored_remainder": "Active interference cancellation on the write path of learned memories: explicit interference footprints, learned cross-entry coupling sketches, and tolerance-based compensation objectives, as opposed to subspace avoidance.",
+    "sources": [
+      {"title": "Nonlinear digital pre-distortion of transmitter components", "authors": "Berenguer, Frey, Schubert, Fischer", "year": 2017, "venue": "IEEE Photonics Conference (IPC)", "url": "https://doi.org/10.1109/ipcon.2017.8116173"},
+      {"title": "Adaptive Pre-Distortion Compensation for LED Nonlinear Distortion in VLC-OFDM Systems Using Frequency Symbol Splitting", "authors": "Seimiya, Oshima, Kang, Ahn", "year": 2025, "venue": "Applied Sciences", "url": "https://doi.org/10.3390/app15084221"},
+      {"title": "Gradient Projection Memory for Continual Learning", "authors": "Gobinda Saha, Isha Garg, Kaushik Roy", "year": 2021, "venue": "arXiv", "url": "http://arxiv.org/abs/2103.09762v1"},
+      {"title": "Efficient Decoding of Compositional Structure in Holistic Representations", "authors": "Denis Kleyko, Connor Bybee, Ping-Chen Huang, Christopher J. Kymn", "year": 2023, "venue": "arXiv", "url": "http://arxiv.org/abs/2305.16873v1"}
+    ],
+    "reviewer": "TEAM-F2"
+  },
+  {
+    "idea_id": "IDEA-0181",
+    "label": "COMBINATION",
+    "closest_mechanism": "Time2Vec (Kazemi et al. 2019, retrieved): learned periodic time embeddings via sinusoidal components with learned frequencies/phases fit by gradients. RobustPeriod (Wen et al. 2020, retrieved) and Robust Dominant Periodicity Detection (Wen et al. 2023, retrieved): discrete hypothesis tests for integer periods of streams. Residue Number System neural networks (Liu & Mattina 2020; Demirkiran et al. 2023, retrieved): residue decompositions as arithmetic representations, not semantic embeddings.",
+    "shared_operation": "Discover periodicity from data; embed values by their phase/position within cycles; per-bin statistics predict outcomes.",
+    "exact_difference": "Time2Vec fits continuous frequencies/phases by gradient descent (differentiable, approximate); period-detection works output period estimates for forecasting pipelines, not representations. The candidate discovers INTEGER periods by binned prediction-NLL improvement tests (adopt/retire events), then uses the residue tuple (x mod p_1,...,x mod p_k) as the entire embedding with per-(period,residue) count tables and information-weighted similarity — no continuous parameters at all. The exact-residue no-gradient representation was not found in retrieved art.",
+    "fundamental_or_variation": "variation (period discovery + count tables + residue coordinates recombined)",
+    "exact_interaction_found_in_paper": "Period discovery and periodic embeddings are separately retrieved; their interaction — periods as discrete adopted hypotheses whose residues ARE the representation — not found in one paper.",
+    "unexplored_remainder": "Exact integer-modulus residue embeddings with discrete adopt/retire semantics replacing all phase regression; similarity as information-weighted residue match count.",
+    "sources": [
+      {"title": "Time2Vec: Learning a Vector Representation of Time", "authors": "Seyed Mehran Kazemi, Rishab Goel, Sepehr Eghbali, Janahan Ramanan", "year": 2019, "venue": "arXiv", "url": "http://arxiv.org/abs/1907.05321v1"},
+      {"title": "RobustPeriod: Time-Frequency Mining for Robust Multiple Periodicity Detection", "authors": "Qingsong Wen, Kai He, Liang Sun, Yingying Zhang", "year": 2020, "venue": "arXiv", "url": "http://arxiv.org/abs/2002.09535v2"},
+      {"title": "Robust Dominant Periodicity Detection for Time Series with Missing Data", "authors": "Qingsong Wen, Linxiao Yang, Liang Sun", "year": 2023, "venue": "arXiv", "url": "http://arxiv.org/abs/2303.03553v1"},
+      {"title": "Efficient Residue Number System Based Winograd Convolution", "authors": "Zhi-Gang Liu, Matthew Mattina", "year": 2020, "venue": "arXiv", "url": "http://arxiv.org/abs/2007.12216v1"}
+    ],
+    "reviewer": "TEAM-F2"
+  },
+  {
+    "idea_id": "IDEA-0194",
+    "label": "KNOWN_VARIANT",
+    "closest_mechanism": "Online hierarchical/agglomerative clustering with merge-driven abstraction (Online Hierarchical Clustering Approximations, Menon et al. 2019, retrieved) — internal nodes aggregate descendant statistics; ART-family category formation (fuzzy ARTMAP streaming literature retrieved; Grossberg 1976 candidate CPA) creates/adjusts categories online from match/novelty. p-adic ML exists as metric/classification formalism (Bradley 2009 'On p-adic Classification', retrieved; p-adic deep nets, Zúñiga-Galindo 2026, retrieved) — supporting the representational side.",
+    "shared_operation": "Merge statistically similar clusters/categories online; transfer child count statistics to a parent; hierarchical count tables updated whenever a leaf is matched.",
+    "exact_difference": "Agglomerative clustering merges by input-similarity linkage; ART splits/creates on novelty. The candidate's merge trigger is outcome-distribution CORRELATION between digit-level siblings over a sliding window, and the created parent is a WILDCARDED p-adic code (ball in Z_p with lower digits unspecified) with count mass N(parent,o) = N(child1,o)+N(child2,o) - decay and cascading carries. Carry-style merge events into wildcarded metric parents persisting independently of children were not found in retrieved art; the p-adic formalism itself is known (Bradley 2009).",
+    "fundamental_or_variation": "variation",
+    "exact_interaction_found_in_paper": "No retrieved paper implements abstraction as a carry event (correlated siblings -> wildcarded parent with count-mass transfer and cascades); merge-driven abstraction is known, the carry semantics and p-adic ball matching are the variation.",
+    "unexplored_remainder": "Abstraction events defined as carries in a p-adic digit ladder with wildcarded parents whose count tables survive independent leaf churn/pruning.",
+    "sources": [
+      {"title": "Online Hierarchical Clustering Approximations", "authors": "Aditya Krishna Menon, Anand Rajagopalan, Baris Sumengen, Gui Citovsky", "year": 2019, "venue": "arXiv", "url": "http://arxiv.org/abs/1909.09667v1"},
+      {"title": "On p-adic Classification", "authors": "Patrick Erik Bradley", "year": 2009, "venue": "arXiv", "url": "http://arxiv.org/abs/0903.2870v2"},
+      {"title": "Critical Organization of p-Adic Deep Neural Networks", "authors": "W. A. Zúñiga-Galindo", "year": 2026, "venue": "arXiv", "url": "http://arxiv.org/abs/2601.19070v3"},
+      {"title": "Streaming Adversarial Robustness in Fuzzy ARTMAP: Mechanism-Aligned Evaluation, Progressive Training, and Interoperability", "authors": "Shane Cairns, Leonardo Enzo Brito da Silva, Sasha Petrenko, Donald C. Wunsch", "year": 2026, "venue": "arXiv", "url": "http://arxiv.org/abs/2605.06902v1"}
+    ],
+    "reviewer": "TEAM-F2"
+  },
+  {
+    "idea_id": "IDEA-0274",
+    "label": "KNOWN_VARIANT",
+    "closest_mechanism": "Computational mechanics of cellular automata: Rupe & Crutchfield 2018 'Local causal states and discrete coherent structures' (Chaos, retrieved) shows domains, walls, and interfaces are where the local causal structure of a CA is differentiated — the conceptual basis for 'fronts carry the signal'; Shalizi & Crutchfield 1999 (retrieved) formalize local causal states. Neural Cellular Automata (Mordvintsev et al. 2020 candidate CPA; Universal NCA, Béna et al. 2025, retrieved) learn per-cell update rules with error broadcast to all cells; evolving CA rules via GA (Mitchell et al. 1993, candidate CPA) learns rule tables globally.",
+    "shared_operation": "Learn/adjust a per-neighborhood-class rule entry from observed next-state prediction error; confidence counts gate plasticity.",
+    "exact_difference": "Retrieved CA rule-learning applies the update signal to all cells (NCA gradient broadcast) or globally via evolutionary search; computational mechanics ANALYZES interface structure but is not an online learning algorithm. The candidate structurally disables learning at homogeneous interiors, weights updates by local front magnitude, and freezes high-confidence bulk entries into a trust region — sparsity of learning by mechanism, not by regularization. That front-gated structural restriction was not found in retrieved learning algorithms.",
+    "fundamental_or_variation": "variation",
+    "exact_interaction_found_in_paper": "Interfaces-as-causal-signal: established (Rupe & Crutchfield 2018). Front-gated online rule-table learning with confidence freezing: not found in retrieved papers.",
+    "unexplored_remainder": "An online CA rule learner whose plasticity is a structural function of front geometry (front-magnitude-weighted, bulk-frozen), treating rule entries as surface-tension-like coefficients.",
+    "sources": [
+      {"title": "Local causal states and discrete coherent structures", "authors": "Adam Rupe, James P. Crutchfield", "year": 2018, "venue": "Chaos", "url": "https://doi.org/10.1063/1.5021130"},
+      {"title": "Computational Mechanics: Pattern and Prediction, Structure and Simplicity", "authors": "Cosma Rohilla Shalizi, James P. Crutchfield", "year": 1999, "venue": "arXiv (J. Stat. Phys.)", "url": "http://arxiv.org/abs/cond-mat/9907176v2"},
+      {"title": "A Path to Universal Neural Cellular Automata", "authors": "Gabriel Béna, Maxence Faldor, Dan F. M. Goodman, Antoine Cully", "year": 2025, "venue": "arXiv", "url": "http://arxiv.org/abs/2505.13058v2"}
+    ],
+    "reviewer": "TEAM-F2"
+  },
+  {
+    "idea_id": "IDEA-0454",
+    "label": "COMBINATION",
+    "closest_mechanism": "Self-repair in neuromorphic SNNs via astrocyte-like signals (Han et al. 2022 'Astromorphic Self-Repair'; Rastogi et al. 2020, retrieved) — restores function after unit damage. Growing Neural Gas and its variants (Quintana-Pacheco et al. 2014, retrieved) insert/duplicate units by local quantization error. Coverage control for multi-agent systems (Zheng & Zhai 2022 heat-equation coverage; Napolitano & di Bernardo 2026, retrieved) moves agents along gradients of a gap-density field — the candidate's rim-directed velocity v_i = chi*grad(rho_gap) is exactly coverage-control dynamics.",
+    "shared_operation": "Detect a gap (high quantization error / low coverage density); move units along the gap gradient; add units by duplication; restore a coverage/performance field.",
+    "exact_difference": "GNG inserts nodes while FITTING incoming data; coverage control maintains a density field continuously; astrocyte repair restores weights without a coverage/migration geometry. The candidate targets repair of PREVIOUSLY-COMPETENT regions after damage (dead units, forgotten submaps): rim-organized chemotactic migration, duplication with divergent offspring only at rim crossings, sloughing of inconsistent units by consistency score, and re-integration by averaging survivors' summary statistics so repaired function inherits distributional knowledge rather than exact parameters. That damage-triggered, survivor-statistics-based wound-closure pipeline was not found as one mechanism.",
+    "fundamental_or_variation": "variation (recombination of GNG insertion + coverage dynamics + self-repair intent)",
+    "exact_interaction_found_in_paper": "No retrieved paper performs rim-organized migration-and-duplication repair of a learned coverage field using survivors' statistics as the memory substrate; the components are individually retrieved.",
+    "unexplored_remainder": "Wound-closure semantics for knowledge degradation: gap field from survivor statistics (not from new data), rim-crossing duplication, and consistency-based sloughing during repair.",
+    "sources": [
+      {"title": "Astromorphic Self-Repair of Neuromorphic Hardware Systems", "authors": "Zhuangyu Han, A N M Nafiul Islam, Abhronil Sengupta", "year": 2022, "venue": "arXiv", "url": "http://arxiv.org/abs/2209.07428v4"},
+      {"title": "On the Self-Repair Role of Astrocytes in STDP Enabled Unsupervised SNNs", "authors": "Mehul Rastogi, Sen Lu, Nafiul Islam, Abhronil Sengupta", "year": 2020, "venue": "arXiv", "url": "http://arxiv.org/abs/2009.03473v2"},
+      {"title": "Growing Neural Gas approach for obtaining homogeneous maps by restricting the insertion of new nodes", "authors": "Quintana-Pacheco, Ruiz-Fernández, Magrans-Rico", "year": 2014, "venue": "Neural Networks", "url": "https://doi.org/10.1016/j.neunet.2014.01.005"},
+      {"title": "Distributed Coverage Control of Multi-Agent Systems in Uncertain Environments using Heat Transfer Equations", "authors": "Yinan Zheng, Chao Zhai", "year": 2022, "venue": "arXiv", "url": "http://arxiv.org/abs/2204.09289v1"}
+    ],
+    "reviewer": "TEAM-F2"
+  },
+  {
+    "idea_id": "IDEA-0402",
+    "label": "KNOWN_VARIANT",
+    "closest_mechanism": "Statistical symmetry discovery from data: SymmetryGAN (Desai, Nachman, Thaler 2021, retrieved) discovers invariances of data distributions under transformations via adversarial testing; Latent Space Symmetry Discovery (Yang, Dehmamy, Walters, Yu 2023, retrieved) finds Lie symmetries of latent spaces; Adaptive Symmetry Discovery for Dynamical System Identification (Tahmasebi & Weber 2026, retrieved). Knuth-Bendix completion (candidate CPA) derives exact rewrite rules from axioms; VSA binding algebra is fixed by design (Schlegel et al. 2020 comparison, retrieved).",
+    "shared_operation": "Statistically test whether outcome distributions are invariant under a candidate transformation (here: swapping operator order); accept/keep the invariance as usable structure; use it in downstream computation.",
+    "exact_difference": "SymmetryGAN and latent-symmetry discovery operate on continuous data/latent distributions with discriminators/losses and discover group ACTIONS. The candidate induces pairwise, CONTEXT-GUARDED commutation licenses between discrete concept-operators (C1*C2 = C2*C1 within guard K) from noisy behavioral outcomes, with evidence accumulation, demotion on counterexamples, and use of the license set as a rewrite system for composition — a discrete, guarded, revisable rewrite algebra. That discrete rewrite-license representation with demotion semantics was not found in retrieved art; statistical order-invariance testing itself is established.",
+    "fundamental_or_variation": "variation",
+    "exact_interaction_found_in_paper": "Statistical discovery of symmetries/order-invariance: yes (SymmetryGAN 2021; latent symmetry discovery 2023). Context-guarded commutation licenses as a learned rewrite system with counterexample demotion: not found in retrieved papers.",
+    "unexplored_remainder": "The composition algebra as the learned object: per-pair, context-scoped commutation licenses with confidence and demotion, rather than global group symmetries or fixed VSA binding laws.",
+    "sources": [
+      {"title": "SymmetryGAN: Symmetry Discovery with Deep Learning", "authors": "Krish Desai, Benjamin Nachman, Jesse Thaler", "year": 2021, "venue": "arXiv", "url": "http://arxiv.org/abs/2112.05722v2"},
+      {"title": "Latent Space Symmetry Discovery", "authors": "Jianke Yang, Nima Dehmamy, Robin Walters, Rose Yu", "year": 2023, "venue": "arXiv", "url": "http://arxiv.org/abs/2310.00105v3"},
+      {"title": "Adaptive Symmetry Discovery for Dynamical System Identification", "authors": "Behrooz Tahmasebi, Melanie Weber", "year": 2026, "venue": "arXiv", "url": "http://arxiv.org/abs/2608.08091v1"},
+      {"title": "A comparison of Vector Symbolic Architectures", "authors": "Kenny Schlegel, Peer Neubert, Peter Protzel", "year": 2020, "venue": "arXiv", "url": "http://arxiv.org/abs/2001.11797v4"}
+    ],
+    "reviewer": "TEAM-F2"
+  },
+  {
+    "idea_id": "IDEA-0399",
+    "label": "COMBINATION",
+    "closest_mechanism": "Query learning: Angluin 1987 'Learning regular sets from queries and counterexamples' and Angluin 1988 'Queries and Concept Learning' (both retrieved) — grammar/language learning driven by designed queries and counterexamples. Incremental merge grammar induction: Sequitur-based inference over behavioral traces (Luh et al. 2017, retrieved; Nevill-Manning & Witten 1997 candidate CPA). Expected-information-gain action/hypothesis selection: active learning/Bayesian optimal experiment design unification (Kirsch & Gal 2022, retrieved).",
+    "shared_operation": "Enumerate candidate structure-changing operations (merges); choose an action maximizing expected information gain over candidates; update candidate posterior from observed outcome; apply surviving merge with probability updates.",
+    "exact_difference": "L* assumes a cooperative teacher oracle (membership/equivalence queries); Sequitur merges by digram frequency on passive streams; BOED selects informative experiments over generic hypothesis sets. The candidate makes the INTERACTIVE ENVIRONMENT the noisy oracle: probes are actions whose outcome distributions are predicted per candidate merge, selected by expected KL separation among merge candidates, triggered by parse failures, and closing with posterior pruning + merge application. Parse-failure-triggered, merge-candidate-targeted probing with probabilistic outcomes was not found in retrieved art.",
+    "fundamental_or_variation": "variation (L*-style query learning + Sequitur merging + BOED probe selection recombined)",
+    "exact_interaction_found_in_paper": "Query-driven grammar learning (Angluin) and information-gain experiment selection (Kirsch & Gal) retrieved separately; the interaction 'environment-as-oracle probe actions selected by KL separation among grammar-merge candidates' not found in one paper.",
+    "unexplored_remainder": "Interleaving parsing, acting, and grammar growth: probes chosen specifically to disambiguate MERGE candidates of an incremental behavior grammar, with the environment's stochastic response as the only oracle.",
+    "sources": [
+      {"title": "Learning regular sets from queries and counterexamples", "authors": "Dana Angluin", "year": 1987, "venue": "Information and Computation", "url": "https://doi.org/10.1016/0890-5401(87)90052-6"},
+      {"title": "Queries and Concept Learning", "authors": "Dana Angluin", "year": 1988, "venue": "Machine Learning", "url": "https://doi.org/10.1007/bf00116828"},
+      {"title": "Sequitur-based Inference and Analysis Framework for Malicious System Behavior", "authors": "Luh, Schramm, Wagner, Schrittwieser", "year": 2017, "venue": "Proc. 3rd Int. Conf. on Information Systems Security and Privacy", "url": "https://doi.org/10.5220/0006250206320643"},
+      {"title": "Unifying Approaches in Active Learning and Active Sampling via Fisher Information and Information-Theoretic Quantities", "authors": "Andreas Kirsch, Yarin Gal", "year": 2022, "venue": "arXiv", "url": "http://arxiv.org/abs/2208.00549v2"}
+    ],
+    "reviewer": "TEAM-F2"
+  }
+]

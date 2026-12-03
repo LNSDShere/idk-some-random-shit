@@ -1,0 +1,21 @@
+[
+{"idea_id":"W6","tag":"frugalgpt","mode":"arxiv","q":"ti:FrugalGPT"},
+{"idea_id":"W6","tag":"genreplay","mode":"arxiv","q":"ti:\"continual learning with deep generative replay\""},
+{"idea_id":"W6","tag":"metaplast","mode":"crossref","q":"metaplasticity Abraham Bear synaptic plasticity"},
+{"idea_id":"W6","tag":"bayessurp","mode":"crossref","q":"Bayesian surprise attracts human attention Itti Baldi"},
+{"idea_id":"W6","tag":"art","mode":"crossref","q":"adaptive pattern classification and universal recoding Grossberg"},
+{"idea_id":"W6","tag":"sparseinn","mode":"arxiv","q":"abs:\"sparse innovation\" Kalman filter"},
+{"idea_id":"W6","tag":"shapley","mode":"arxiv","q":"Shapley value pruning neurons importance"},
+{"idea_id":"W6","tag":"fbcl","mode":"arxiv","q":"feedback control catastrophic forgetting continual learning controller"},
+{"idea_id":"W6","tag":"obd3","mode":"crossref","q":"Optimal Brain Damage NIPS 1990 LeCun pruning saliency"},
+{"idea_id":"W6","tag":"ttt3","mode":"arxiv","q":"ti:\"test-time training\" generalization distribution shift"},
+{"idea_id":"W6","tag":"protonet2","mode":"arxiv","q":"ti:\"prototypical networks\""},
+{"idea_id":"W6","tag":"btsp","mode":"arxiv","q":"all:\"behavioral timescale synaptic plasticity\""},
+{"idea_id":"W6","tag":"subsetsum","mode":"crossref","q":"subset sum approximation additive sparse dictionary representation"},
+{"idea_id":"W6","tag":"memlife","mode":"arxiv","q":"abs:\"memory lifetime\" forgetting agent"},
+{"idea_id":"W6","tag":"binning","mode":"arxiv","q":"abs:\"adaptive binning\" discretization growing"},
+{"idea_id":"W6","tag":"caint","mode":"arxiv","q":"abs:\"cellular automata\" learning interface rule table gradient"},
+{"idea_id":"W6","tag":"somrepair","mode":"crossref","q":"self-organizing map repair damaged units restoration"},
+{"idea_id":"W6","tag":"residual2","mode":"arxiv","q":"abs:\"residual vector quantization\" online codebook exception"},
+{"idea_id":"W6","tag":"anomalywrite","mode":"arxiv","q":"abs:\"write gate\" transformer memory novel"}
+]

@@ -1,0 +1,1082 @@
+[
+ {
+  "idea_id": "IDEA-0129",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "eta*e*k^T with e in R^dv, k in R^dk gives M in R^(dv x dk): consistent. The else-branch gain gamma*(theta - ||e||) multiplies a norm-scaled scalar into the outer product, so gamma must carry inverse-norm units while eta is dimensionless - undeclared but not fatal."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "'load' in the threshold update theta <- theta + eta_t*(load - capacity_target) is never defined (fraction of gate openings? mean error norm? error-histogram statistic?). The rule is unimplementable as registered, and the error-histogram telemetry that trains theta is itself an unbudgeted streaming computation."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Clean: e = v - M k uses only the currently presented pair (k, v); no future data, true loss, or mechanism-internal ground truth is needed."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Both write branches are delta-rule contractions (update proportional to e) with fixed point e = 0 for fixed theta; convergence needs eta*||k||^2 < 1 and gamma*theta*||k||^2 < 1, satisfiable. The unstable component is the theta loop, not M itself."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Decisive: theta <- theta + eta_t*(load - capacity_target) is an unclamped pure integrator. Even when E[load] = capacity_target, integrating telemetry noise is a random walk (Brownian drift), so theta provably leaves any operating range over time: past the upper bound the gate is permanently shut (M freezes, sub-threshold drift accumulates uncorrected); past the lower bound it is permanently open (mechanism degenerates to ungated DeltaNet). No clamp [theta_min, theta_max] is registered."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Outer-product write e*k^T credits exactly the k-column for the value error: valid for linear associative memories. But the claim that known items 'stop receiving overwrite pressure' holds only in the limit e -> 0; the else branch still writes gamma*(theta - ||e||)*e*k^T, i.e. known-but-imperfect items keep grinding - the interference source the idea claims to remove is reduced, not removed."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "Mild self-reference: load is defined by gate openings that depend on theta. Standard feedback loop; contractive only once clamps and small eta_t are added."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. (1) theta <- theta + eta_t*(load - capacity_target) is an unclamped integrator of a noisy signal: a random walk that provably drifts out of range and locks the gate permanently open (DeltaNet degeneration) or shut (memory freeze) - clamps are mandatory. (2) 'load' is undefined in the registered rule. (3) The gate ||e|| > theta is not scale-normalized, so it conflates item novelty with value-vector magnitude; the claimed transfer across capacity regimes requires a relative error (||e||/||v||) or per-item scale.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0183",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "k_hat = argmin_k ||e - a_k|| with e, a_k in input space: consistent. Predict yhat = f(proto + a_khat) applies input-space corrections pre-f: consistent. No violation."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "The merge rule ('a per-class budget merges similar archetypes') is the mechanism's only defense against archetype overgrowth, yet it has no equation anywhere in the sketch: similarity measure, merged representative, merge trigger, and post-merge validation are all unregistered."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Clean at training: success signals come from observed labels; inference performs no updates."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Prototype running means are stable; the growth process is not. 'Promote archetype k if successes_k / n_k > tau' has no sample-size guard: at n_k = 1 a single lucky correction promotes a noise archetype. Registered dynamics provably over-grow in noisy classes."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "In a noisy class, archetype count grows O(examples/budget). The registered merge (mean of merged archetypes) produces a correction vector that is no single example's residual: post-merge accuracy can drop below the bare-prototype baseline, and no validation step is registered to catch it."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Promotion credits the applied archetype - correct, since the applied correction is observed. But successes are counted only when the archetype fires, so rarely-fired-but-critical archetypes accumulate evidence too slowly, and frequently-fired mediocre archetypes dominate the ratio."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None material."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. Required: (1) replace successes_k/n_k > tau with a Beta-posterior lower-confidence bound (min n_k gate) - the registered raw ratio promotes on a single trial; (2) register the merge operator (similarity threshold, merged representative, post-merge accuracy check) - it is asserted in prose and absent from the mathematics; (3) state whether archetype matching happens in input space or in the space where the correction acts, since input-space residual clustering need not align with f's correction geometry for nonlinear f.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0435",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "Concrete directional violation: cost_i(d) = d^2 * bytes_active + (1-d) * bytes_dormant is inverted. d_i is the dormancy level (used as +d_i*theta in the wake score, making deep items harder to wake), so d = 1 must minimize active-byte cost; as registered, d = 1 maximizes it (cost = bytes_active). The correct form is (1-d)^2 * bytes_active + d * bytes_dormant. As written the cost model contradicts the semantics it is supposed to price."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "Policy training 'from observed regret (too-late or too-early reactivations)' requires counterfactual attribution: a performance drop must be charged to one specific dormancy decision. No probe or ablation procedure is registered and computational_hypothesis budgets no compute for it."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "u_i (EMA of past utility) and age are accessible. But cue learning is self-limiting: cue profiles 'update from observed usage after each reactivation', so an item that is never reactivated never updates its cues. score_i = cos(x, cue_i) - d_i*theta contains no exploration term: a wrong initial cue profile is self-reinforcing (no wake -> no cue gradient -> no wake)."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "The sigmoid policy on EMA inputs is dynamically stable and the d_i*theta offset gives wake hysteresis. The instability is informational, not dynamical: silently-unreachable dormant items have no repair path, since frozen content receives no gradients by design."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "A mis-compressed item is permanently damaged: content is frozen at dormancy entry, there is no decompress-and-retrain path, and the mechanism explicitly does not store data for re-acquisition. With no wake exploration, the dormant set monotonically accumulates unreachable items."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Charging a performance drop to a dormancy decision rather than to concurrent causes (task difficulty, other state changes) is unaddressed; 'regret' as registered is an unattributed, effectively unlearnable signal."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "Decisive circularity: reactivation requires learned cues; cue learning requires reactivations. Cold-started items with bad cue profiles are structurally locked out."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. (1) Fix the inverted cost model cost_i(d) = d^2*bytes_active + (1-d)*bytes_dormant (should price active bytes at low dormancy). (2) Break the cue cold-start loop: add epsilon-random wake, periodic full-signature scan, or cue decay toward priors - score_i = cos(x,cue_i) - d_i*theta as registered makes mis-cued items permanently unreachable. (3) Register the regret-attribution procedure (counterfactual probes) and add its cost to the budget.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0453",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "zone_i = prod_k H(g_k*r_i - b_k) collapses a K-factor combination into ONE bit (1 only if all factors exceed threshold at rank r_i). The claimed address ('which factors are above threshold') needs the vector (H(g_k*r_i - b_k))_k. The registered equation cannot even express the representation."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "theta_zone <- theta_zone + eta*grad_zone(L_routed) assumes a gradient through HARD top-2 routing: routing is non-differentiable and the straight-through/REINFORCE machinery is unregistered. The novelty detector and the 'factor-signature similarity' router are also equation-free."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Clean at the zone level: routed data and batch factor statistics are observed."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Per-zone gradient descent with frozen weights is stable; the boundary rule b_k' = quantile_0.9(g_k'*r) moves with input statistics. 'Frozen zones: delta_theta = 0' protects weights but NOT zone membership: quantile shift re-assigns units of frozen zones, so frozen knowledge can be re-addressed (the registry's own 'boundary quantiles may thrash')."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Decisive capacity flaw: along one collinear axis each factor indicator H(g_k*r - b_k) flips exactly once, so the address vector takes at most K+1 distinct values as r varies - at most K+1 realizable zones, NOT 2^K. After K+1 zones, a novel regime has no unused combination to open: the registered acquisition rule ('the next unused combination opens a zone') has no address left. Growing requires new factors, and each new factor re-partitions addresses via quantiles over current data."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Routed-data gradients credit the active zone: fine. Top-2 blending splits credit via unregistered blend weights."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "Novelty is defined as unmatched by existing factor signatures and new zones are opened at signatures derived from the same factors: the growth vocabulary is closed by construction."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION (severe). The registered zone algebra prod_k H(g_k*r_i - b_k) realizes at most K+1 zones on a single monotone axis (each factor's indicator flips once), so the central 'combinatorial code growth' (2^K addresses) does not exist in the registered math; growth is linear in factors and acquisition halts with no free address for new regimes. Required: multi-axis or non-monotone factor profiles, a vector-valued zone-address equation (e.g. code = sum_k 2^k H(g_k r - b_k) across independent axes), a registered routing gradient for the hard top-2 blend, and boundary-update rules that exempt frozen zones from re-addressing.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0479",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "Scalars throughout: consistent. No violation."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "S*(r) = argmin over subsets |S| <= k is registered exactly but computed greedily (O(m*k), k <= 3): the greedy residual differs from the argmin residual, so insertion fires even when an exact k-term cover exists. The registered search and the registered insertion rule are mutually inconsistent; the coverage guarantee is derived for the argmin but the system runs greedy."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "r ('the task demanded transformation magnitude') must be extracted from task input-output pairs; computing it presumes an executor able to measure transformation magnitude. The r-extraction pipeline is unregistered - the sketch's input is itself a hidden computation."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Insertion is monotone; no oscillation. But the claimed 'coverage bound: max residual <= floor after insertion' holds only over ratios already observed (each insertion covers exactly its trigger ratio); every NEW ratio is unbounded until it too triggers insertion. The bound as stated overreaches."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Decisive: for generic real log r, the probability that r factors over a finite catalog is measure zero - nearly every novel target fails the floor test and inserts exp(residual). With pruning optional, catalog size grows proportional to the number of distinct targets and composition share goes to zero. The insertion rule contains no pressure toward reuse; the degenerate state (pure memorization) is the generic outcome - exactly what the registry's own falsification test measures."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Decomposition credit is exact (the engaged gears are listed). Clean."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None beyond the r-extraction prerequisite."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. (1) The insertion condition 'residual rho = log r - sum_{S*} log g > floor' fires only on POSITIVE residuals: overshooting composites (rho < -floor) never trigger correction - must be |rho| > floor. (2) The greedy k-term search contradicts the argmin premise, producing spurious insertions that erode the coverage claim. (3) On generic inputs the rule inserts on measure-one of novel targets: catalog ~ #targets, no composition pressure - require a quantization lattice, density bound, or reuse-conditioned insertion, or the registered falsification test will show zero reuse.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0224",
+  "verdict": "SURVIVES",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "All terms type-check: zhat_{t+1} = f(z_t); c_t = g(o_t, zhat_{t+1}); z_{t+1} = zhat_{t+1} + c_t; L = ||d(z_{t+1}) - o_{t+1}||^2 + lambda_t*||c_t||_1."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "No unbudgeted computation: one f-forward plus one small-g evaluation per step; rollout-window sequence training is standard. The lambda_t annealing stop-criterion ('monitor that prediction loss does not blow up') is a human-in-the-loop criterion, not mechanized - a process gap, not a math flaw."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Uses only o_t and o_{t+1}: clean. No true-state, future-data, or ground-truth access."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Fixed points exist: c = 0 with f a perfect one-step predictor; gradient reaches f through both the decode path and the correction path (as ||c||_1 is squeezed, f is pushed to predict). A competing optimum exists (g as one-step encoder, f inert), but it is not structurally protected - the registered 'correction collapse before dynamics are learned' is an optimization-schedule hazard, not an equation defect."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Over-annealed lambda -> g near 0 before f converges: a high-loss plateau with weak but nonzero gradient; recoverable by re-raising lambda. No structural collapse registered or found."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "dL/df flows through z_{t+1} = f(z_t) + c_t: correct causal path; g receives the residual-complexity pressure: clean."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None: the correction network is trained by the same observed-data loss, not by a self-produced target."
+   }
+  ],
+  "decisive_finding": "SURVIVES. Every equation type-checks, the learning signal is fully accessible at update time, fixed points exist, and credit flows through the correct causal path. The strongest attacks found (unmechanized lambda-annealing stop criterion; bimodal internalize-vs-collapse landscape) concern optimization governance, not mathematical validity - both are already registered as failure modes.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0391",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "lambda_1/lambda_2 > rho is dimensionless; children m_1, m_2 = m_u +/- alpha*v_1 are consistent; the typicality formula is consistent. No violation."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "'Significance gates' for splits are asserted in training_process but absent from the sketch: the registered split condition is bare lambda_1/lambda_2 > rho on E_u. The merge criterion ('child basins overlap') likewise has no equation."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Residuals and labels are observed at the assigned node: clean."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Decisive gap: with n_u < d accumulated error instances, E_u is rank-deficient, lambda_2 is approximately 0, and lambda_1/lambda_2 -> infinity: the registered gate FIRES on almost any small-sample anisotropy including pure noise. Without n_min and a random-matrix noise floor, noise-driven fission is the registered behavior, not a tail risk."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "m_u +/- alpha*v_1 places both children on ONE line through the parent: under one-sided error mass (all residuals in +v_1) one child receives all mass and the other is empty - a dead node that still participates in routing and typicality. The prose says children are 'initialized at the residual mass centers'; the sketch's formula does not compute mass centers. Registered equation and described mechanism contradict each other."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Error statistics accrue to the assigned node: correct; routing errors corrupt descendant statistics (registered limitation)."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None material."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. (1) The split rule lambda_1/lambda_2 > rho has no sample-size or noise-floor gate: rank-deficient E_u (n_u < d) forces the ratio to explode, so spurious fission on noise is guaranteed in low-data regimes - require n_u >= n_min plus an eigenvalue noise floor (Marchenko-Pastur-scale). (2) The children-initialization equation m_u +/- alpha*v_1 contradicts the described mass-center initialization and creates empty children under one-sided error mass. (3) Register the merge criterion that 'basins overlap' currently leaves undefined.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0130",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "L in R^(d x k), q in R^k, r in R^d; update alpha*r*q^T/(1 + alpha*q^T*q) type-checks. No violation."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "The rank-1 RLS form presumes orthonormal L columns; repeated updates destroy orthonormality, after which r = x - L q is no longer the orthogonal residual and the ||r||^2 <= tau novelty test is biased. No re-orthonormalization (O(d*k^2) occasionally, standard in the cited incremental SVD) is registered or budgeted. Router tuning 'comparing L-only versus S-overridden readouts' needs BOTH readouts per item during tuning - a 2x read cost omitted from computational_hypothesis."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Fully online stream: clean."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Decisive inconsistency: the readout y = L q + sum_j match(q, q_j)*r_j adds residuals r_j stored under an EARLIER L. As L improves it absorbs part of each stored r_j, so stored residuals double-count: the readout systematically overcorrects by the absorbed share, and the error grows with L's improvement. The registered rule never refreshes r_j (O(|S|*d) per L-update) and never stores raw anchors."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Early-poor-L regime: nearly everything routes to S and |S| grows unboundedly (registered failure mode). The registered math contains NO consolidation rule to fold shared exception structure back into L, so the bloat is permanent - S only 'grows and shrinks' with no shrink mechanism defined."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Router threshold trained from realized readout utility: correct attribution. The stale-residual overcorrection is misattributed downstream rather than charged to the mechanism that causes it."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None material."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. Three registered-math defects: (1) y = L q + match*r_j is inconsistent with an evolving L - stale residuals double-count and the readout overcorrects more as L gets better (fix: refresh r_j <- x_j - L q_j on L-updates, or store raw x_j keyed); (2) orthonormality of L is assumed by the RLS update but never maintained; (3) S has no registered consolidation path, so the admitted early-S-bloat degeneracy is permanent.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0143",
+  "verdict": "FAILS",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "The core write M <- M + eta_t * PE * v * k^T contains a symbol v that is NEVER DEFINED in the sketch (PE is defined; v is not; there is no e = v - read(k) line as in sibling IDEA-0129). The update's principal direction is unspecified: dimensionally well-formed, mathematically underspecified."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "Under the only reading consistent with the registry's own notation (v = corrected value y_obs, cf. IDEA-0129's 'e = v - M k'), the rule writes the NEW VALUE, not the CORRECTION: no (v - read(k)) term appears anywhere. Window/budget learning 'comparing updated versus frozen traces' additionally requires duplicated or recomputed traces - O(d) extra per trace, contradicting memory_hypothesis ('a few scalars' of metadata)."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Corrections arrive as presented data: accessible. The counterfactual (frozen-trace) comparison needed to train the budget is NOT accessible without trace duplication or replay - unbudgeted."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Fatal dynamics: read(k) <- read(k) + eta_t*PE*||k||^2*v moves the readout ALONG v only. Any error component orthogonal to v (cross-talk from other traces - generic in superposed stores) leaves PE > tau permanently, while repeated corrected presentations (registered training process: 'delayed corrections and repeats') keep adding along v: read(k) grows without bound along v, overshoots, and simultaneously inflicts eta_t*PE*(k . k')*v damage on every other key. The sole brake is the class budget cap; when rewrite_mass hits the cap, updates self-lock with the trace frozen mid-error. The rule is not a contraction and has no error-correcting fixed point at read(k) = v."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Under the charitable reading (v = error vector), the step magnitude is eta_t*||e||^2 - quadratic in surprise: for ||e|| > O(1/eta) a single write amplifies the error. No clip on PE is registered (only the cumulative budget)."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Writing v*k^T credits the full outer product even where the old trace was already partially correct; the credit-correct form e*k^T with e = v - read(k) is absent."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None beyond the trace-duplication requirement for budget learning."
+   }
+  ],
+  "decisive_finding": "FAILS. The registered reconsolidation write M <- M + eta_t*PE*v*k^T is Hebbian in an undefined v, not error-correcting. Read as write-the-new-value (the only consistent reading), repeated legitimate corrections ratchet read(k) unboundedly along v while the orthogonal cross-talk component keeps PE above threshold, ending in budget-cap self-lock with the trace frozen mid-correction and collateral damage on neighboring keys at every step. Read as write-the-error, the step is quadratic (eta_t*||e||^2) and diverges for large surprise. The mechanism cannot learn corrections as registered. Minimal repair: M <- M + eta_t*(v - read(k))*k^T, with PE (surprise) as the gate amplitude only.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0246",
+  "verdict": "FAILS",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "ehat_t = m(e_{<t}); s_t = ||e_t - ehat_t||^2; m <- m + eta_m*(e_t - ehat_t)*grad_m; w_ij <- w_ij + eta*s_t*e_i*x_j: all type-check."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "No material omission: m trains on realized errors each step; per-unit meta-model cost is declared."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Errors are observable: clean."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Fatal fixed-point structure: any state with ehat_t = e_t exactly is a fixed point of BOTH updates - m's update vanishes (e - ehat = 0) and W's update vanishes (s_t = 0) - for ARBITRARY W. The registered timescale ordering (m fast, W slow) drives the system onto this manifold before W can cancel persistent structure. For the flagship deterministic constant bias b: m absorbs b, s_t -> 0, W updates stop, and the bias remains in the model's predictions forever. The gate extinguishes the learning signal exactly when the error is most fixable."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Any periodic or deterministic error pattern (bias, aliasing sawtooth, quantization error) is absorbed by m and legitimized; W permanently freezes at nonzero predictable error. Only stochastic residuals (unpredictable by construction) keep s_t > 0 and permit slow W-learning at rate proportional to noise variance - in the noisy case the mechanism reduces to noise-limited SGD with extra state; in the deterministic case it reduces to frozen-wrong."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "eta*s_t*e_i*x_j credits the causing unit: correct in form. The defect is the gate killing the signal, not misrouting it."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "Decisive: writability is defined by unpredictability, which m itself manufactures - the mechanism must first fail to learn something (in m) for W to be allowed to learn it. Chicken-and-egg at the objective level."
+   }
+  ],
+  "decisive_finding": "FAILS. The joint (W, m) dynamics have a manifold of fixed points {m predicts e exactly, W arbitrary} and the registered ordering (meta-model fast, weights slow) converges onto it with e != 0. In the registry's own flagship scenario (deterministic injected sensor bias) the bias is absorbed by m and never corrected in W: predictable structure is structurally unlearnable, and the proposed falsification test (write rate near zero) would pass while the model stays wrong. Required repair: gate on unpredictability AND uncorrected magnitude (write when s_t > theta_s OR ||e_t|| > theta_e), or invert the timescales so W converges on persistent components before m may suppress them.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0394",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "Boolean domain: consistent. No violation."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "x* = argmax_x sum_{H' consistent} 1[H'(x) != H(x)] requires counting models of the lazy constraint system per candidate x - #P-hard model counting. The registered cost ('one SAT call') computes satisfiability, not the argmax; the termination test ('disagreement entropy among consistent hypotheses falls below threshold') is likewise a model-counting quantity misregistered as cheap."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Constructed queries require a willing labeling oracle; 'budgeted' is asserted but no noise model is given. With ANY label noise the consistent family becomes EMPTY (no minimal DNF satisfies a contradictory labeling) and argmax over an empty family is undefined: the mechanism halts on its first mislabel."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "On clean realizable targets, query learning converges (Angluin-style). But cube growth 'keeping consistency' is itself a satisfiability check per growth event - unbudgeted in computational_hypothesis."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Empty version space under noise (above); lazy-constraint blowup (registered) can exhaust memory before any query is issued."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Label-1/label-0 events credit cubes directly: clean."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None material."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. (1) The query synthesis argmax and the termination entropy are model-counting problems misregistered as 'one SAT call' (#P-hard at the stated cost) - replace the full consistent family with a sampled hypothesis ensemble, or accept and register the exponential cost. (2) Zero noise tolerance: a single mislabel empties the consistent family and halts learning - require epsilon-tolerant consistency (bounded exceptions) with the budget registered. (3) Per-growth consistency re-checks must be added to the cost story.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0395",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "D_r = |mean(theta_r) - p_hat_r(window)| / se(theta_r): all quantities are rates, dimensionless: consistent."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "E[log likelihood after split on l] is computable from stored counts: fine. The calibration monitor's windowing rule is unregistered but minor."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Covered-example labels are observed: clean."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Statistical bug: the drift normalizer is the POSTERIOR standard error se(theta_r), which shrinks as alpha_r + beta_r accumulate, while the numerator discrepancy is measured on a small recent window. As counts grow, D_r fires on arbitrarily small window fluctuations: chronic overspecialization is the registered asymptotic behavior, not a tail risk. The correct statistic divides by the window's binomial standard error or uses a Beta-binomial two-sample test."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Specialization is monotone (literals only added); under reversible shifts the rule set ratchets specific with no registered re-generalization move except wholesale retirement."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Per-rule posteriors are clean; pooled predictions double-count correlated rules (registered) with no responsibility weighting in the math."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None material."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. The registered drift statistic D_r = |mean(theta_r) - p_hat_r(window)| / se(theta_r) divides a small-window discrepancy by the posterior SE - the wrong scale: the test's false-positive rate grows with rule counts, so well-learned rules chronically overspecialize on window noise. Required: window-SE normalization (or a Beta-binomial two-sample test), an n_min gate before testing drift, a re-generalization move (literal pruning under calibration check), and responsibility-weighted pooling.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0405",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "Promotion iff integral_0^inf P_hat(C,a) da - c_store > 0: P_hat is registered as 'utility-at-return given absence duration' - a per-event VALUE, not a rate. Integrating a value over absence time is dimensionally incoherent (utility*time vs a storage cost per time). The integral is undefined without re-interpreting P_hat as a return-rate density."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "P_hat(C, a) as a table over continuous absence duration a: exact durations almost never recur, so most cells receive about one update - the stochastic-approximation convergence guarantee never engages. A parametric or binned form is required and unregistered."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "u_return is observed at re-invocation; re-acquisition costs are observed: clean."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Promotion is monotone (absolute threshold on the integral) with revocation as the only reverser: with noisy P_hat, near-threshold concepts churn (registered) and the threshold has no capacity coupling, so permanence inflation (registered) is the long-run registered behavior."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Everything promoted under positive-noise utility estimates (no capacity constraint in the math); conversely rare-but-critical concepts with one or two returns have P_hat dominated by noise (registered)."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Events credited to the concept used: clean."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None material."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. (1) The promotion integral is dimensionally incoherent as registered (P_hat is an event utility, not a density) - reformulate as E[u_return * 1(return within T)] - c_store*T > 0 or define P_hat as a return-rate density. (2) Per-(C,a) table cells over continuous a cannot converge (about one sample each) - require a parametric fit (e.g. exponential-family decay in a). (3) Promotion must be capacity-coupled (top-K by score) rather than an absolute threshold, or inflation is structural.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0446",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "trophic_i = N_phi(stats_i); A = argmin_{|A|=B} sum trophic; hindsight y_i = F(model) - F(model minus {i}): scalars, consistent."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "y_i needs one full forward pass per ablated unit per probe batch: registered. NOT budgeted: counterfactual labels for DELETED units - correcting a wrong deletion requires keeping deleted units compute-shadowed for a grace period, an ongoing unbudgeted cost."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Decisive accessibility flaw: hindsight labels exist only for units the policy did NOT delete. The training signal is censored by the policy's own actions - the forecaster never observes outcomes for its low-viability predictions, so systematically wrong low scores are self-confirming with no gradient path to repair them."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "The phi-regression is stable; the policy-phi loop is not: deletion changes the data distribution phi trains on (self-reinforcing selection bias). K-consecutive-auction hysteresis slows but does not remove the censoring."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Premature deletion of slow-awakening features is permanent: no un-delete mechanism is registered. The survivor-advantage rule protects established survivors, not wrongly-deleted units."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Ablation labels are causal marginal utilities: clean for surviving units; nonexistent for deleted ones (censored)."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "The forecaster's worst predictions are exactly the ones that can never generate contrary evidence: circular self-confirmation."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. Hindsight labels are censored by the policy's own deletions: the viability forecaster can never be corrected on the units it removes, so systematic under-scoring is self-confirming. Required: shadow-mode grace period (deleted units kept compute-enabled to gather counterfactual labels, cost registered in computational_hypothesis) or an off-policy importance correction; without one, the 'learned developmental program' trains on a distribution its own actions bias, and the anticipatory claim (future utility) is untestable on the units that matter.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0447",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "theta <- theta + eta*r*grad_theta log pi_theta(c*|ctx,s): standard REINFORCE form, consistent. r = utility(a) - cost(E_c*) mixes utility and cost units with no declared exchange rate."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "No material omission; per-class effector costs are declared."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "utility(a) from outcomes and cost(E_c) measurable: clean."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Single-sample REINFORCE with raw reward (no baseline/advantage): high variance and biased toward whichever class pays off early. Commitment events - whose payoff spans many future uses - are credited with the INSTANTANEOUS r of the current execution: mis-credit at exactly the decisions that matter (ordered switches), so commitment gradients are biased."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Cheap-class collapse (registered): without a baseline and an exploration floor, pi concentrates on the low-cost class and the escape probability vanishes; the ordered commitment constraint then locks it in."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Commitment decisions need return-based (episodic or value-differential) credit; the registered per-step r assigns credit wrongly across the commitment boundary."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None material."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. Required: (1) advantage baseline (or moving-average r) in theta <- theta + eta*(r - b)*grad log pi; (2) episodic-return credit for commitment transitions instead of instantaneous r; (3) an exploration floor on pi to prevent cheap-class collapse; (4) declared utility-cost exchange rate. All are standard RL repairs; the mechanism is otherwise sound.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0469",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "Budget sum_i k_B*T_i = B_tot and T_i = B_tot*I_i/(eps + sum_j I_j) are consistent; the update theta_i <- theta_i + sqrt(2*T_i*gamma)*xi is consistent as pure noise - but that is ALL it is."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "The registered update contains NO drift/likelihood term: as an equation it is a zero-drift random walk, so no directed learning exists in the sketch; the 'small drift term' exists only in prose (proper SGLD is theta_i <- theta_i - gamma*grad U_i + sqrt(2*T_i*gamma)*xi). The sketch assumes a force it never writes. Additionally I_i = KL(q_i(theta_{t+1}) || q_i(theta_t)) requires maintaining per-subsystem posterior densities from Langevin samples every step - a per-step density-estimation computation absent from the O(n) cost story (mean-field factorization needed for multi-parameter subsystems, unregistered)."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Clean: gains from observed loss/KL changes; no external ground truth needed (once the drift term is actually registered)."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Two structural flaws. (1) I_i measures MOVEMENT, not progress: hot subsystems random-walk more -> larger KL -> stay hot: a positive feedback loop misallocating heat to oscillators rather than learners. (2) Cold-start lock: T_i -> 0 -> noise -> 0 -> no movement -> I_i about 0 -> T_i stays 0: a frozen subsystem can never detect a regime shift through movement evidence, so it can never re-melt. The prose's loss-based gains would fix (2), but the registered equation cannot."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "All-cold absorbing state once losses plateau (above); 8-bit quantized T flickers between allocations (registered)."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Heat follows measured gain per subsystem: causal in form, but the registered gain proxy (displacement) is not the causal quantity (progress)."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "Reheating requires movement evidence; movement requires temperature: a genuine chicken-and-egg lockout."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION (severe). (1) The registered update equation is a zero-drift random walk - the learning force (-grad U) exists only in prose and must be written into the sketch. (2) I_i = KL(q_{t+1}||q_t) rewards movement, creating a hot-stay-hot feedback loop; replace with measured loss/KL DROP per the prose. (3) T -> 0 subsystems are locked out of relearning (no movement -> no gain -> no heat): require a temperature floor or a loss-triggered reheat to break the absorbing state.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0197",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "Counts, ratios, KL: consistent."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "Splitting C into C1, C2 requires re-partitioning N(C, .) into children, which is only possible from three-way counts N(C, attribute, outcome). The representation section registers only per-class outcome tables while memory_hypothesis implies N(C,a,o): the required state is unregistered (the split is computable only if the three-way table exists)."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Signature matching and counts: clean."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "No hysteresis: a freshly split pair whose children's outcome tables are close (KL < eps on sparse counts) immediately re-qualifies for merging - split/merge limit cycles under borderline statistics. The registry lists 'churn' as a failure mode; the registered math has no dwell time, split-margin, or asymmetric thresholds to prevent it."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "KL(N(C1,.) || N(C2,.)) < eps with streaming zero counts: KL is asymmetric and explodes on zero-support outcomes - with smoothing arbitrary, without smoothing infinite: either blocks legitimate merges or admits bad ones depending on the direction chosen."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Outcome stats credited to the matched class; non-Markov signatures corrupt them (registered, inherent)."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None material."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. (1) Register hysteresis between the split criterion P(C) < tau and the merge criterion (asymmetric thresholds or dwell time) - the registered dynamics admit split/merge limit cycles. (2) Replace KL(N(C1)||N(C2)) with a symmetric smoothed divergence (JS) - the registered KL is asymmetric and zero-fragile on sparse streaming counts. (3) Explicitly register the three-way count table N(C, attribute, outcome) the split rule needs. The quotient-learning core is otherwise sound and honestly gradient-free.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0222",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "tau_i(t+1) = tau_i(t) + kappa*(1[|e_i| > tau_i] - theta): kappa must carry error units (undeclared); the weight update is consistent."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "'The layers implicated in the contract' - the multi-layer rule deciding which layers update on a violation - is unregistered; predictive-coding layer-wise error propagation is assumed, not written."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Errors observed: clean."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "The quantile fixed point P(|e| > tau) = theta is stable for stationary errors. But in the CONVERGED regime with residual noise e approx epsilon: violations cease -> tau decreases kappa*theta per step without bound -> crosses zero -> gate permanently open -> every step writes eta*e_i*x_j with e_i about noise: the mechanism degenerates to always-on noise-driven updates. The claimed 'structural protection' of in-tolerance silence is mathematically absent exactly when learning has succeeded; no tau floor is registered."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "tau -> 0 and negative flip-flop at convergence (above); wide-band cold start slows early learning (registered)."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "eta*e_i*x_j on violations: standard delta credit, selection biased to large-|e| samples (a robust-regression feature, not a bug)."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None material."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. tau_i(t+1) = tau_i(t) + kappa*(1[|e_i| > tau_i] - theta) drives tau to zero (then negative) in the converged regime: the gate self-destructs on success and the mechanism becomes an always-on noise updater, contradicting its central structural-protection claim. Required: a tau_min floor tied to the unit's noise scale (or a theta schedule guarded by error magnitude), plus a registered layer-implication rule for multi-layer updates.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0449",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "Equation bug: phi <- phi + eta*(realized - predicted)^2 is NOT a descent step - a positive scalar (the squared residual) is added to phi with no grad_phi(predicted) factor: the direction is undefined and the magnitude is always positive. The correct form is phi <- phi - eta*(realized - predicted)*grad_phi(predicted)."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "No material omission beyond the commitment-network features."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Realized utility and cost are observable: clean."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "phi is trained only on lineages actually taken (bandit censoring): the predictor for rarely-chosen lineages is never corrected, and both the initial commitment and every migration argmax over these unvalidated counterfactuals."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Migration argmax on fluctuating statistics with no hysteresis: lineage churn near decision boundaries (memory <-> plasma oscillations paying repeated recompression and secretion costs). Plasma 'secretion addiction' (registered) has only a periodic review as a brake."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "phi-regression attributes realized outcomes to the features of the TAKEN lineage: correct on-policy; systematically wrong off-policy by construction."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None material."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. (1) The registered parameter update phi <- phi + eta*(realized - predicted)^2 omits grad_phi(predicted): as written it is not a gradient rule at all. (2) The commitment predictor is bandit-censored - never corrected on lineages it does not choose - so migration decisions ride on unvalidated counterfactuals; require epsilon-exploration across lineages or off-policy correction. (3) Add migration dwell time (hysteresis) to stop lineage churn.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0450",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "Aggregation bug: g' = g*(1 - sum_k sigmoid(T_{w_k}(g, ctx))) has a gate factor in (1-K, 1), NOT confined to [0,1]. With K >= 2 partially-responsive suppressors, sum_k sigma_k can exceed 1 and g' becomes NEGATIVE: the registered gate REVERSES the update direction (a step against the learner's own descent direction), which is worse than blocking. The correct aggregation is a product prod_k(1 - sigma_k) in (0,1) or a clamp max(0, 1 - sum)."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "Interference-event detection needs old-task probes: budgeted ('probe cost O(old-batch) per interval'): fine."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Delta-L_old measurable via probes: clean."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "w_k += eta*delta L_old grows unboundedly on repeated events -> sigma -> 1 -> permanent zero-gradient region: the immunodeficiency state (registered) is the registered long-run behavior absent suppressor decay. No mechanism down-weights suppressors that wrongly block (precision tests are prose-only)."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Over-suppression blocks all plasticity (registered); the sum-gate inversion above makes the failure mode worse than registered: not blocked but REVERSED updates."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Decisive credit flaw: the suppressor prototype g_hat is built from 'the damage direction' but the registered rule never isolates the old-task-damage COMPONENT of the update. A suppressor built on the full new-task gradient blocks all similar future new-task updates - including the very updates that learn the new task: self-blocking of legitimate learning."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None material."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION (borderline). Two registered-math defects: (1) g' = g*(1 - sum_k sigmoid(...)) can INVERT the gradient (sum sigma > 1 -> negative gate) in the normal overlapping-suppressor regime - replace with product or clamped aggregation; (2) suppressor prototypes credit the full damage gradient - require projection onto the old-task damage component (e.g. direction of grad L_old at the update point), or the shield blocks legitimate new-task learning. Plus: suppressor decay on false blocks to prevent the all-plasticity-blocked absorbing state.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0125",
+  "verdict": "SURVIVES",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "c_t = |g_new^T g_mem| / (||g_new||*||g_mem|| + eps) is dimensionless; the multiplicative clipped update n_{t+1} = clip(n_t*exp(kappa*(c_t - c_star)), n_min, n_max) is consistent."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "Learning kappa and c_star 'from forgetting-event telemetry' requires periodic old-task probes that computational_hypothesis does not list (only the anchor gradient is budgeted): an accounting omission, not a math defect - the controller functions with fixed gains."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Gradients measurable: clean."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Input-to-state stability by construction: the clip bounds n regardless of gain error; delay-induced oscillation stays inside [n_min, n_max]. The conflict statistic is a well-defined cosine."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Subsampled-anchor conflict bias (registered); truly incompatible tasks: dosage control only slows damage (registered, honest). No structural collapse."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Conflict charged to the mixed step: fine."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None material."
+   }
+  ],
+  "decisive_finding": "SURVIVES. The control law is bounded and stable by construction, signals are accessible, and the extra gradient is budgeted. Strongest attacks (non-decisive): the first-order cosine is blind to second-order interference (orthogonal updates can still damage memory through curvature), and the forgetting-telemetry probes needed to learn (kappa, c_star) are unbudgeted.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0404",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "Admission inequality success(S, K') - max(success(o1,K'), success(o2,K')) > delta: consistent."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "Guards 'learned as minimal feature conjunctions covering K' pose a set-cover problem with no registered solver or approximation guarantee; arbitration among overlapping guards is unregistered."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Rollout outcomes observable: clean."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Winner's curse: C candidates per batch are each admitted iff a NOISY rollout delta exceeds the threshold - the max over noisy estimates systematically overstates true transfer gain; with no multiplicity correction the admitted set is dominated by lucky schemas (registered as 'validation noise admits lucky schemas'; the math contains no guard)."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Grammar growth unbounded (registered); matching cost grows with schema count."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Decisive mismatch: admission is measured by executing S on K' DISJOINT from K, but deployment fires S only under guards fit to K - the validated transfer evidence does not apply where the schema is allowed to act. Credit flows to schemas whose validation regime differs from their deployment regime."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None material."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. (1) Add multiplicity-aware admission bounds (Hoeffding/Bernstein per candidate with correction across the C candidates per batch): the registered bare-delta test admits lucky schemas at a rate proportional to candidate count. (2) Fix the guard/validation mismatch: guards are fit to K while validation runs on K' disjoint from K - require validation under the DEPLOYED guard (K' inside the guard's coverage with margin), or the transfer criterion does not gate deployment.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0457",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "theta_uL = theta_u elementwise-mul m_L with m_L + m_R >= 1: consistent as algebra."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "The division trigger needs per-unit online clustering and silhouette scores: the clustering algorithm, cluster count, and its cost are unregistered ('routing statistics update online' is not a clustering method)."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Residuals and routed data observed: clean."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Decisive representational flaw: flat elementwise masks ignore functional dependency. A child's kept parameter is dead if its upstream inputs were masked out in the same child, and a masked-out parameter may still be needed by kept downstream parameters: theta_child = theta_parent (elementwise m) produces functionally incoherent programs unless masks respect the computation graph (whole-subgraph masking). The inequality m_L + m_R >= 1 guarantees parameter coverage, not functional coverage."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Early wrong commitments irreversible (registered); depth linear (registered); leaf+ancestor blending partially compensates but is unregistered as an equation."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Masked gradients to routed children: clean."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None material."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. theta_uL = theta_u ⊙ m_L with flat masks can inherit dead parameters (upstream zeroed) and drop live ones (needed downstream): the registered masking algebra does not preserve functional coherence of the inherited program. Require dependency-aware (subgraph-level) masks, and register the per-unit clustering/silhouette procedure the division trigger depends on.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "SUR-0021",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "delta_j = -alpha*C_j*x_new: consistent per-entry; the objective ||readout_j(after) - readout_j(before)||^2 <= eps for all entangled j: consistent as stated."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "Learning C from post-write drift requires measuring k readouts after every write: budgeted. But the observed drift is POST-compensation: identifying the uncompensated coupling C_j from compensated residuals is biased unless occasional uncompensated probe writes are made - unregistered, an identifiability gap."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Before/after readouts observable: clean."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Decisive: the registered per-entry rule solves the DIAGONAL only. Compensation delta_j changes entry j, which re-disturbs every other entangled entry via off-diagonal couplings C_{jk}; the JOINT objective (all entangled j within eps simultaneously) is satisfied by the registered bundle only when cross-compensation coupling is negligible - i.e. exactly NOT in the dense-entanglement regime the mechanism targets. The correct rule is a joint solve delta = -alpha*(I + C_off)^{-1} * C * x_new (O(k^3) or iterative), unbudgeted."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Drift ratchet when C is wrong (registered); cascade interference growth (registered) is precisely the off-diagonal failure above."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Footprint-to-entry credit via C rows: clean in form."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "C is learned from drift that the compensations themselves perturb: circular identifiability."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. The registered bundle delta_j = -alpha*C_j*x_new is a per-entry (diagonal) solution that cannot satisfy its own joint tolerance objective under dense coupling: compensation-to-compensation coupling (off-diagonal C_{jk}) is uncorrected and cascades. Required: joint solve with the full coupling matrix (cost registered), plus periodic uncompensated probe writes so C is identifiable from the drift log.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0181",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "Residues, counts, NLL deltas: consistent."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "The adoption test 'adopt p if DeltaNLL(bins mod p) < -theta' needs a registered baseline model and a null distribution; with many candidate periods tested, multiplicity guarantees false adoption of noise periods at rate proportional to the candidate count - no correction registered."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Stream counts: clean."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Count tables converge; period retirement is stable. The predictor is the defect: P(out|x) = sum_i T_{i, x mod p_i}(out) / sum_i Z_i is a MIXTURE OF MARGINALS. The joint residue-tuple structure claimed in the representation ('Concept = tuple of residues under discovered moduli') is never used: conflicting period predictions are averaged, not composed, and correlated adopted periods (12, 24, 48 for a true 24) double-count the same signal."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Non-integer true periods break exactness (registered); rare-residue tables sparse (registered)."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Per-table counts: clean."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None material."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. The registered predictor P(out|x) = sum_i T_{i, x mod p_i}(out)/sum_i Z_i is a marginal mixture that discards the joint residue structure the idea is built on (conflicting moduli averaged; correlated periods double-counted). Required: product-of-experts with smoothing, or a registered joint tuple table with its prod_i p_i memory cost acknowledged; plus a declared NLL baseline and multiplicity control on period adoption.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0194",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "Counts and correlation: consistent. 'create parent digit d' = d + p^k' is notation, not a definition: the parent-code construction exists only in prose."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "The p-adic ENCODING itself (which feature each digit position encodes, and the base p) is a fixed prerequisite the mechanism never learns: carry-based abstraction can only merge digit-ADJACENT siblings, so the abstraction structure is dictated entirely by an external code assignment. If the encoding does not align semantic siblings at adjacent digits, carries merge unrelated leaves."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Counts and sliding windows: clean."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "The carry criterion corr(N(v1,.), N(v2,.)) > tau fires trivially for any two leaves sharing a dominant outcome (base-rate similarity, not abstraction): spurious carries are generic behavior absent base-rate normalization."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Match bug: match(x) = max over codes c of [ball(c) contains x] * p^{-depth(c)}. With depth = abstraction depth (per 'the depth of the match is reported as granularity' and the root-to-leaf tree reading), p^{-depth} DECREASES with specificity, so the max selects the MOST ABSTRACT containing code - directly contradicting the registered inference text ('first try the most specific matching code'). Only under the alternative reading (depth = wildcard count) does the formula agree with the text: the sign/definition must be fixed and disambiguated."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Count-mass transfer to parents loses child-specific information (registered)."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "The encoding prerequisite is the circularity: the mechanism's power presupposes the representation it is supposed to discover."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. (1) match(x) = max_c [ball contains x]*p^{-depth(c)} selects the most ABSTRACT containing code under the natural depth semantics, contradicting the stated longest-prefix inference: a sign/definition bug (fix: maximize depth among containing codes, or define depth as wildcard count explicitly). (2) The carry rule can only abstract digit-adjacent siblings of a FIXED external p-adic encoding the mechanism never learns - a circular prerequisite that must be registered or learned. (3) Normalize the carry correlation against base-rate similarity, or shared-dominance spurious carries are generic.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0274",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "Concrete violation: r_c <- r_c + eta*m_i*(y_i - sigma(r_c))*xbar_c mixes a SCALAR table entry r_c with a VECTOR neighborhood summary xbar_c. If the entry is a scalar, multiplying by xbar_c is a type error; if the entry is a weight vector, the prediction must be sigma(<r_c, xbar_c>) - the registered sigma(r_c) omits the inner product."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "No material omission: neighborhood indexing and front variance are computable."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Next-state observations y_i: clean (self-supervised dynamics learning)."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Per-entry delta rule (once the scalar/vector confusion is fixed) converges to per-class posterior next-state predictions. Freeze at n_c > N* is count-based: a confidently-wrong entry freezes wrong (freeze should require accuracy, not raw count)."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Rare neighborhood classes never train (registered, honest); tau_front annealing changes which updates fire mid-training (mild gate nonstationarity)."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Front-local updates credit exactly the visited entry: clean."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None material."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. The core update r_c <- r_c + eta*m_i*(y_i - sigma(r_c))*xbar_c is dimensionally incoherent as registered (scalar entry times vector feature; prediction sigma(r_c) missing the <r_c, xbar_c> inner product): rewrite as a per-class logistic form sigma(<r_c, xbar>). Also gate the freeze rule on accuracy, not raw count n_c > N*, or confidently-wrong entries freeze.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0454",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "v_i = chi*grad(rho_gap(x_i)) - mu*v_i with rho_gap(x) = max(0, rho_target(x) - sum_j K(x - x_j)): consistent damped coverage flow."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "Offspring initialization (which statistics the duplicate inherits) and the re-integration 'averaging with survivors' local input statistics' have no equations."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Coverage field computed from unit positions: clean - no data replay needed, which is the honest design point."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Damped gradient flow converges locally, but migration is unconstrained at the SOURCE: a unit leaving a marginally-covered location opens a new gap, whose gradient recruits the next unit - whack-a-mole waves with no registered source-redundancy constraint; the closure test max_x rho_gap(x) < delta may never trigger under sustained waves."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Distinctive-region damage: survivors' statistics contain nothing about the wound's input cluster (registered honestly: repair quality capped by survivors' retained statistics); duplicated units tile the gap blind until normal learning resumes."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "No gradient pathway claimed: N/A."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None material."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. The registered migration v_i = chi*grad(rho_gap) - mu*v_i has no source-redundancy constraint: rim migration opens new gaps behind migrating units (whack-a-mole limit waves) and the closure criterion can fail to trigger. Required: a move-only-if-source-redundant constraint, registered offspring-statistics initialization, and a wave-damping term. The damped coverage flow itself is sound.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0402",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "Distances and thresholds: consistent."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "Equivalence tests need n >= m executed order-pairs per candidate; the scheduling of WHICH pairs to test is unregistered (combinatorial in concept count); arbitration among conflicting licenses is prose-only."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Outcome distributions observable via self-experiments or passive logs: clean."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Decisive algebraic gap: pairwise statistical licenses do not compose. license(A,B) and license(B,C) do NOT license reordering A*B*C (commutation is not associative-preserving), and overlapping licenses make the rewrite system NON-CONFLUENT: the canonical form ('normalize the composition term with current licenses') depends on rewrite path, so inference is path-ambiguous exactly when multiple licenses exist. The registered prior art (Knuth-Bendix) exists precisely to fix this via critical pairs - and is not used."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "Multiplicity: with many candidate pairs tested at fixed (eps, eps2, m), the false-license rate grows linearly in the number of tests; no FDR or sequential correction is registered - the license table accumulates false commutations that silently corrupt composed predictions (registered)."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Evidence credited to the tested pair: clean."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None material."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. (1) Pairwise acceptance does not imply a confluent rewrite system: canonicalization via the license set is path-dependent without critical-pair arbitration - register a confluence check (the registered Knuth-Bendix prior art) or restrict licenses to non-overlapping guard scopes. (2) Add sequential multiple-testing control (FDR or e-values) over license acceptance; fixed thresholds with unbounded candidate testing accumulate false licenses.",
+  "reviewer": "TEAM-G"
+ },
+ {
+  "idea_id": "IDEA-0399",
+  "verdict": "NEEDS_REVISION",
+  "attacks": [
+   {
+    "axis": "1_dimensional_analysis",
+    "finding": "a* = argmax_a sum_j pi_j * KL(P_j(response|a) || P_pool(response|a)): consistent; the pi-update pi_j <- pi_j*P_j(r|a*) normalized is proper Bayes."
+   },
+   {
+    "axis": "2_hidden_computations",
+    "finding": "P_j(response|a) requires evaluating the GRAMMAR MODIFIED by candidate merge j - the parse/simulation cost per candidate per action is hidden inside the registered O(k*|A|)."
+   },
+   {
+    "axis": "3_signal_accessibility",
+    "finding": "Environment responses observable: clean; probes cost real environment steps (registered)."
+   },
+   {
+    "axis": "4_convergence_stability",
+    "finding": "Single-probe greedy commitment: after one response, the rule applies argmax_j pi_j even when the probe was uninformative (max separation small) - premature merge with no registered re-probe or confidence gate. Probe selection maximizes expected separation (good design), but commitment is unconditional."
+   },
+   {
+    "axis": "5_degenerate_cases",
+    "finding": "The probe objective is information-ONLY: in environments where actions have costs or danger, argmax information with no risk term selects maximally disruptive probes - the registry lists probe cost as a failure mode, yet the math has no cost/risk term."
+   },
+   {
+    "axis": "6_credit_assignment",
+    "finding": "Bayes update credits candidates by likelihood: clean."
+   },
+   {
+    "axis": "7_circularity",
+    "finding": "None material."
+   }
+  ],
+  "decisive_finding": "NEEDS_REVISION. (1) The registered probe rule a* = argmax_a sum_j pi_j*KL(P_j||P_pool) has no risk/cost term: information-only probing is unsafe in costly environments - require a risk-weighted objective. (2) The post-probe rule commits to argmax_j pi_j after a single response without an informativeness/confidence gate - require a minimum-separation re-probe rule. (3) Register the per-candidate grammar-evaluation cost hidden in P_j(response|a).",
+  "reviewer": "TEAM-G"
+ }
+]

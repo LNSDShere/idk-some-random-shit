@@ -1,0 +1,299 @@
+{
+ "collisions": [
+  {
+   "idea_id": "IDEA-0224",
+   "ruling": "CONFIRM_COLLISION",
+   "reason": "RULE APPLICATION: claimed difference = L1-penalized correction budget with annealing. Published triple (Kalman 1960; Dreamer/PlaNet 2019): signal = next observation reaching the latent via a correction channel; state = transition model + latent; gate = penalty on the correction channel, annealed so the prior is forced to absorb observations. The candidate changes only the penalty's functional form (L1 on an explicit code vs distributional KL) and its schedule (lambda annealed upward, stall/collapse controller) - parameterization, not a new interaction. F2a verbatim: 'the posterior-corrects-forecast-with-penalty interaction is exactly published (Dreamer 2019: KL(prior || posterior) minimized by both, in practice forcing the prior to absorb observations; Kalman 1960 for the update form).' TEAM-H corroborates: 'EXACTLY 1.0 vs plain backprop on its own architecture - an architecture swap, not an algorithmic advantage.' The correction-norm 'acquisition trace' is a diagnostic readout of the same quantity, not a learning loop. READY_FOR_PROTOTYPE -> PRIOR_ART_COLLISION."
+  },
+  {
+   "idea_id": "IDEA-0130",
+   "ruling": "DISTINCT_ENOUGH",
+   "reason": "RULE APPLICATION: claimed difference = utility-trained router + keyed exceptions. The published triple (online RPCA, Vaswani 2016): residual-size routing of the SAME signal (projection residual) between the SAME states (low-rank L update vs sparse entry) - F2a verbatim: 'the update interaction (residual-size routing between low-rank update and sparse entry) is exactly online RPCA (Vaswani 2016).' BUT the candidate adds a learning loop absent from the retrieved art: a SUPERVISED signal (downstream readout utility, err_L - err_S on probes) meets a NEW learned state (the router threshold tau) and changes when the split fires - RPCA's tau is a fixed constraint, never trained from task utility; and the sparse side changes state semantics from corruption-to-remove to retrievable keyed knowledge consulted at readout with consolidation/eviction. New signal + new state role on top of published algebra = DISTINCT_ENOUGH. Mandatory credit: L+S decomposition, rank-1 RLS updates, QR re-orthonormalization to online RPCA/Brand 2002; novelty scoped to the utility-trained router + consolidation economy. Verdict kept (MATHEMATICAL_REVISION_REQUIRED)."
+  },
+  {
+   "idea_id": "IDEA-0129",
+   "ruling": "CONFIRM_COLLISION",
+   "reason": "RULE APPLICATION (confirms DEV-1a's prior ruling): claimed difference = two-speed writes + capacity-load-adaptive threshold. Published triple (Platt RAN 1991 novelty criterion; Gated DeltaNet 2024): readout error meets matrix M under an error-threshold gate. The candidate's adaptive theta is an internal-telemetry controller on the SAME gate of the SAME published triple; the 'load' signal is self-generated bookkeeping, not a new information source; the else-branch is still a full rank-1 write (TEAM-H verbatim: 'both branches write, so the claimed write-sparing does not exist'). Diagnostic signature of a parameterization: the falsification test must show adaptive-theta beating a fixed-theta SWEEP - the novelty is its own knob, not a new interaction. PRIOR_ART_COLLISION confirmed."
+  },
+  {
+   "idea_id": "IDEA-0394",
+   "ruling": "CONFIRM_COLLISION",
+   "reason": "RULE APPLICATION: claimed difference = DNF class + lazy constraints + Hamming weight budget. Published triple (QBC Seung/Opper/Sompolinsky 1992; Angluin 1988; CEGIS): signal = committee/version-space disagreement; state = consistent-hypothesis family; gate = select/construct the maximally-splitting query, label it, refine. F2a verbatim: 'Constructed maximally-splitting queries: yes in exact learning/QBC/CEGIS.' The claimed difference fixes the hypothesis class (minimal DNFs), the bookkeeping (lazy constraints), and the query-synthesis constraint (||x||_1 <= b) - all hypothesis-class/query parameterizations of the same disagreement-refinement interaction; CEGIS already synthesizes constructed queries. No new signal, state, or gate. Aggravating: TEAM-H COST_NOT_DERIVABLE even after patches (worst-case solver cost bounded only by budget). MATHEMATICAL_REVISION_REQUIRED -> PRIOR_ART_COLLISION."
+  },
+  {
+   "idea_id": "IDEA-0222",
+   "ruling": "DISTINCT_ENOUGH",
+   "reason": "RULE APPLICATION: claimed difference = band-as-plasticity-gate coupling. The tau recursion is equation-level prior art - F2b verbatim: 'ACI ... updated by a Robbins-Monro recursion to hold the VIOLATION (miscoverage) RATE at a target theta - equation-level twin of the candidate's band rule'; credit to Gibbs & Candes 2021 + Robbins-Monro 1951 is MANDATORY. But the coupled triple is implemented by no retrieved paper: in ACI the violation indicator meets only the quantile (tau gates NO weights); in gated plasticity (Titans line) a fixed hand-set magnitude gate meets the weights with NO rate control. The candidate closes one loop through ONE shared learned variable per unit: violation indicator -> weight-row writes, gated by a band that is itself rate-controlled to hold the WRITE RATE at theta_t - the band becomes a self-calibrating plasticity budget and structurally protects consolidated units. New state (weights) + new gate (learned, rate-controlled) = new interaction. Verdict kept (READY_FOR_PROTOTYPE) with ACI credit and a required numeric speedup margin in s10."
+  },
+  {
+   "idea_id": "IDEA-0450",
+   "ruling": "DISTINCT_ENOUGH",
+   "reason": "RULE APPLICATION: claimed difference = damage-event-created suppressor population. The gating equation is prior art - F2b verbatim: 'Scaled Gradient Projection (Saha & Roy 2023) ... functionally g' = g * scale, the same equation form as the candidate's g' = g*(1 - suppressor)'; credit to SGP 2023 is MANDATORY for the multiplicative gate. But the learning loop that creates the gates is absent from retrieved art: a MEASURED COUNTERFACTUAL DAMAGE signal (probe-forward Delta_L_old on the old task, evaluated without committing the update) meets a NEW state structure (a suppressor POPULATION with birth-from-damage, clonal expansion, precision decay on false blocks, merge consolidation) under a new event gate (Delta_L_old > Delta_min spawn rule). Retrieved art learns protectors from task-boundary statistics or activation covariance, with no population lifecycle. New signal + new state dynamics = new interaction. Verdict kept (MATHEMATICAL_REVISION_REQUIRED) with SGP credit; rank-1 shield coverage of multi-directional damage and the >= 20%-vs-EWC bar must be validated before prototype."
+  }
+ ],
+ "demotions": [
+  {
+   "idea_id": "IDEA-0224",
+   "final_verdict": "PRIOR_ART_COLLISION",
+   "reason": "DOWNGRADED READY_FOR_PROTOTYPE -> PRIOR_ART_COLLISION per collision rule: annealed-penalty predict-correct interaction is exactly published (Kalman 1960; Dreamer 2019); only penalty form and schedule differ; H scores exactly 1.0x vs plain backprop on its own architecture."
+  },
+  {
+   "idea_id": "IDEA-0394",
+   "final_verdict": "PRIOR_ART_COLLISION",
+   "reason": "DOWNGRADED MATHEMATICAL_REVISION_REQUIRED -> PRIOR_ART_COLLISION per collision rule: constructed max-disagreement querying is published (QBC 1992/Angluin 1988/CEGIS); DNF class + lazy constraints + weight budget parameterize it; cost still COST_NOT_DERIVABLE."
+  },
+  {
+   "idea_id": "IDEA-0129",
+   "final_verdict": "PRIOR_ART_COLLISION",
+   "reason": "CONFIRMED DEV-1a's ruling: error-gated delta writes published (RAN 1991; Gated DeltaNet 2024); adaptive-theta remainder is a scalar controller on the same gate and the write-sparing benefit is refuted by H (both branches write)."
+  },
+  {
+   "idea_id": "IDEA-0479",
+   "final_verdict": "REJECTED",
+   "reason": "CONFIRMED DEV-1a: measure-one insertion degeneracy confirmed (catalog grows one-for-one with distinct targets, composition share -> 0, fails its own registered hypothesis); the only composition-preserving repair is published power-of-two quantization."
+  },
+  {
+   "idea_id": "IDEA-0143",
+   "final_verdict": "MATHEMATICAL_REVISION_REQUIRED",
+   "reason": "CONFIRMED TEAM-G FAILS + G-patch to MRR: registered Hebbian-in-undefined-v write cannot learn corrections (ratchet + budget self-lock); patched error-correcting write (DeltaM ~ (v - read(k))k^T, leaky-bucket budget) preserves plastic object and signal source, but INVERTS the flagship claim - downstream scoring must credit the patched bounded economy, not the registered ratchet claim."
+  },
+  {
+   "idea_id": "IDEA-0246",
+   "final_verdict": "MATHEMATICAL_REVISION_REQUIRED",
+   "reason": "CONFIRMED TEAM-G FAILS + G-patch to MRR: fixed-point manifold {m predicts e, W arbitrary} makes predictable structure unlearnable and the registered falsifier passes while wrong; OR-floor + amplitude-booster repair removes the manifold but INVERTS the headline claim ('predictable errors eventually stop teaching' -> 'bias keeps teaching until corrected'); DEV-1B's amplitude-vanishing catch is incorporated; s10 redesigned so passing-while-wrong is impossible."
+  },
+  {
+   "idea_id": "IDEA-0446",
+   "final_verdict": "MATHEMATICAL_REVISION_REQUIRED",
+   "reason": "CONFIRMED DEV-2a's demotion review: deletion-censored hindsight labels still bias the forecaster (propensity/doubly-robust correction unresolved), cost DISADVANTAGE 1.2-2.0x with the anticipatory value contingent on beating magnitude pruning at equal sparsity, and the registered null is 'parity with iterative magnitude pruning, at strictly higher training compute'; keep in Top 30 at the END of the queue, no first-wave resources."
+  }
+ ],
+ "final_30": [
+  {
+   "idea_id": "IDEA-0129",
+   "name": "Known-Item Suppressed Delta Writes",
+   "final_verdict": "PRIOR_ART_COLLISION",
+   "one_line": "Error-gated delta writes published (RAN 1991/Gated DeltaNet 2024); adaptive-theta remainder is a knob-controller on the same gate; write-sparing refuted; falsifier sweeps its own knob."
+  },
+  {
+   "idea_id": "IDEA-0183",
+   "name": "Prototype-Plus-Error-Archetype Codes",
+   "final_verdict": "READY_FOR_PROTOTYPE",
+   "one_line": "All G blockers closed identity-preservingly; decisive 2%-lift and 3x-count thresholds price the 1.5-3.0x cost; promotion lifecycle unclaimed (COMBINATION credit due to residual-VQ lineage)."
+  },
+  {
+   "idea_id": "IDEA-0435",
+   "name": "Dormancy-Consolidation Memory States",
+   "final_verdict": "READY_FOR_PROTOTYPE",
+   "one_line": "Dormancy-state interaction unclaimed; decisive >= 10% hit-rate/byte vs LRU + static compression at equal P95 latency; gradient-free at parity; inverted cost model and cold-start loop fixed."
+  },
+  {
+   "idea_id": "IDEA-0453",
+   "name": "Combinatorial Patterning Code Growth",
+   "final_verdict": "MATHEMATICAL_REVISION_REQUIRED",
+   "one_line": "Registered zone algebra caps at K+1 zones - the growth claim does not exist in registered math; hierarchical path-conjunction repair must be registered first; ~0.35x contingent on freeze discipline."
+  },
+  {
+   "idea_id": "IDEA-0479",
+   "name": "Log-Ratio Gear Skill Composition",
+   "final_verdict": "REJECTED",
+   "one_line": "Measure-one insertion degenerates to keyed memorization (catalog ~ #targets, composition share -> 0); only composition-preserving repair is published power-of-two quantization."
+  },
+  {
+   "idea_id": "IDEA-0224",
+   "name": "Minimal-Correction World Models",
+   "final_verdict": "PRIOR_ART_COLLISION",
+   "one_line": "DOWNGRADED: predict-correct-with-annealed-penalty exactly published (Kalman 1960; Dreamer 2019); L1-on-code + lambda schedule is penalty-form parameterization; exactly 1.0x vs own backprop."
+  },
+  {
+   "idea_id": "IDEA-0391",
+   "name": "Error-Anisotropy Prototype Fission Tree",
+   "final_verdict": "MATHEMATICAL_REVISION_REQUIRED",
+   "one_line": "Split gate provably misfires on rank-deficient E_u and child formula contradicted prose; both repaired; keep, but do not lead with ~0.4x cost (diagonal tree beats it ~d-fold)."
+  },
+  {
+   "idea_id": "IDEA-0130",
+   "name": "Gist-Exception Online Splitter",
+   "final_verdict": "MATHEMATICAL_REVISION_REQUIRED",
+   "one_line": "DISTINCT_ENOUGH: split algebra credited to online RPCA (Vaswani 2016); unclaimed = utility-trained router + consolidation economy; three repaired defects (raw anchors, QR schedule, shrink path) must be registered."
+  },
+  {
+   "idea_id": "IDEA-0143",
+   "name": "Surprise-Bounded Reconsolidation",
+   "final_verdict": "MATHEMATICAL_REVISION_REQUIRED",
+   "one_line": "G-FAIL patched to a bounded error-correcting write (delta form + leaky-bucket budget); flagship claim inverted (ratchet -> bucket); credit the patched economy only."
+  },
+  {
+   "idea_id": "IDEA-0246",
+   "name": "Meta-Predicted Error Surprise",
+   "final_verdict": "MATHEMATICAL_REVISION_REQUIRED",
+   "one_line": "G-FAIL fixed-point manifold patched (OR magnitude floor + amplitude booster); headline inverted (bias keeps teaching until corrected); falsification redesigned so passing-while-wrong is impossible."
+  },
+  {
+   "idea_id": "IDEA-0394",
+   "name": "Constructed-Counterexample DNF Growth",
+   "final_verdict": "PRIOR_ART_COLLISION",
+   "one_line": "DOWNGRADED: constructed max-disagreement queries published (QBC 1992/Angluin 1988/CEGIS); DNF class + lazy constraints + weight budget are parameterizations; solver cost still not derivable."
+  },
+  {
+   "idea_id": "IDEA-0395",
+   "name": "Calibration-Triggered Rule Specialization",
+   "final_verdict": "READY_FOR_PROTOTYPE",
+   "one_line": "PARITY cost, exact conjugate updates, four standard repairs; decisive lag test vs CN2 re-induction; quantify the between-re-induction margin before running (flag, not a blocker)."
+  },
+  {
+   "idea_id": "IDEA-0405",
+   "name": "Concept-Permanence Retention Operator",
+   "final_verdict": "READY_FOR_PROTOTYPE",
+   "one_line": "Retention as learned operator on (absence-gap, utility-at-return); O(1) per event at PARITY; decisive vs LRU/LFU; pre-register a numeric advantage margin (flag: threshold currently unquantified)."
+  },
+  {
+   "idea_id": "IDEA-0446",
+   "name": "Anticipatory Apoptosis Viability Auction",
+   "final_verdict": "MATHEMATICAL_REVISION_REQUIRED",
+   "one_line": "Demotion review confirmed: censoring self-confirmation needs propensity/DR correction; 1.2-2.0x training cost against a parity-with-magnitude-pruning null; last in queue, no first-wave resources."
+  },
+  {
+   "idea_id": "IDEA-0447",
+   "name": "Effector Class Switching Memory",
+   "final_verdict": "READY_FOR_PROTOTYPE",
+   "one_line": "Standard RL repairs applied (baseline, episodic credit, exploration floor, exchange rate); 15% cost-reduction test decisive; retained on DEV-2A condition of early promise vs best single class."
+  },
+  {
+   "idea_id": "IDEA-0469",
+   "name": "Entropy-Budget Thermodynamic Learner",
+   "final_verdict": "MATHEMATICAL_REVISION_REQUIRED",
+   "one_line": "Registered update was a zero-drift random walk; repaired to budgeted SGLD; selling point must reframe to uncertainty-aware sampling (1.5-2.0x/step, 2-5x steps-to-target vs SGD)."
+  },
+  {
+   "idea_id": "IDEA-0197",
+   "name": "Error-Driven Quotient Partition States",
+   "final_verdict": "READY_FOR_PROTOTYPE",
+   "one_line": "Gradient-free, matrix-free at VFDT-parity; decisive ARI + merge-undo observables vs no-merge ablation; three-way tables, symmetric JS, dwell hysteresis registered."
+  },
+  {
+   "idea_id": "IDEA-0222",
+   "name": "Contract-Widening Predictive Coding",
+   "final_verdict": "READY_FOR_PROTOTYPE",
+   "one_line": "DISTINCT_ENOUGH: tau recursion is equation-level ACI (Gibbs & Candes 2021) - credit mandatory; band-as-write-gate coupling (rate-controlled plasticity budget) unclaimed; pre-register numeric speedup margin."
+  },
+  {
+   "idea_id": "IDEA-0449",
+   "name": "Lineage-Committed Memory Lifetimes",
+   "final_verdict": "MATHEMATICAL_REVISION_REQUIRED",
+   "one_line": "Gradient rule, epsilon-exploration, dwell registered; >= 10% lifecycle-savings claim unresolved at 1.3-2.0x overhead until toggle-off attribution windows are budgeted."
+  },
+  {
+   "idea_id": "IDEA-0450",
+   "name": "Regulatory T-Cell Interference Suppression",
+   "final_verdict": "MATHEMATICAL_REVISION_REQUIRED",
+   "one_line": "DISTINCT_ENOUGH: multiplicative gating credited to SGP 2023 (equation twin); unclaimed = damage-event-created suppressor lifecycle; validate rank-1 coverage and the aggressive 20%-vs-EWC bar."
+  },
+  {
+   "idea_id": "IDEA-0125",
+   "name": "Conflict-Controlled Replay Dosage",
+   "final_verdict": "READY_FOR_PROTOTYPE",
+   "one_line": "G: SURVIVES - bounded stable control law, signals accessible; decisive 20% forgetting cut vs fixed-replay-at-matched-compute on 4/5 seeds; curvature blind spot registered as limitation."
+  },
+  {
+   "idea_id": "IDEA-0404",
+   "name": "Transfer-Criterion Schema Grammar Composition",
+   "final_verdict": "READY_FOR_PROTOTYPE",
+   "one_line": "Multiplicity-corrected LCB + under-guard validation close the winner's curse; decisive +0.1 held-out delta vs return-gated admission; admission rate under conservative bounds is make-or-break."
+  },
+  {
+   "idea_id": "IDEA-0457",
+   "name": "Cell-Lineage Differentiation Tree",
+   "final_verdict": "READY_FOR_PROTOTYPE",
+   "one_line": "Whole-neuron commitment + frozen upstream closure fix functional coherence; decisive 5% few-shot vs independent heads without trailing flat MLP > 2%; early-commitment irreversibility is the registered bet."
+  },
+  {
+   "idea_id": "SUR-0021",
+   "name": "Interference Pre-Compensation Writes",
+   "final_verdict": "READY_FOR_PROTOTYPE",
+   "one_line": "Joint Gram solve satisfies the bundle's own tolerance objective; identifiability exact under the closed-form fitter (residual = C_j x_new); decisive drift-budget test; 0.2-0.5x vs rehearsal survives."
+  },
+  {
+   "idea_id": "IDEA-0181",
+   "name": "Learned-Period Residue Embeddings",
+   "final_verdict": "READY_FOR_PROTOTYPE",
+   "one_line": "Product-of-experts over joint residue tuples fixes the marginal-mixture defect; 0.1-0.3x cheapest of the 30; decisive modulus precision/recall vs {7,24} and extrapolation NLL vs sinusoidal baseline."
+  },
+  {
+   "idea_id": "IDEA-0194",
+   "name": "p-Adic Carry Abstraction Events",
+   "final_verdict": "READY_FOR_PROTOTYPE",
+   "one_line": "Match-score and carry-gate sign bugs repaired; encoding declared fixed with shuffled-encoding control; decisive +5-point parent accuracy; CPU-only, no hidden backward."
+  },
+  {
+   "idea_id": "IDEA-0274",
+   "name": "Interface-Front Rule Learning",
+   "final_verdict": "READY_FOR_PROTOTYPE",
+   "one_line": "Dual-task honest-fail design (must win on front-defined AND fail on bulk-defined) is the strongest falsifier in the set; < 100 params, CPU-only; dimensional incoherence repaired as prescribed."
+  },
+  {
+   "idea_id": "IDEA-0454",
+   "name": "Wound Closure Self-Repair",
+   "final_verdict": "READY_FOR_PROTOTYPE",
+   "one_line": "Source-redundancy gate + damping close whack-a-mole; decisive 2x-fresh-retraining and 10% healthy-region bounds; repair-episode length remains un-derivable (compute-measurement flag)."
+  },
+  {
+   "idea_id": "IDEA-0402",
+   "name": "Learned Commutation License Algebra",
+   "final_verdict": "READY_FOR_PROTOTYPE",
+   "one_line": "Confluence closed by scope-disjoint licenses + canonical orientation; alpha-spending bounds false licenses; decisive planted-truth precision/recall; 4n-forward probe cost budgeted at 1 test/100 compositions."
+  },
+  {
+   "idea_id": "IDEA-0399",
+   "name": "Probe-Then-Merge Behavior Grammar",
+   "final_verdict": "READY_FOR_PROTOTYPE",
+   "one_line": "Risk-weighted probes + minimum-separation commitment gate registered; steps-to-90% as primary currency measures exactly the claimed benefit; decisive 0.9x-step and 5x-wall-clock thresholds."
+  }
+ ],
+ "first_resources": [
+  "IDEA-0274",
+  "IDEA-0194",
+  "IDEA-0181",
+  "SUR-0021",
+  "IDEA-0405",
+  "IDEA-0395",
+  "IDEA-0197",
+  "IDEA-0125"
+ ],
+ "abandonment_evidence": [
+  {
+   "idea_id": "IDEA-0274",
+   "evidence": "If front-local learning fails its own honest-fail design: front accuracy < 90% on the front-defined CA, OR the bulk-defined task reaches >= 90% (locality claim falsified), OR all-cells delta strictly dominates both - the interface gate is decorative and the mechanism has no unclaimed operational scope. Abandon."
+  },
+  {
+   "idea_id": "IDEA-0194",
+   "evidence": "If the shuffled-digit-encoding control performs equal to the real encoding (carries fire under arbitrary relabeling), the carry abstraction is encoding-blind decoration over hierarchical counting - abandon. Also abandon if carries fire without >= +5 points parent-level held-out accuracy over the no-carry ablation."
+  },
+  {
+   "idea_id": "IDEA-0181",
+   "evidence": "If adopted modulus sets differ from {7,24} on >= 4/10 seeds, or extrapolation NLL fails to beat the learned-phase sinusoidal baseline despite the 0.1-0.3x cost - residue discovery adds nothing over Time2Vec-style learned periodic embeddings. Abandon."
+  },
+  {
+   "idea_id": "SUR-0021",
+   "evidence": "If compensated max readout drift exceeds plain-write drift at pairwise coherence c_bar = 0.5, or untracked cascade drift exceeds the delta_max*kappa_max budget - pre-compensation cannot satisfy its own joint tolerance objective under dense coupling and rehearsal remains the only protection that works. Abandon."
+  },
+  {
+   "idea_id": "IDEA-0405",
+   "evidence": "If the learned permanence policy shows no advantage over LRU/LFU at equal slots under heavy-tailed heterogeneous gaps (its only claimed win regime; under exponential gaps LRU is near-optimal and parity is the expected null) - the operator is a re-parameterized recency/frequency heuristic. Abandon."
+  },
+  {
+   "idea_id": "IDEA-0395",
+   "evidence": "If adaptation lag after the planted subpopulation shift exceeds CN2's next re-induction point, or the shifted region does not recover within 2*n_w examples - calibration-triggered specialization is slower than periodic batch re-induction it prices itself against. Abandon."
+  },
+  {
+   "idea_id": "IDEA-0197",
+   "evidence": "If ARI plateaus below 0.5 against the known latent partition, or merge events never undo a bad split (no-merge ablation parity), or merge recovery rate is below chance - the quotient-refinement dynamics add nothing over a Hoeffding tree. Abandon."
+  },
+  {
+   "idea_id": "IDEA-0125",
+   "evidence": "If the controller fails to cut mean forgetting >= 20% relative vs fixed-replay-at-matched-compute on >= 4/5 seeds at equal new-task accuracy, or the gain bandit shows no preference structure - feedback dosage control is disconfirmed and fixed replay ratios suffice. Abandon."
+  }
+ ],
+ "adjudication_rule": "NEW-INTERACTION RULE (applied uniformly to all six escalations): a claimed difference survives prior-art escalation only if it changes WHAT SIGNAL MEETS WHAT LEARNED STATE UNDER WHAT GATE - i.e. at least one of (i) the signal source driving the update, (ii) the plastic/learned state, (iii) the gate predicate deciding when the update fires - is functionally different from the published mechanism's triple in a way that NO parameter, schedule, cost, scope, or bookkeeping setting of the published mechanism can produce. Differences confined to equation functional form (L1 vs KL), annealing/annealed schedules, thresholds set by an internal controller, hypothesis-class or query-budget choices, or storage/bookkeeping semantics = variation/parameterization -> CONFIRM_COLLISION (candidate verdict downgraded to PRIOR_ART_COLLISION). A new signal/state/gate combination built on top of published components = DISTINCT_ENOUGH (verdict kept, mandatory credit to the named prior art, novelty claims scoped to the unclaimed remainder). If the retrieved F2 record cannot establish the published triple with at least medium confidence -> INSUFFICIENT_EVIDENCE (not triggered: all six F2 records carry high-confidence mechanism descriptions with sources).",
+ "reviewer": "TEAM-L"
+}

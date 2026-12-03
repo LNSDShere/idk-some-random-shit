@@ -1,0 +1,157 @@
+{
+  "total": 588,
+  "by_decision": {
+    "SUPPORTING_POOL": 456,
+    "REJECTED": 97,
+    "TOP100_CANDIDATE": 18,
+    "HOLD": 17
+  },
+  "by_math": {
+    "NEEDS_DEVELOPMENT": 374,
+    "COHERENT": 204,
+    "INCOHERENT": 7,
+    "CANNOT_LEARN": 3
+  },
+  "by_prior_art": {
+    "COMBINATION": 457,
+    "KNOWN_VARIANT": 123,
+    "POTENTIALLY_DISTINCT": 3,
+    "KNOWN": 5
+  },
+  "by_exclusion": {
+    "CLEAN": 564,
+    "FLAG": 23,
+    "VIOLATION": 1
+  },
+  "by_is_learning_mechanism": {
+    "YES": 437,
+    "PARTIAL": 150,
+    "NO": 1
+  },
+  "by_retention": {
+    "ADEQUATE": 547,
+    "WEAK": 41
+  },
+  "by_generalization": {
+    "PLAUSIBLE": 512,
+    "SPECULATIVE": 76
+  },
+  "by_type": {
+    "A": 528,
+    "B": 60
+  },
+  "top100_by_team": {
+    "A": 1,
+    "B": 6,
+    "C": 7,
+    "D": 1,
+    "E": 3
+  },
+  "top100_candidates": [
+    "IDEA-0051",
+    "IDEA-0125",
+    "IDEA-0129",
+    "IDEA-0130",
+    "IDEA-0143",
+    "IDEA-0183",
+    "IDEA-0221",
+    "IDEA-0222",
+    "IDEA-0224",
+    "IDEA-0235",
+    "IDEA-0237",
+    "IDEA-0246",
+    "IDEA-0274",
+    "IDEA-0345",
+    "IDEA-0391",
+    "IDEA-0404",
+    "SUR-0021",
+    "SUR-0072"
+  ],
+  "holds": [
+    {
+      "idea_id": "IDEA-0241",
+      "name": "Predictive-Value Memory Writes",
+      "reason": "Value-head trained only via masked-retrieval ablation labels - exclusion ruling on retrieval dependence flips G7; O(store x items) cost."
+    },
+    {
+      "idea_id": "IDEA-0303",
+      "name": "Pairwise Channel Bottleneck Contracts",
+      "reason": "One question flips G3: how is per-edge loss improvement measured without per-edge ablation passes?"
+    },
+    {
+      "idea_id": "IDEA-0306",
+      "name": "Transfer-Entropy Synaptic Update Rule",
+      "reason": "Hebbian-adjacent: does windowed TE count as a derived surprise signal? Run the entry causal-vs-correlational edge test."
+    },
+    {
+      "idea_id": "IDEA-0311",
+      "name": "Two-Part Code Budget Allocation",
+      "reason": "Question that flips G3: can marginal savings-per-bit be measured via paired re-quantization trials at acceptable cost?"
+    },
+    {
+      "idea_id": "IDEA-0422",
+      "name": "Flux-Equilibrium Conductance Memory",
+      "reason": "Define e_j for interior nodes (propagated error vs broadcast scalar); answer flips G3/G4 and resolves the Hebbian-reduction question."
+    },
+    {
+      "idea_id": "IDEA-0423",
+      "name": "Mycelial Retranslocation Memory",
+      "reason": "Specify what newly funded trace slots acquire (content/key learning rule); answering flips G1."
+    },
+    {
+      "idea_id": "IDEA-0455",
+      "name": "Wolff-Law Connection Turnover",
+      "reason": "Is 1[outcome consistent] a derived prediction-vs-outcome signal (three-factor, exempt) or raw co-activity (Hebbian-adjacent)? Answer flips G7."
+    },
+    {
+      "idea_id": "IDEA-0474",
+      "name": "Resonant-Mode Capture Memory",
+      "reason": "Reformulate coupling writes with a residual/error gate, or rule whether coherence-gated co-activity writes fall under exclusion (a); answer flips G7."
+    },
+    {
+      "idea_id": "IDEA-0480",
+      "name": "Pneumatic Delay-Coincidence Learner",
+      "reason": "Specify feedback-pulse routing (reverse-edge propagation vs broadcast) so t_b,j is well-defined; answering flips G3/G4."
+    },
+    {
+      "idea_id": "IDEA-0484",
+      "name": "Max-Plus Relevance Closure",
+      "reason": "Rule whether idempotent max-plus outer-product writes fall under exclusion (a); resolution plus a feasible closure-maintenance story flips G7."
+    },
+    {
+      "idea_id": "SUR-0002",
+      "name": "Rank-Only Layer Matching",
+      "reason": "G4 false: footrule gradient vanishes almost everywhere and the order-swap rule is undefined; HOLD - would a soft-rank surrogate restore descent without magnitudes?"
+    },
+    {
+      "idea_id": "SUR-0004",
+      "name": "Subspace Messages on Layer Graph",
+      "reason": "G4 false: the central update references per-layer targets T_k that no message carries; HOLD - specify a layer-local target source and the sketch becomes investigable"
+    },
+    {
+      "idea_id": "SUR-0006",
+      "name": "Staggered Segment Consistency Training",
+      "reason": "G4 false: sketch's handoff target z_{i+1} is built from P(s_end(i)) - self-referential; HOLD on their own test: does handoff loss correlate with downstream accuracy?"
+    },
+    {
+      "idea_id": "SUR-0015",
+      "name": "Self-Absorbing Improvement Operator",
+      "reason": "G4 false: no equation ever updates T - candidate generation and refinement rule unspecified; HOLD - specify them and the certificate machinery becomes investigable"
+    },
+    {
+      "idea_id": "SUR-0027",
+      "name": "Group-Table Fitted Equivariance",
+      "reason": "Specify the transition stream (how a,b,c applications are observed); votes cannot form without it; everything else is investigable."
+    },
+    {
+      "idea_id": "SUR-0054",
+      "name": "Composed No-Regret Layer Stack",
+      "reason": "One question flips G4: does any principled layer-local loss align with end-task loss without cross-layer gradients?"
+    },
+    {
+      "idea_id": "SUR-0086",
+      "name": "Galois Structure-Solvability Correspondence",
+      "reason": "Name the operator that acquires a new internal distinction (the unit of frontier growth); defining it flips G1."
+    }
+  ]
+}

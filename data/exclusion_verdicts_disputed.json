@@ -1,0 +1,112 @@
+[
+  {
+    "idea_id": "IDEA-0119",
+    "name": "Generalized-Episode Transform Store",
+    "prov_id": "TEAM02B-25",
+    "verdict": "EXCLUDED",
+    "exclusion_test": "lookup-replaces-learning (registry flag 'lookup-based' CONFIRMED)",
+    "mathematical_explanation": "Every output passes through the retrieval operator: yhat = mu(argmax_i sketch_sim(x, s_i)). The transform mu is defined only on retrieved episode sketches (its input is the argmax-selected anchor), and the commit rule validates mu only on co-occurring pairs drawn from the store (P(success | mu on co-occurring pairs) > p*). Deletion test: remove E_sketch and the argmax has an empty domain, so yhat is undefined, and no co-occurring pairs exist to validate new maps -- no functional learner remains. The map library M is a learned abstraction only in the weak sense of acceptance-by-success-frequency gate; it is never independently usable because no output path exists that does not begin with an archive lookup. Central mechanism = anchor retrieval + stored-transform application (case-based lookup with learned adaptation maps). Registry flag 'lookup-based' is CORRECT. Agent's own note concedes 'anchor matching is retrieval-like' and failure_modes place it 'near exclusion territory'.",
+    "update_equation_as_recorded": "commit mu iff P(success | mu on co-occurring pairs) > p*; yhat = mu(argmax_i sketch_sim(x, s_i)); store bound: |E_sketch| + |M| <= B",
+    "factor_roles": {
+      "s_i (i over E_sketch)": "stored episode sketches -- exemplar memory content (lookup targets)",
+      "argmax_i sketch_sim(x, s_i)": "similarity retrieval over the archive -- selection/lookup operator, no output computation",
+      "mu (map library M)": "validated inter-episode transform -- learned-by-acceptance abstraction whose input is always a retrieved anchor",
+      "p*": "acceptance threshold (validation gate on map commit)",
+      "B": "store budget (capacity gate)"
+    },
+    "confidence": "high",
+    "reviewer": "TEAM-I"
+  },
+  {
+    "idea_id": "IDEA-0353",
+    "name": "Elite-Grid Training Archive",
+    "prov_id": "TEAM08A-18",
+    "verdict": "EXCLUDED",
+    "exclusion_test": "lookup-replaces-learning (registry flag 'lookup-based' CONFIRMED; agent self-flagged; prior-art audit calls the flag 'exemplary')",
+    "mathematical_explanation": "The output equation is kernel k-nearest-neighbor regression over stored parameter vectors: every factor of yhat(x) = sum_{c in N(x)} K(d_b(x,c)) * g(A[c], x) / sum K is indexed by a retrieved archive cell. b_phi is genuinely learned but has no path to the output without A: delete the archive and b_phi still maps x to a descriptor coordinate where there is nothing to blend (yhat undefined). Training is replace-if-better wholesale substitution A[c] <- x if q(x) > q(A[c]) -- no long-lived parameter ever changes as a computed function of the data; 'learning' is population replacement inside a store. The entry's own memory_hypothesis states verbatim 'the archive IS the model'. Store-is-model + retrieval-at-inference + replace-at-training is the exact signature of lookup-replaces-learning. REVIEW-C hidden-cost row 4 corroborates: 'Persistent O(C*d) = C full parameter copies; deployment = nearest-elite retrieval (lookup-flavored)'.",
+    "update_equation_as_recorded": "A[c] <- x if c = b_phi(x) and q(x) > q(A[c]) (or c empty); parent sampling: c' ~ N(b_phi(parent), sigma_b); output: yhat(x) = sum_{c in N(x)} K(d_b(x,c)) * g(A[c], x) / sum K",
+    "factor_roles": {
+      "A[c]": "elite parameter vector stored at descriptor cell c -- exemplar memory; the archive IS the model (entry's own memory_hypothesis)",
+      "b_phi": "co-trained descriptor embedding -- genuine learned parameters, but they emit niche coordinates only, never predictions",
+      "q(x)": "quality/fitness evaluation -- replace-if-better comparison signal, not an error gradient",
+      "K(d_b(x,c))": "kernel over descriptor distance -- retrieval weighting",
+      "g(A[c], x)": "forward computation of a retrieved frozen elite on x",
+      "N(x)": "nearest-descriptor cell neighborhood -- retrieval set"
+    },
+    "confidence": "high",
+    "reviewer": "TEAM-I"
+  },
+  {
+    "idea_id": "IDEA-0269",
+    "name": "Phase-Lock Gated Memory Writes",
+    "prov_id": "TEAM06A-10",
+    "verdict": "EXCLUDED",
+    "exclusion_test": "hebbian-activity-product (flag 'hebbian-only' WARRANTED; agent pre-conceded; REVIEW-C concurs)",
+    "mathematical_explanation": "Activity-product test applied rigorously. (1) w_ij is long-lived: 'persistent slow weights... survive idle periods proportional to tau_slow'. (2) Its update eta*s_ij*(x_i*x_j) - lambda*w_ij has driving product x_i*x_j -- two locally-active signals; NEITHER factor is a derived error, surprise, or target-minus-actual signal: the entry states 'no labels are needed for binding formation' and 'bindings form unsupervised' (downstream heads train separately on task labels and never touch w_ij). (3) The remaining factor s_ij is not an error signal either: it is a rectified cosine of the phase difference of the SAME two units' oscillatory phases, i.e. an activity-derived gate that rescales the per-pair learning rate (effective eta_ij(t) = eta*s_ij(t)). Limit check: s_ij == 1 reduces the rule exactly to the textbook decayed Hebbian outer product dw = eta*x_i*x_j - lambda*w; a time-varying local learning rate does not change the rule family. (4) Centrality: the persistent memory IS the binding matrix w and recall runs through it (Theta_ij = Theta_0/(1 + w_ij/w_0)); substituting any non-Hebbian write rule annihilates the mechanism, so the Hebbian product is the central mechanism and the phase-lock gate is a plasticity modulator, not a distinct storage mechanism. Hebbian-activity-product test FIRES.",
+    "update_equation_as_recorded": "Delta w_ij = eta*s_ij*x_i*x_j - lambda*w_ij, s_ij = max(0, cos(phi_i - phi_j)); recall threshold Theta_ij = Theta_0/(1 + w_ij/w_0)",
+    "factor_roles": {
+      "x_i": "fast-circuit ACTIVITY of unit i (factor 1 of the plasticity product -- not error/surprise/target-minus-actual)",
+      "x_j": "fast-circuit ACTIVITY of unit j (factor 2 of the product -- not error/surprise/target-minus-actual)",
+      "s_ij = max(0, cos(phi_i - phi_j))": "phase-lock GATE in [0,1] computed from the oscillatory phases of the same two units -- activity-derived local plasticity modulator, not an error signal",
+      "eta": "learning-rate constant",
+      "lambda*w_ij": "weight decay (regularization term, not a learning signal)",
+      "Theta_ij": "read-out threshold, a function of stored w -- recall-side, not learning-side"
+    },
+    "confidence": "high",
+    "reviewer": "TEAM-I"
+  },
+  {
+    "idea_id": "IDEA-0333",
+    "name": "Guessing-Order Acquisition",
+    "prov_id": "TEAM07-44",
+    "verdict": "EXCLUDED",
+    "exclusion_test": "lookup-replaces-learning (flag 'lookup-based' WARRANTED; REVIEW-C objection VERIFIED against raw entry)",
+    "mathematical_explanation": "REVIEW-C's exact objection (sec.7 item 3): 'acquisition is ordering learning, but inference is context-indexed list lookup; under the spec's central-mechanism test the entry should carry lookup-based.' VERIFIED. The update rule genuinely learns (1[correct] is a sign-only discrete error indicator and it reorders lists), but representation states 'no continuous parameters' and adaptation states 'list order is the entire model': the only persistent learned content is the set of context-indexed ordered lists. Inference is 'walk the list from the top and emit the first confident candidate' -- output = head of a stored list = context-keyed table lookup. Generalization is 'new contexts inherit list priors from similar context clusters' -- nearest-cluster list copy, again retrieval from the store. Deletion test: remove the context-indexed lists and 100% of predictive capacity disappears (nothing else exists in the system; there are no parameters outside the lists). The learning process and the lookup structure are the same object: what is learned is the content of the lookup table, and at deployment the lookup is the central mechanism. REVIEW-C's 'partially disagrees' nuance is real (acquisition is outcome-driven ordering learning, and candidate generation for large vocabularies is undefined -- lists only scale on small discrete spaces), but the central-mechanism test fires regardless.",
+    "update_equation_as_recorded": "Code cost: L = sum_t log2(rank_t + 1); update: pos(c) <- max(1, pos(c) - Delta*1[correct] + delta*1[wrong]) with Delta = 1/(pos(c)+1); rank-distribution entropy is the live loss",
+    "factor_roles": {
+      "pos(c)": "current list position of candidate c in its context's ordered list -- STATE (stored content), not a parameter of any function",
+      "1[correct] / 1[wrong]": "binary outcome indicators (actual next event vs guessed candidate) -- sign-only discrete error signal; genuine outcome-driven learning",
+      "Delta = 1/(pos(c)+1)": "rank-weighted step size -- state-dependent learning rate of the move-to-front family",
+      "rank_t": "rank at which the correct candidate was found -- outcome of a list walk",
+      "L = sum_t log2(rank_t+1)": "codelength objective over the rank distribution"
+    },
+    "confidence": "high",
+    "reviewer": "TEAM-I"
+  },
+  {
+    "idea_id": "IDEA-0430",
+    "name": "Clonal Detector Population Memory",
+    "prov_id": "TEAM10A-10",
+    "verdict": "EXCLUDED",
+    "exclusion_test": "lookup-replaces-learning (flag 'lookup-based' WARRANTED; REVIEW-C objection VERIFIED; applies to the whole confirmed clonal family incl. renamed-duplicate partner TEAM10B-01)",
+    "mathematical_explanation": "REVIEW-C's exact objection (sec.7 item 4): 'nearest-key patch retrieval is the central mechanism -> lookup-based flag warranted... here acquisition IS keyed retrieval of patches.' VERIFIED. Representation: 'no central tensor exists'; adaptation: 'no gradient and no global parameters' -- the only persistent knowledge is the (key, patch) population. Inference: 'find the k nearest keys and apply a weighted combination of their patches to the base predictor output' = kernel-weighted kNN routed by m(x) = argmin_i dist(x, key_i). Acquisition: 'On prediction error, the best-matching detector clones with mutation' -- the parent is selected by the SAME retrieval operator and the child patch is initialized from the parent's stored patch plus the residual, so retrieval is BOTH the inference mechanism and the acquisition mechanism. Deletion test: remove the population and only the black-box base predictor remains -- and the entry itself claims only the memory mechanism ('the base predictor remains a black box; only the memory mechanism is claimed'), so the entire claimed contribution is a keyed patch store. The error signal e is real but it parameterizes memorized slot content (patch_i + eta*e_local), not a function -- error-triggered memory insertion, not error-driven learning. Duplicate-pair note: AUDIT_FLAGS.json 'renamed_duplicates_confirmed' lists TEAM10A-10 vs TEAM10B-01 as RD ('error-triggered clonal expansion of the responsible population member', REVIEW-A cluster 3); DUPLICATE_AND_NOVELTY_AUDIT sec.3 calls the patch/lineage distinction 'payload semantics, not a different learning mechanism' and recommends keeping 10A-10 as family representative. This exclusion verdict therefore covers the clonal family as a whole.",
+    "update_equation_as_recorded": "m(x) = argmin_i dist(x, key_i); on error e: child = (key_i + sigma*N(0,I), patch_i + eta*e_local); v_i <- v_i + payoff_i - decay; if v_i < 0: cell dies; cap C by lottery",
+    "factor_roles": {
+      "m(x) = argmin_i dist(x, key_i)": "nearest-key match over stored keys -- RETRIEVAL operator used BOTH at inference and to select the clone parent at acquisition",
+      "e (prediction residual)": "ERROR signal (target-minus-actual) but its role is to EDIT A STORED PATCH (patch_i + eta*e_local) -- writes memory-slot content, updates no parameter of a learned function",
+      "sigma*N(0,I)": "mutation noise perturbing the stored key -- memory-content perturbation",
+      "v_i <- v_i + payoff_i - decay": "viability / demographic selection update (hit-rate payoff minus mortality) -- selection over stored items, not parameter learning",
+      "cell death / cap C by lottery": "population capacity control"
+    },
+    "confidence": "high",
+    "reviewer": "TEAM-I"
+  },
+  {
+    "idea_id": "IDEA-0241",
+    "name": "Predictive-Value Memory Writes",
+    "prov_id": "TEAM05-26",
+    "verdict": "EXCLUDED",
+    "exclusion_test": "retrieval-replaces-learning (REVIEW-C's exclusion-review recommendation UPHELD and sharpened; related registry vocabulary: 'external-retrieval' / 'lookup-based')",
+    "mathematical_explanation": "Directive question: is the learning signal defined by retrieval? YES -- provably. Define the ablation label A(i) := err(pred | x, retrieval context R) - err(pred | x, R\\{i}) (entry's words: 'error increase when i masked from retrieval context'); V is trained to predict A(i) via the future-delta-squared target. Take the retrieval-removal limit: if the predictor does not consult retrieval at inference (the entry frames retrieval as 'an OPTION, not the core'), then yhat(x;R) == yhat(x;R\\{i}) for every i, hence A(i) == 0 IDENTICALLY, hence V's regression target is the zero function, hence V learns nothing but noise and the write rule V(i) > Q never fires meaningfully -- the mechanism is inert. This is a dilemma with no escape: Horn 1 (retrieval genuinely optional) => supervision == 0 => no learning at all; Horn 2 (retrieval essential) => retrieval is the central mechanism => lookup-based/external-retrieval exclusion. The entry as recorded sits on Horn 2 by its own words: 'retention IS the mechanism's output -- the store composition is the learned knowledge about what mattered' (the accumulated knowledge IS retrieval-store content) and deployment value flows through 'the predictor consults the store for top-value items when uncertain.' The meta-head V is a real learned component with persistent parameters, but its supervision is a retrieval functional and its purpose is retrieval curation -- retrieval-replaces-learning FIRES. Salvage note: a re-scoped variant whose labels are defined WITHOUT retrieval (e.g., future-error-reduction under non-retrieval consolidation/replay) would escape this test; as recorded, it does not. Corroborating cost finding (REVIEW-C row 124): the ablation estimator is the ONLY learning signal and scales O(store x items) replay per training cycle.",
+    "update_equation_as_recorded": "Write item i iff V(i) > Q; V trained to predict sum of future delta^2 attributable to i (ablation proxy: error increase when i masked from retrieval context); Q <- Q + kappa*(write_rate - target)",
+    "factor_roles": {
+      "V(i)": "meta-head's learned value estimate (expected future error reduction in bits) -- the WRITE SIGNAL; genuine learned parameters over item features",
+      "Q": "adaptive quota threshold -- capacity/rate gate",
+      "sum of future delta^2 attributable to i": "V's regression TARGET -- total squared error reduction attributable to retaining i",
+      "ablation proxy = err(x, R) - err(x, R\\{i})": "LABEL GENERATOR -- counterfactual 'error increase when i masked from retrieval context'; a functional of the retrieval store (identically zero without retrieval)",
+      "kappa*(write_rate - target)": "quota rate control (target-minus-actual on write rate) -- control loop, not the item-learning signal"
+    },
+    "confidence": "high",
+    "reviewer": "TEAM-I"
+  }
+]

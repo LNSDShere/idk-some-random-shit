@@ -1,0 +1,18 @@
+{
+  "checkpoint_name": "ckpt_20261202_213658_ist_wu3_full_audit_screening",
+  "label": "wu3_full_audit_screening",
+  "created_utc": "2026-12-02T20:31:27Z",
+  "created_ist": "2026-12-03 02:01:27 IST",
+  "file_count": 119,
+  "total_bytes": 12481619,
+  "manifest_count": 119,
+  "manifest_self_exclusion": [
+    "MANIFEST.sha256 (a manifest cannot hash itself)",
+    "MANIFEST_META.json (metadata written after manifest)",
+    "*.zip (the checkpoint archive itself)",
+    ".git/ (git internals; HEAD recorded separately)"
+  ],
+  "git_head": "a85c505981466f547ce5323a119bab671731f847",
+  "push_status": "LOCAL ONLY — NOT PUSHED",
+  "timestamp_fix_note": "cp2 bug fixed: created_ist is now computed from UTC+05:30 (asserted offset 19800s), not from the UTC clock."
+}
