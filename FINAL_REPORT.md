@@ -103,7 +103,7 @@ Directive §14. Convention: **[F]** = fact (machine-verified from artifacts) · 
 
 ## 15. What is the verified public publication state?
 
-- **[F]** Public `main` HEAD at the 2026-12-03 update: `a1aaf2513c8c425c2ca67f8191e2253912c394c2`; its commit adds 100 files (98 WU3 payload files plus `MANIFEST.sha256` and `MANIFEST_META.json`).
+- **[F]** WU3 payload-upload commit on public `main` at the 2026-12-03 update: `a1aaf2513c8c425c2ca67f8191e2253912c394c2`; it adds 100 files (98 WU3 payload files plus `MANIFEST.sha256` and `MANIFEST_META.json`). Six documentation refresh commits followed; none adds the 21 omitted paths or the ZIP.
 - **[F]** The public manifest lists 119 paths; recursive Git-tree comparison found 98 present and 21 missing. The exact missing paths are recorded in `CURRENT_REPOSITORY_STATE.md` and `CHECKPOINT_ACCOUNTING_CORRECTION.md`.
 - **[F]** No WU3 ZIP is present in the public tree; `CHECKPOINT_VERIFICATION.txt` returns 404.
 - **[RJ]** The local work-unit record reports that the ZIP was built and freshly verified, but this result could not be independently reproduced from GitHub. The ZIP is therefore reported-local, not publicly verified.
