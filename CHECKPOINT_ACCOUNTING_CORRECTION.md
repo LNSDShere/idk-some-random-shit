@@ -44,7 +44,7 @@ Additionally, the Days-1–5 metadata error pattern is documented for future che
 
 A later upload changed the public repository state after the original local checkpoint was built. This section distinguishes what was pushed from what remains local.
 
-- Current public `main` HEAD: `a1aaf2513c8c425c2ca67f8191e2253912c394c2` (parent `a85c505981466f547ce5323a119bab671731f847`).
+- WU3 payload-upload commit on public `main`: `a1aaf2513c8c425c2ca67f8191e2253912c394c2` (parent `a85c505981466f547ce5323a119bab671731f847`). Six documentation refresh commits subsequently updated the status board, repository-state record, this accounting record, final report, adversarial cost summary, and decision log; they did not repair the 21 missing paths or publish the ZIP.
 - The commit added 100 files: 98 WU3 payload files plus `MANIFEST.sha256` and `MANIFEST_META.json`.
 - The public manifest lists 119 paths. A recursive tree comparison found 98 of those paths present and **21 absent**:
   `scripts_team_f2/team_h_cost_analysis.py`;
