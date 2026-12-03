@@ -1,4 +1,67 @@
-# CURRENT REPOSITORY STATE — WU3 (record created 2026-12-02, evening IST session)
+# CURRENT REPOSITORY STATE — WU3 (baseline snapshot; latest verified update below)
+
+## Latest verified update — 2026-12-03
+
+This section supersedes any older statement below that labels `a85c505` as the current main HEAD or describes WU3 files as entirely local-only.
+
+### Public GitHub state
+
+- Repository: https://github.com/LNSDShere/idk-some-random-shit
+- Default branch: `main`.
+- Current main HEAD at this update: **`a1aaf2513c8c425c2ca67f8191e2253912c394c2`**.
+- Commit timestamp: `2026-12-03T10:12:58Z` = **2026-12-03 15:42:58 IST**.
+- Parent: `a85c505981466f547ce5323a119bab671731f847`.
+- Commit diff: **100 files added, 0 modified, 0 removed**. The new upload consists of 98 WU3 payload files plus `MANIFEST.sha256` and `MANIFEST_META.json`.
+- The full recursive Git tree at `a1aaf25` was retrieved without truncation: 198 blobs in total (the prior 98 files plus the 100 additions).
+
+### WU3 manifest reconciliation
+
+- Public `MANIFEST.sha256`: 119 entries.
+- Paths present in the public Git tree: **98/119**.
+- Paths absent from the public Git tree: **21/119**.
+- Missing paths:
+  1. `scripts_team_f2/team_h_cost_analysis.py`
+  2. `work_A/build_records.py`
+  3. `work_A/chunk1.txt`
+  4. `work_A/chunk1_records.py`
+  5. `work_A/chunk2.txt`
+  6. `work_A/chunk2_records.py`
+  7. `work_A/chunk3.txt`
+  8. `work_A/chunk3_records.py`
+  9. `work_A/chunk4.txt`
+  10. `work_A/chunk4_records.py`
+  11. `work_A/chunk5.txt`
+  12. `work_A/chunk5_records.py`
+  13. `work_A/chunk6.txt`
+  14. `work_A/chunk6_records.py`
+  15. `work_A/chunk7.txt`
+  16. `work_A/chunk7_records.py`
+  17. `work_A/chunk8.txt`
+  18. `work_A/chunk8_records.py`
+  19. `work_A/chunk9.txt`
+  20. `work_A/dump.py`
+  21. `work_dev2a/build_dev2a.py`
+- Therefore the public manifest does **not** describe a complete set of 119 files currently present in `main`. Do not claim that all manifest entries are publicly present or that the public manifest has been verified against the current tree.
+
+### ZIP and verification evidence
+
+- No `.zip` file exists in the public GitHub tree at `a1aaf25`.
+- `CHECKPOINT_VERIFICATION.txt` is absent (GitHub contents API returned 404).
+- `MANIFEST_META.json` records `file_count: 119`, `total_bytes: 12481619`, `git_head: a85c505...`, and `push_status: LOCAL ONLY — NOT PUSHED`; its timestamp is `2026-12-03 02:01:27 IST`.
+- The original WU3 process reports that a ZIP was created and freshly verified locally. Because that archive and its verification report are not publicly accessible here, this is a **reported local result**, not an independently reproduced verification.
+- Correct status distinction: **WU3 documentation/payload files are pushed; the WU3 ZIP is not pushed; the archive's local verification is not independently verifiable from GitHub.**
+
+### Research state unchanged
+
+- The 588-entry audit, 408-entry eligible Type A pool, Top-100 screening, and Top-30 development results remain the recorded WU3 outputs.
+- No scored experiments were run; all cost/quality/scaling claims remain theoretical or reviewer hypotheses.
+- The 17 READY_FOR_PROTOTYPE dispositions are not proof of novelty or capability; prior-art and preregistration gates remain.
+- EGC remains parked; frozen v1.3.5 and the historical `randomseet` repository remain untouched.
+
+---
+
+## Original WU3 baseline snapshot (preserved below)
+
 
 Directive Issue A. This is the new current-state record. The older `REPO_STATUS.md` inside `cp 2/` (recording HEAD `46512e7`) is historical evidence and was NOT modified.
 
