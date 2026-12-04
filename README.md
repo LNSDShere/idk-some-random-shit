@@ -4,7 +4,7 @@ Phase: MASTER DIRECTIVE 2 — Full registry audit → Top 100 → Top 30 mathema
 
 Work unit: began 2026-12-02 at approximately 21:36 IST. The checkpoint metadata records creation at 2026-12-03 02:01:27 IST; that is a metadata timestamp, not independently verified task-completion time.
 
-**Repository publication status (verified 2026-12-03):** WU3 documentation and payload files were pushed to public `main` in commit [`a1aaf25`](https://github.com/LNSDShere/idk-some-random-shit/commit/a1aaf2513c8c425c2ca67f8191e2253912c394c2). The WU3 ZIP archive remains **LOCAL ONLY — NOT PUSHED**. The public manifest is incomplete relative to its own 119 entries; details are below.
+**Repository publication status (verified 2026-12-04):** all 119 manifest-listed payload files and the WU3 ZIP are present on public `main`. The archive passed full member-level integrity and manifest SHA-256 checks. See [CHECKPOINT_VERIFICATION.txt](CHECKPOINT_VERIFICATION.txt) and the updated [MANIFEST_META.json](MANIFEST_META.json).
 
 Baseline: research repo `a85c505`; historical repo `b5a7243`; `cp 1/`, `cp 2/` untouched; frozen v1.3.5 untouched; EGC parked.
 
@@ -27,7 +27,7 @@ Baseline: research repo `a85c505`; historical repo `b5a7243`; `cp 1/`, `cp 2/` u
 | 13 | TOP_30_ADVERSARIAL_REVIEW.md | PUSHED — G/H/L synthesis, collision rulings and dispositions |
 | 14 | AGENT_REPORTS/ | PUSHED — 21 reports |
 | 15 | DECISION_LOG.md | PUSHED — includes publication reconciliation |
-| 16 | Fresh checkpoint ZIP | REPORTED CREATED AND LOCALLY VERIFIED; not pushed; archive and verification report are absent from the public repository, so independent verification from GitHub was not possible |
+| 16 | Fresh checkpoint ZIP | PUSHED — 3,599,006 bytes; SHA-256 verified; 119/119 manifest files and 121/121 archive members passed checks. See `CHECKPOINT_VERIFICATION.txt` |
 
 ## Headline results
 
@@ -50,11 +50,13 @@ These are theoretical comparisons under specified baselines. They are not measur
 
 ## Public repository and checkpoint verification
 
-- WU3 payload-upload commit: `a1aaf2513c8c425c2ca67f8191e2253912c394c2`. It added 100 files: 98 WU3 payload files plus `MANIFEST.sha256` and `MANIFEST_META.json`. Six documentation refresh commits followed (ending at `a0d06704ac4177c222cd1c62ffa87969b7de707f`); they changed the status/report documents, not the missing payload paths or archive status.
-- Public `MANIFEST.sha256` contains 119 paths. **98 paths are present in the GitHub tree; 21 paths are missing.** The missing paths are: `scripts_team_f2/team_h_cost_analysis.py`; `work_A/build_records.py`; `work_A/chunk1.txt`, `work_A/chunk1_records.py`; `work_A/chunk2.txt`, `work_A/chunk2_records.py`; `work_A/chunk3.txt`, `work_A/chunk3_records.py`; `work_A/chunk4.txt`, `work_A/chunk4_records.py`; `work_A/chunk5.txt`, `work_A/chunk5_records.py`; `work_A/chunk6.txt`, `work_A/chunk6_records.py`; `work_A/chunk7.txt`, `work_A/chunk7_records.py`; `work_A/chunk8.txt`, `work_A/chunk8_records.py`; `work_A/chunk9.txt`; `work_A/dump.py`; and `work_dev2a/build_dev2a.py`.
-- No `.zip` exists in the public GitHub tree. `CHECKPOINT_VERIFICATION.txt` also returns 404.
-- `MANIFEST_META.json` records 119 files, 12,481,619 bytes, build Git HEAD `a85c505`, and `push_status: LOCAL ONLY — NOT PUSHED`. The metadata is preserved as the original local checkpoint record. Its local fresh-extraction verification claim is not independently reproducible from the public repository.
-- Do not describe the WU3 ZIP as pushed or publicly verified. The pushed extracted files are not a substitute for publishing the archive.
+- The 119 manifest-listed payload files are all present in public `main`. A fresh recursive Git tree comparison at the archive-upload revision found **0 missing manifest paths**.
+- The WU3 archive is published: [`wu3_checkpoint_ckpt_20261202_213658_ist_full_audit_screening.zip`](wu3_checkpoint_ckpt_20261202_213658_ist_full_audit_screening.zip).
+- Archive size: **3,599,006 bytes**. SHA-256: `a3a2455b4eb8ff78cf4efc99c357004a88f905259a66fdfc3ba638e518f36b7f`.
+- Archive member validation: 133 central-directory entries (12 directories + 121 files). All 121 files decompressed and passed size/CRC-32 checks. The 119 payload files all matched their expected SHA-256 values in `MANIFEST.sha256`; `MANIFEST.sha256` and `MANIFEST_META.json` were also checked as the two documented control-file exclusions.
+- Uncompressed payload bytes: **12,481,619**, matching `MANIFEST_META.json`. No duplicate or unexpected file members.
+- <File link>: [CHECKPOINT_VERIFICATION.txt](CHECKPOINT_VERIFICATION.txt). Root metadata: [MANIFEST_META.json](MANIFEST_META.json).
+- The archive's embedded `MANIFEST_META.json` is the original build-time copy and retains its pre-publication status. The repository-root metadata records the later publication and verification; the metadata file is excluded from the SHA-256 payload manifest by design.
 
 ## Known research limits
 
