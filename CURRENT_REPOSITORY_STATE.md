@@ -104,3 +104,14 @@ Contrast: the HISTORICAL repository LNSDShere/randomseet DOES carry its ZIPs pub
 ## 5. EGC status (Directive §11 continuity)
 
 EGC remains parked per DEC-2026-12-02-001: no implementation, no code, no EGC-derived experiments; pending owner decisions NOT treated as approved; frozen v1.3.5 untouched.
+
+
+## Owner clarification — GitHub browser upload limit (2026-12-04)
+
+The owner confirmed the WU3 upload was performed through GitHub's browser interface and stopped at the 100-file limit. GitHub's official upload guide confirms that the browser supports up to 100 files per upload batch. The observed upload commit has exactly 100 files (98 payloads plus manifest and metadata), which is consistent with the first batch reaching that cap.
+
+This is a per-upload-batch limit, not a repository-wide limit. The 21 omitted manifest paths can be uploaded in a second batch. A ZIP archive counts as one uploaded file irrespective of its internal file count, although the browser imposes a separate 25 MiB per-file size limit. GitHub's guide documents command-line upload up to 100 MiB per file and Git LFS for larger files.
+
+The next expected remediation is therefore straightforward: upload the 21 missing paths in a second batch, upload the ZIP as one file using a method compatible with its byte size, add `CHECKPOINT_VERIFICATION.txt`, and re-run fresh-clone manifest and archive verification. These steps remain pending until observed on GitHub.
+
+Official reference: https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository
