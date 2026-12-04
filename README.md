@@ -55,7 +55,7 @@ These are theoretical comparisons under specified baselines. They are not measur
 - Archive size: **3,599,006 bytes**. SHA-256: `a3a2455b4eb8ff78cf4efc99c357004a88f905259a66fdfc3ba638e518f36b7f`.
 - Archive member validation: 133 central-directory entries (12 directories + 121 files). All 121 files decompressed and passed size/CRC-32 checks. The 119 payload files all matched their expected SHA-256 values in `MANIFEST.sha256`; `MANIFEST.sha256` and `MANIFEST_META.json` were also checked as the two documented control-file exclusions.
 - Uncompressed payload bytes: **12,481,619**, matching `MANIFEST_META.json`. No duplicate or unexpected file members.
-- <File link>: [CHECKPOINT_VERIFICATION.txt](CHECKPOINT_VERIFICATION.txt). Root metadata: [MANIFEST_META.json](MANIFEST_META.json).
+- Verification report: [CHECKPOINT_VERIFICATION.txt](CHECKPOINT_VERIFICATION.txt). Root metadata: [MANIFEST_META.json](MANIFEST_META.json).
 - The archive's embedded `MANIFEST_META.json` is the original build-time copy and retains its pre-publication status. The repository-root metadata records the later publication and verification; the metadata file is excluded from the SHA-256 payload manifest by design.
 
 ## Known research limits
