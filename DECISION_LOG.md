@@ -54,3 +54,12 @@ All decisions taken in this work unit, in order. Carried-over rules from DEC-202
 - GitHub's official documentation confirms a maximum of 100 files per browser upload batch. The WU3 upload commit contains exactly 100 files total: 98 payload files plus `MANIFEST.sha256` and `MANIFEST_META.json`. This explains why the first upload has 21 manifest paths still missing; it is not a repository-wide 100-file limit.
 - Recovery path: upload the 21 missing paths as a second browser batch; upload the ZIP as one file (subject to the browser's 25 MiB per-file limit); publish `CHECKPOINT_VERIFICATION.txt`; then verify the manifest and ZIP from a fresh clone. GitHub documents command-line uploads up to 100 MiB per file and Git LFS for larger files.
 - None of the remaining recovery steps is claimed complete. Official reference: https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository
+
+
+## DEC-WU3-016 — WU3 archive publication and integrity verification (2026-12-04)
+- Published `CHECKPOINT_VERIFICATION.txt` and updated root `MANIFEST_META.json` to record archive publication and verification PASS.
+- Archive: `wu3_checkpoint_ckpt_20261202_213658_ist_full_audit_screening.zip`; 3,599,006 bytes; SHA-256 `a3a2455b4eb8ff78cf4efc99c357004a88f905259a66fdfc3ba638e518f36b7f`.
+- ZIP structure: 133 entries (12 directories, 121 files). All 121 file entries decompressed and passed size/CRC-32 checks. All 119 payload files matched `MANIFEST.sha256`; the two control files were checked separately and matched their repository copies at verification time. Uncompressed payload total: 12,481,619 bytes.
+- All 119 manifest paths are present in public `main`; no duplicates or unexpected archive members found. Verification report and root metadata are now public.
+- This establishes archive integrity and publication only. No research experiments or capability claims are implied.
+
