@@ -1,0 +1,49 @@
+WU3 CHECKPOINT VERIFICATION
+==========================
+
+Status: PASS
+Verification date: 2026-12-04
+Repository: https://github.com/LNSDShere/idk-some-random-shit
+Branch: main
+Archive: wu3_checkpoint_ckpt_20261202_213658_ist_full_audit_screening.zip
+
+ARCHIVE IDENTITY
+----------------
+Archive size: 3,599,006 bytes
+Archive SHA-256: a3a2455b4eb8ff78cf4efc99c357004a88f905259a66fdfc3ba638e518f36b7f
+GitHub Git-blob SHA: 97f02443d5e698a2e5d3ca68ef7abfe2a221de74
+
+VERIFICATION METHOD
+-------------------
+1. Retrieved the published archive bytes from GitHub's repository file endpoint (base64 representation) and decoded the complete byte stream.
+2. Parsed the ZIP end-of-central-directory record and central directory.
+3. Decompressed every file member and checked its uncompressed length and CRC-32 against the ZIP central-directory values.
+4. Computed SHA-256 for every manifest-listed payload file and compared it with the corresponding line in MANIFEST.sha256.
+5. Decompressed and checked both checkpoint-control files included in the archive: MANIFEST.sha256 and MANIFEST_META.json. Both matched the repository versions available at verification time.
+6. Compared the archive member set with the manifest and the two explicitly self-excluded control files.
+
+RESULTS
+-------
+- ZIP central-directory entries: 133
+- Directory entries: 12
+- File entries: 121
+- Manifest-listed payload entries: 119
+- Manifest-listed entries found in archive: 119/119
+- Manifest SHA-256 matches: 119/119
+- File-member decompression, size, and CRC-32 checks: 121/121 passed
+- Control files present and valid: MANIFEST.sha256, MANIFEST_META.json
+- Additional/unlisted file members: 0
+- Duplicate file names: 0
+- Total uncompressed bytes for the 119 manifest-listed payload files: 12,481,619
+- Manifest-declared payload bytes: 12,481,619
+- Failed checks: 0
+
+CONCLUSION
+----------
+The published ZIP is structurally readable. All 121 file members decompress and pass their ZIP size/CRC checks. All 119 payload files listed in MANIFEST.sha256 match their expected SHA-256 digests. The two control files are present and passed their integrity checks. The payload byte total matches MANIFEST_META.json.
+
+The archive's embedded MANIFEST_META.json is the build-time copy and therefore preserves its original pre-publication push_status. The repository-root MANIFEST_META.json is updated separately to record the later publication and verification. MANIFEST_META.json and MANIFEST.sha256 are explicitly excluded from the 119-entry payload manifest; the verification report is published alongside the archive and is not part of the already-built ZIP.
+
+SCOPE
+-----
+This report verifies archive integrity and consistency with the published manifest. It does not validate the research claims or experimental performance described by the checkpoint.
