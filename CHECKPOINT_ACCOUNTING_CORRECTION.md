@@ -78,3 +78,21 @@ The limit applies per upload batch, not to the repository as a whole. The 21 mis
 Recommended recovery: (1) upload the 21 missing paths in a second browser batch; (2) upload the ZIP as one file if it fits the browser size limit, otherwise use the documented large-file route; (3) add `CHECKPOINT_VERIFICATION.txt`; (4) clone the repository afresh and verify every manifest entry against file bytes and test the ZIP integrity. These actions are not yet recorded as completed.
 
 Official reference: https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository
+
+
+## Issue G — Published WU3 archive integrity verification (2026-12-04)
+
+The archive is now present on public `main`, and its bytes were retrieved from GitHub and verified.
+
+- Archive: `wu3_checkpoint_ckpt_20261202_213658_ist_full_audit_screening.zip`.
+- Size: **3,599,006 bytes**.
+- SHA-256: `a3a2455b4eb8ff78cf4efc99c357004a88f905259a66fdfc3ba638e518f36b7f`.
+- GitHub blob SHA: `97f02443d5e698a2e5d3ca68ef7abfe2a221de74`.
+- ZIP structure: 133 central-directory entries; 12 directories; 121 file entries. The file entries consist of the 119 payload paths in `MANIFEST.sha256` plus the two documented control files, `MANIFEST.sha256` and `MANIFEST_META.json`.
+- All **121/121** file entries were decompressed. Their uncompressed sizes and CRC-32 values matched the ZIP central directory.
+- All **119/119** payload files had SHA-256 values matching the corresponding `MANIFEST.sha256` entries. Both control files passed CRC checks and matched the repository copies fetched at verification time.
+- The 119 payload files total **12,481,619 uncompressed bytes**, matching the checkpoint metadata. There were no duplicate names, missing manifest entries, or unexpected archive file members.
+- Verification report: `CHECKPOINT_VERIFICATION.txt`.
+- Root `MANIFEST_META.json` updated with `push_status: PUSHED`, archive identity, and a verification status of `PASS`. The metadata copy inside the ZIP remains the original build-time record; it is not rewritten in place.
+- Status: **PUBLICATION COMPLETE; ARCHIVE INTEGRITY PASS**. Historical Issues E/F remain as dated records of the incomplete first upload and its resolution.
+
