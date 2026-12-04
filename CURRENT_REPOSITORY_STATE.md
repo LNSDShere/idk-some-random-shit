@@ -1,5 +1,23 @@
 # CURRENT REPOSITORY STATE — WU3 (baseline snapshot; latest verified update below)
 
+## Latest checkpoint verification — 2026-12-04
+
+This section supersedes the 2026-12-03 publication/manifest findings below. Those earlier counts are retained as historical evidence of the partial first upload.
+
+- Repository: https://github.com/LNSDShere/idk-some-random-shit, branch `main`.
+- Archive-verification input revision: `818cbab757b53e09d88df30efab6ac56c25b68fe`.
+- All **119/119** paths listed in `MANIFEST.sha256` were present in the repository tree. Missing manifest paths: **0**.
+- Published archive: `wu3_checkpoint_ckpt_20261202_213658_ist_full_audit_screening.zip`.
+- Archive size: **3,599,006 bytes**. SHA-256: `a3a2455b4eb8ff78cf4efc99c357004a88f905259a66fdfc3ba638e518f36b7f`. GitHub blob SHA: `97f02443d5e698a2e5d3ca68ef7abfe2a221de74`.
+- ZIP structure: **133** central-directory entries = 12 directories + 121 file entries. The 121 file entries are 119 manifest-listed payload files plus `MANIFEST.sha256` and `MANIFEST_META.json`.
+- Integrity: **121/121** file entries decompressed and passed uncompressed-size and CRC-32 checks; **119/119** payload SHA-256 values matched `MANIFEST.sha256`; both control files matched their repository copies at verification time; 0 duplicate or unlisted file entries.
+- Uncompressed payload total: **12,481,619 bytes**, matching the metadata's original total.
+- Published verification record: [`CHECKPOINT_VERIFICATION.txt`](CHECKPOINT_VERIFICATION.txt). Root publication metadata: [`MANIFEST_META.json`](MANIFEST_META.json).
+- Root `MANIFEST_META.json` now records the public archive path, size, SHA-256, and verification PASS. The copy of `MANIFEST_META.json` inside the already-built ZIP intentionally remains the original build-time metadata and still says LOCAL ONLY; the root file is the post-publication status record.
+- The verification report is published alongside the ZIP, not embedded inside it. No code, frozen specification, or historical checkpoint was modified.
+
+---
+
 ## Latest verified update — 2026-12-03
 
 This section supersedes any older statement below that labels `a85c505` as the current main HEAD or describes WU3 files as entirely local-only.
