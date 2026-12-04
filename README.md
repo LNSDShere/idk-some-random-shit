@@ -63,3 +63,14 @@ These are theoretical comparisons under specified baselines. They are not measur
 - Four standing exclusion flags and 17 HOLD records still need resolution.
 - TEAM-K ranking subset membership had a documented selection leak (lead-top-150 plus 30 random; the internal order was not visible).
 - All prior-art labels remain conservative; no candidate was labeled NOVEL.
+
+
+## Upload-limit clarification — 2026-12-04
+
+The owner clarified that the initial upload was made through GitHub's browser uploader. GitHub's official documentation confirms a limit of 100 files per browser upload batch. The WU3 upload commit contains exactly 100 files total (98 payload files plus `MANIFEST.sha256` and `MANIFEST_META.json`), consistent with the interface stopping the first batch at that limit. This is a per-batch limit, not a 100-file limit for the repository.
+
+The 21 missing manifest paths can be uploaded as a second browser batch. The ZIP archive itself counts as one file, regardless of how many files it contains, but browser uploads have a separate 25 MiB per-file limit. For larger files, GitHub documents command-line uploads up to 100 MiB per file and Git LFS for files above that size.
+
+Recovery sequence: upload the 21 missing paths as a second batch; upload the ZIP separately if it fits the browser file-size limit (otherwise use the documented large-file route); upload `CHECKPOINT_VERIFICATION.txt`; then verify all manifest entries and the archive from a fresh clone. None of these recovery steps is claimed complete yet.
+
+Official reference: https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository
