@@ -47,3 +47,10 @@ All decisions taken in this work unit, in order. Carried-over rules from DEC-202
 - The 119-entry WU3 manifest has 21 paths absent from the public tree. The ZIP and `CHECKPOINT_VERIFICATION.txt` are also absent.
 - DEC-WU3-013 remains correct for the archive: the ZIP is local-only and was not pushed. Its reported local verification is not independently verifiable from the public repository.
 - The documentation status now distinguishes the pushed payload from the unpublished and incomplete checkpoint archive. See `CURRENT_REPOSITORY_STATE.md` and `CHECKPOINT_ACCOUNTING_CORRECTION.md`.
+
+
+## DEC-WU3-015 — Browser upload batch limit clarified (2026-12-04)
+- Owner clarified that the WU3 upload was made through GitHub's browser uploader and stopped at 100 files.
+- GitHub's official documentation confirms a maximum of 100 files per browser upload batch. The WU3 upload commit contains exactly 100 files total: 98 payload files plus `MANIFEST.sha256` and `MANIFEST_META.json`. This explains why the first upload has 21 manifest paths still missing; it is not a repository-wide 100-file limit.
+- Recovery path: upload the 21 missing paths as a second browser batch; upload the ZIP as one file (subject to the browser's 25 MiB per-file limit); publish `CHECKPOINT_VERIFICATION.txt`; then verify the manifest and ZIP from a fresh clone. GitHub documents command-line uploads up to 100 MiB per file and Git LFS for larger files.
+- None of the remaining recovery steps is claimed complete. Official reference: https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository
