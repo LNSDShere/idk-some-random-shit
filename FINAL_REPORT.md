@@ -107,3 +107,14 @@ Directive §14. Convention: **[F]** = fact (machine-verified from artifacts) · 
 - **[F]** The public manifest lists 119 paths; recursive Git-tree comparison found 98 present and 21 missing. The exact missing paths are recorded in `CURRENT_REPOSITORY_STATE.md` and `CHECKPOINT_ACCOUNTING_CORRECTION.md`.
 - **[F]** No WU3 ZIP is present in the public tree; `CHECKPOINT_VERIFICATION.txt` returns 404.
 - **[RJ]** The local work-unit record reports that the ZIP was built and freshly verified, but this result could not be independently reproduced from GitHub. The ZIP is therefore reported-local, not publicly verified.
+
+
+## 16. Final checkpoint publication and verification status — 2026-12-04
+
+- **[F]** All 119 paths listed in `MANIFEST.sha256` are present on public `main`; no manifest path is missing.
+- **[F]** The WU3 ZIP is published: `wu3_checkpoint_ckpt_20261202_213658_ist_full_audit_screening.zip`, size 3,599,006 bytes, SHA-256 `a3a2455b4eb8ff78cf4efc99c357004a88f905259a66fdfc3ba638e518f36b7f`.
+- **[F]** The archive contains 121 file members plus 12 directory entries. All 121 file members decompressed and passed the stored size and CRC-32 checks.
+- **[F]** All 119 payload entries matched their SHA-256 values in `MANIFEST.sha256`; both control files (`MANIFEST.sha256` and `MANIFEST_META.json`) were checked separately. Total uncompressed payload bytes: 12,481,619, matching the metadata.
+- **[F]** `CHECKPOINT_VERIFICATION.txt` has been published; root `MANIFEST_META.json` now records `PUSHED` and verification `PASS`.
+- **[RJ]** These checks establish checkpoint file integrity, not the validity of the research hypotheses or experimental performance. No scored experiments were run in WU3.
+
