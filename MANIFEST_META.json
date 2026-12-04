@@ -13,6 +13,29 @@
     ".git/ (git internals; HEAD recorded separately)"
   ],
   "git_head": "a85c505981466f547ce5323a119bab671731f847",
-  "push_status": "LOCAL ONLY — NOT PUSHED",
-  "timestamp_fix_note": "cp2 bug fixed: created_ist is now computed from UTC+05:30 (asserted offset 19800s), not from the UTC clock."
+  "push_status": "PUSHED — archive and all 119 manifest-listed payload files are present on public main",
+  "timestamp_fix_note": "cp2 bug fixed: created_ist is now computed from UTC+05:30 (asserted offset 19800s), not from the UTC clock.",
+  "publication": {
+    "branch": "main",
+    "publication_date_ist": "2026-12-04",
+    "archive_path": "wu3_checkpoint_ckpt_20261202_213658_ist_full_audit_screening.zip",
+    "archive_size_bytes": 3599006,
+    "archive_sha256": "a3a2455b4eb8ff78cf4efc99c357004a88f905259a66fdfc3ba638e518f36b7f",
+    "github_blob_sha": "97f02443d5e698a2e5d3ca68ef7abfe2a221de74"
+  },
+  "verification": {
+    "status": "PASS",
+    "verified_date_ist": "2026-12-04",
+    "report": "CHECKPOINT_VERIFICATION.txt",
+    "manifest_entries_checked": 119,
+    "manifest_entries_passed": 119,
+    "manifest_entries_failed": 0,
+    "archive_file_entries": 121,
+    "archive_directory_entries": 12,
+    "archive_control_files_passed": 2,
+    "total_uncompressed_payload_bytes": 12481619,
+    "archive_sha256": "a3a2455b4eb8ff78cf4efc99c357004a88f905259a66fdfc3ba638e518f36b7f",
+    "checks": "All 121 file members decompressed and passed size/CRC-32 checks; all 119 payload SHA-256 entries matched MANIFEST.sha256; both control files matched their pre-publication repository copies."
+  },
+  "archive_embedded_metadata_note": "The MANIFEST_META.json stored inside the ZIP is the original build-time metadata and retains its pre-publication push_status. This repository-root file records the later publication and verification. MANIFEST_META.json is excluded from MANIFEST.sha256 by the documented self-exclusion rule."
 }
