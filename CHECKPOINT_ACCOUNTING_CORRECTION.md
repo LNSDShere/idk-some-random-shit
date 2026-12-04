@@ -67,3 +67,14 @@ A later upload changed the public repository state after the original local chec
 ### Required repair for a fully reproducible public checkpoint
 
 Either (a) publish the 21 missing manifest paths and the ZIP plus verification report, then recompute/verify the manifest from a fresh clone; or (b) create a separate public-upload manifest that covers exactly the files actually published, with a distinct filename and metadata clearly identifying its scope. Do not silently delete or rewrite the original local manifest or metadata. Preserve prior checkpoint artifacts.
+
+
+## Issue F — Browser upload batch limit clarified (2026-12-04)
+
+The owner clarified that the 100-file upload was made through GitHub's browser uploader. GitHub's official documentation confirms a maximum of 100 files per browser upload batch. The WU3 upload commit contains exactly 100 files total: 98 payload files plus `MANIFEST.sha256` and `MANIFEST_META.json`. This is consistent with the browser batch cap explaining the 21 absent manifest paths.
+
+The limit applies per upload batch, not to the repository as a whole. The 21 missing manifest paths can be added in a second batch. A ZIP is one uploaded file regardless of how many files it contains; the browser's separate per-file size limit is 25 MiB. GitHub documents command-line uploads up to 100 MiB per file and Git LFS for larger files.
+
+Recommended recovery: (1) upload the 21 missing paths in a second browser batch; (2) upload the ZIP as one file if it fits the browser size limit, otherwise use the documented large-file route; (3) add `CHECKPOINT_VERIFICATION.txt`; (4) clone the repository afresh and verify every manifest entry against file bytes and test the ZIP integrity. These actions are not yet recorded as completed.
+
+Official reference: https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository
