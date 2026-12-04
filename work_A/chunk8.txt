@@ -1,0 +1,976 @@
+====================================================================================================
+IDX 106 | IDEA-0106 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-30
+  [name]: Natural-Experiment Edge Commitment
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["causal-discovery", "natural-experiments", "change-point"]
+  [core_insight]:
+    Causal structure is learned from natural experiments: change-point detectors flag moments
+    when the stream accidentally intervened, and edges commit only from those flagged windows,
+    so correlational evidence never contaminates structural knowledge.
+  [assumption_challenged]: Challenges the assumption that causal knowledge requires deliberate experimentation; accidental
+       perturbations in ordinary streams may suffice if detected honestly.
+  [knowledge_acquisition]:
+    Per-variable autoregressive envelopes run online; a moment is flagged when a variable
+    departs its envelope beyond a tolerance, marking a candidate exogenous perturbation.
+    Structural evidence for edges accumulates only from pre/post windows around flagged moments;
+    unflagged correlational evidence gets lower commit weight or none. Envelope parameters refit
+    locally after each flag.
+  [representation]: Weighted causal graph whose edge weights come only from flagged-moment statistics; per-variable
+       envelope parameters; per-edge evidence certificates naming their source moments.
+  [adaptation]:
+    Envelopes update online with small local fits; edge weights accumulate from flagged
+    evidence; topology changes discretely at weight thresholds.
+  [retention]:
+    Flagged-moment statistics are stored as per-edge evidence certificates; retention is
+    compact; edges can be re-weighed if envelopes later reveal detector errors.
+  [generalization]:
+    Because edges rest on quasi-exogenous variation, predictions under policy changes transfer
+    better than purely correlational models, and per-edge confidence reflects evidence quality.
+  [mathematical_sketch]:
+    flag t iff |x_t − AR(x_{<t})| > κ·σ_env; w_{i→j} += evidence(pre_t, post_t); edge (i→j) in
+    graph iff w_{i→j} > τ_w.
+  [training_process]:
+    Stream; run envelopes and flags; accumulate flagged evidence; prune graph edges whose
+    certificates are repeatedly contradicted; refit envelopes locally after flags.
+  [inference_process]:
+    Standard causal-graph inference with weighted edges carrying certificate-based confidence;
+    interventional queries use the weighted structure.
+  [computational_hypothesis]:
+    Envelope update O(d) per step; flag check O(d); evidence accumulation O(d²) only at flagged
+    moments; no backpropagation.
+  [memory_hypothesis]:
+    persistent: envelopes O(d²) plus edge weights and certificates O(d²); temporary: flag
+    windows.
+  [closest_prior_art]: Granger causality (Granger, 1969) [citation confidence: high]; Natural experiments and
+       regression discontinuity designs (econometrics family) [citation confidence: medium]
+  [potential_distinction]:
+    Granger causality uses temporal precedence from all data; here only detected exogenous
+    moments contribute structural evidence and each edge carries an audit certificate — a commit
+    protocol rather than a global test.
+  [failure_modes]:
+    Envelope misdetection poisons edges with confounded evidence; rare flags make acquisition
+    slow for most edges; hidden common causes still fool flagged evidence.
+  [cheapest_falsification_test]:
+    On synthetic data with planted exogenous shocks, verify edge recovery precision beats
+    Granger-style baselines at equal data, especially on edges Granger gets wrong due to
+    confounding; no advantage means the flag protocol adds nothing.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Second causal idea for bullet (q); acquisition by detecting accidental interventions rather than
+       paying for deliberate ones.
+====================================================================================================
+IDX 107 | IDEA-0107 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-31
+  [name]: Permissive-to-Strict Constraint Maturation
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["developmental", "constraint-tightening", "schedule"]
+  [core_insight]:
+    Development is monotone constraint tightening: a global precision schedule forces periodic
+    re-audit of every knowledge item, which is re-derived from stored evidence certificates or
+    retired, replacing replay-based consolidation with scheduled re-derivation.
+  [assumption_challenged]: Challenges the assumption that a single fixed learning criterion should apply across the whole
+       lifetime of the system.
+  [knowledge_acquisition]:
+    All acquisition protocols read a global precision budget that tightens on schedule. Rules
+    accepted under loose tolerances are re-audited when the schedule passes their tolerance,
+    triggering re-derivation against stricter evidence or retirement. Re-derivation uses stored
+    evidence certificates, so maturation never requires raw data replay.
+  [representation]: Knowledge items tagged with acceptance tolerances; per-item evidence certificates; a schedule
+       clock; maturation event log.
+  [adaptation]:
+    Item tolerances and content change only at schedule-triggered re-audits; between audits
+    items are frozen; the schedule is externally fixed or slowly fit from audit outcomes.
+  [retention]:
+    Retirement risk is explicit and scheduled rather than silent; certificates enable re-
+    derivation, so retention does not depend on retaining raw experience.
+  [generalization]:
+    Loose early rules give broad coverage for bootstrapping while strict matured rules give
+    reliability; the system passes through coverage-first to precision-first regimes, mirroring
+    critical-period phenomenology.
+  [mathematical_sketch]:
+    ε(t) = ε_0·exp(−t/τ_mat); re-audit item k when tol_k > ε(t): keep iff E_cert(k) < ε(t), else
+    re-derive or retire.
+  [training_process]:
+    Acquire under the current tolerance; at schedule ticks audit items in tolerance order; re-
+    derive using certificates; log maturation events; optionally fit the schedule constant from
+    audit outcomes.
+  [inference_process]:
+    Matured strict items answer confidently; loose items answer only with uncertainty flags
+    attached.
+  [computational_hypothesis]:
+    Acquisition at normal protocol cost; re-audit O(item_size·cert_size) amortized over the
+    schedule; no global retraining passes.
+  [memory_hypothesis]:
+    persistent: items plus certificates O(|K|·(c + e)); temporary: audit queues.
+  [closest_prior_art]: Complementary learning systems (McClelland, McNaughton & O'Reilly, 1995) [citation confidence:
+       high]; Sensitive periods in development review (Knudsen, 2004) [citation confidence:
+       medium]
+  [potential_distinction]:
+    CLS describes complementary systems with replay-driven consolidation; here the mechanism is
+    an explicit monotone precision schedule over one knowledge store with certificate-based re-
+    derivation replacing replay entirely.
+  [failure_modes]:
+    A schedule that tightens too fast retires useful loose knowledge before strict replacements
+    exist, collapsing coverage; weak certificates make re-derivation equal to re-learning; one
+    global tolerance may mis-fit heterogeneous knowledge types.
+  [cheapest_falsification_test]:
+    On a synthetic stream with distribution shift, verify scheduled re-audits hold precision
+    while a no-schedule baseline accumulates noise-fitted rules; if maturation degrades both
+    coverage and precision, the mechanism fails.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Bullet (r) idea one: constraint tightening from permissive to strict via a monotone schedule.
+====================================================================================================
+IDX 108 | IDEA-0108 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-32
+  [name]: Competence-Gated Stage Maturation
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["developmental", "staged-gating", "competence-plateau"]
+  [core_insight]:
+    Critical periods are competence gates: a new acquisition regime unlocks only when the
+    current regime certifies a plateau, so heterogeneous learning protocols run in staged
+    succession with frozen foundations rather than concurrently.
+  [assumption_challenged]: Challenges the assumption that learning regimes should run concurrently from the start; staged
+       gating may be what makes deep acquisition tractable.
+  [knowledge_acquisition]:
+    Regime k plus one activates when regime k fires its plateau detector: improvement below
+    threshold across a window plus a passing audit. Unlocked regimes acquire with their own
+    protocols while locked regimes contribute only frozen inferences downstream. Acquisition is
+    gated by plateau certificates, making stage transitions part of the learning mechanism
+    itself.
+  [representation]: Regime stack with per-regime acquisition protocols and plateau certificates; interface objects
+       exported from locked regimes to the active one.
+  [adaptation]:
+    Only the active regime changes; earlier regimes freeze; interface objects update during
+    transition windows and then freeze too.
+  [retention]:
+    Frozen regimes are stable and cheap to retain; the stack bounds interference to the active
+    regime plus transition interfaces.
+  [generalization]:
+    Later regimes build on certified stable foundations, so generalization deepens structurally
+    through composition across regimes instead of relying on one monolithic model interpolation.
+  [mathematical_sketch]:
+    unlock k+1 iff Δperf_k(window) < δ and audit_k passes; active loss L = L_k + Σ_{j<k}
+    λ_j·L_interface(j).
+  [training_process]:
+    Train regime k under its protocol until the plateau certificate fires; freeze; open a
+    transition window fitting interfaces; activate the next regime; allow rare budgeted re-
+    opening.
+  [inference_process]:
+    Forward through frozen regimes into the active regime; interfaces apply frozen transforms en
+    route.
+  [computational_hypothesis]:
+    Active-regime cost only at any moment; transition windows add interface fits
+    O(interface_size); no end-to-end backward through the stack.
+  [memory_hypothesis]:
+    persistent: frozen regime stack plus interfaces O(Σ regimes); temporary: active regime
+    buffers.
+  [closest_prior_art]: Progressive neural networks (Rusu et al., 2016) [citation confidence: high]; Curriculum learning
+       (Bengio et al., 2009) [citation confidence: high]
+  [potential_distinction]:
+    Progressive networks grow columns per task with adapters; here regimes are qualitatively
+    different acquisition protocols unlocked by certified plateaus, making stage transitions
+    themselves part of the learning mechanism.
+  [failure_modes]:
+    A premature plateau detector freezes mediocre foundations permanently; interface bottlenecks
+    throttle downstream regimes; re-opening costs may be prohibitive when early freezing was
+    wrong.
+  [cheapest_falsification_test]:
+    On a synthetic task needing a perceptual stage then a relational stage, verify competence-
+    gated staging beats end-to-end training at equal compute on the relational part; no
+    advantage means gating is pure overhead.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Bullet (r) idea two: competence-event gating between heterogeneous regimes; distinct from
+       TEAM02B-31 schedule-driven tightening.
+====================================================================================================
+IDX 109 | IDEA-0109 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-33
+  [name]: Audited Offline Restructuring Passes
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["consolidation", "offline-restructuring", "generative-proposals"]
+  [core_insight]:
+    Offline phases restructure the knowledge store rather than replay it: a small generative
+    engine proposes merges, refactors and re-indexings of stored items, each accepted only if
+    certificate audits show bounded degradation.
+  [assumption_challenged]: Challenges the replay-and-distill view of consolidation where offline phases re-present
+       experience; here offline phases edit the organization of knowledge itself.
+  [knowledge_acquisition]:
+    Content acquisition happens online as usual; during offline passes nothing new is learned
+    from data. The generative proposal engine samples structural edits conditioned on store
+    statistics — merging rules, re-parameterizing a basis, splicing constraints — and each edit
+    is accepted only if audits on stored certificates show degradation within budget. The
+    proposal engine itself learns from acceptance outcomes.
+  [representation]: Knowledge items plus certificates; a small proposal engine over item schemas; audit logs and
+       per-pass edit caps.
+  [adaptation]:
+    Structural edits commit discretely with mostly unchanged item content; audit budget bounds
+    total nightly change; proposal-engine parameters update from accept outcomes.
+  [retention]:
+    Audits guarantee bounded damage per pass; rejected proposals are logged so the proposal
+    engine learns which edits to avoid, protecting long-term retention.
+  [generalization]:
+    Better-organized stores compose better: merges expose shared structure and re-indexings
+    speed composition; the engine learns which edits transfer across stores, improving
+    organization-level generalization.
+  [mathematical_sketch]:
+    accept edit e iff max_{k ∈ affected} audit_loss(k|e) − audit_loss(k) < δ_off; θ_p ← θ_p +
+    β·1[accept(e)].
+  [training_process]:
+    Online acquisition as usual; offline: sample proposals, audit, commit accepted edits, update
+    the proposal engine, cap edits per pass.
+  [inference_process]:
+    Online inference path unchanged; reorganization changes which stored structures execute, not
+    how.
+  [computational_hypothesis]:
+    Proposal sampling O(|proposals|·schema); audits O(|affected|·cert); engine update O(1) per
+    proposal; no data replay passes.
+  [memory_hypothesis]:
+    persistent: store plus certificates plus proposal engine O(|K| + p); temporary: audit
+    buffers.
+  [closest_prior_art]: Deep generative replay (Shin et al., 2017) [citation confidence: high]; Knowledge distillation
+       (Hinton, Vinyals & Dean, 2015) [citation confidence: high]
+  [potential_distinction]:
+    Replay and distillation retrain on regenerated samples to fight forgetting; here offline
+    passes perform audited structural edits with no sample re-training — a different
+    consolidation interaction per bullet (s).
+  [failure_modes]:
+    Weak audits permit harmful restructuring that surfaces later; the engine learns to propose
+    only trivially safe edits and progress stalls; edits break online code paths relying on old
+    layouts.
+  [cheapest_falsification_test]:
+    On a synthetic rule store, verify offline merge proposals cut store size at least 20 percent
+    while next-day task metrics degrade under 1 percent as audited; larger degradation proves
+    audits insufficient.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Generative replay explicitly marked; novelty is structure-editing consolidation, not sample
+       regeneration.
+====================================================================================================
+IDX 110 | IDEA-0110 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-34
+  [name]: Offline Global Re-Basing Alignment
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["consolidation", "global-alignment", "procrustes"]
+  [core_insight]:
+    Online learning accumulates items in inconsistent local frames; the offline phase solves one
+    global re-basing alignment over stored pairwise hints that online budgets could never
+    afford, buying frame coherence in bulk while asleep.
+  [assumption_challenged]: Challenges the assumption that whatever representation exists online must persist as-is;
+       expensive global alignment may belong exclusively to offline phases.
+  [knowledge_acquisition]:
+    Online, items commit in local frames with pairwise alignment hints accumulated during
+    interactions. Offline, the system solves a joint alignment over all hint graphs by
+    alternating least squares, then applies the global re-basing as one audited commit,
+    absorbing accumulated drift in bulk. Content acquisition stays online; frame coherence is
+    bought offline.
+  [representation]: Items with local frames plus a hint graph; one canonical frame; re-basing map with per-item
+       residuals stored for audit and rollback.
+  [adaptation]:
+    The re-basing map is solved offline once per cycle; items are re-expressed in the canonical
+    frame; hints reset after absorption.
+  [retention]:
+    Re-basing residuals are stored so pre-sleep behavior remains recomputable; alignment history
+    enables rollback of a bad re-basing, making retention reversible.
+  [generalization]:
+    A shared canonical frame makes stored items mutually composable, which is itself a
+    generalization gain: tasks combining knowledge from many local frames become executable only
+    after re-basing.
+  [mathematical_sketch]:
+    min_{R} Σ_{(i,j) ∈ hints} ‖R_i·A_ij·R_j^T − Target_ij‖²_F; commit iff residual < δ_sleep; x'
+    = R_i·x.
+  [training_process]:
+    Online as usual; offline: build the hint graph, solve alignment by alternating updates,
+    audit on certificates, commit the re-basing, reset hints.
+  [inference_process]:
+    Online inference runs in the canonical frame; after sleep, items compose freely without per-
+    pair adapters.
+  [computational_hypothesis]:
+    Hint accumulation O(1) per interaction; offline solve O(iter·|hints|·d²) once per cycle;
+    online inference unchanged.
+  [memory_hypothesis]:
+    persistent: items plus frames plus residuals O(|K|·d²); temporary: hint graph O(|hints|).
+  [closest_prior_art]: Generalized Procrustes analysis (Gower, 1975) [citation confidence: high]; Complementary
+       learning systems (McClelland, McNaughton & O'Reilly, 1995) [citation confidence: high]
+  [potential_distinction]:
+    CLS consolidation transfers to slow weights via replay; here the offline phase solves a
+    global geometric alignment with no sample replay at all, and rollback of the alignment is
+    explicit.
+  [failure_modes]:
+    Sparse or contradictory hint graphs leave the alignment underdetermined; one global frame
+    may not fit heterogeneous item families; bad re-basings corrupt online composition until
+    rolled back.
+  [cheapest_falsification_test]:
+    Inject fifty items in random orthogonal frames with a known true shared frame; verify
+    offline re-basing recovers composition accuracy at least 95 percent of ground-truth-frame
+    performance while a no-rebasing baseline fails to compose; otherwise the mechanism is not
+    load-bearing.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Second offline idea for bullet (s); restructure-as-alignment rather than replay; distinct from
+       TEAM02B-33 structural edits.
+====================================================================================================
+IDX 111 | IDEA-0111 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-35
+  [name]: Learned Teacher-Model Pedagogy
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["machine-teaching", "pedagogy", "anti-collusion-audit"]
+  [core_insight]:
+    A separate learned teacher is optimized for pedagogy: it chooses and generates teaching
+    signals to maximize certified learner deltas measured on held-out audits, an asymmetric two-
+    model loop distinct from self-distillation fixed-output copying.
+  [assumption_challenged]: Challenges the assumption that training signals should mirror task outputs; signals could be
+       optimized artifacts of a learned pedagogical policy.
+  [knowledge_acquisition]:
+    The learner acquires from teacher-generated signals: selected examples, generated contrasts,
+    and target orderings. The teacher parameters update from measured learner deltas — gain per
+    signal on held-out checks — reinforcing signals that caused certified improvement. Anti-
+    collusion audits require the learner to pass held-out tests unseen during teaching,
+    preventing the pair from agreeing trivially.
+  [representation]: Teacher: a policy over signal types with acquisition-rate estimates per learner-state features;
+       learner: any substrate; audit archive of certified deltas.
+  [adaptation]:
+    Teacher policy updates from learner-delta outcomes; the learner updates from signals;
+    adaptation is asymmetric — the teacher optimizes the signal distribution, the learner the
+    task.
+  [retention]:
+    Teacher pedagogy persists as policy plus per-topic acquisition statistics, a reusable
+    teachable artifact; learner retention follows its own substrate.
+  [generalization]:
+    The teacher generalizes pedagogy: acquisition statistics across topics let it construct
+    signals for new topics by learner-state analogy; learners taught contrastively should
+    generalize beyond copied-output learners.
+  [mathematical_sketch]:
+    s* = argmax_s E[ΔLearnerCert | s, state]; θ_T ← θ_T + β·ΔLearnerCert(s); gate: learner must
+    pass held-out check H before credit.
+  [training_process]:
+    Alternate: teacher emits signals; learner trains on them; held-out audit measures the
+    certified delta; teacher policy updates toward high-delta signals; refresh the teacher
+    periodically from the audit archive.
+  [inference_process]:
+    The learner answers tasks; the teacher participates only during acquisition, never at
+    inference.
+  [computational_hypothesis]:
+    Teacher signal generation O(g) per signal; learner update per its substrate; audit
+    O(heldout_size) per cycle; no extra backward pass through the learner.
+  [memory_hypothesis]:
+    persistent: teacher policy O(p) plus learner store; temporary: signal buffers and audit
+    sets.
+  [closest_prior_art]: Machine teaching (Zhu, 2015 family) [citation confidence: medium]; Knowledge distillation
+       (Hinton, Vinyals & Dean, 2015) [citation confidence: high]
+  [potential_distinction]:
+    Self-distillation copies the model's own fixed outputs and classical machine teaching
+    assumes a known learner; here the teacher is learned online from certified learner deltas in
+    an asymmetric loop with anti-collusion audits — the teaching signal distribution is itself
+    acquired knowledge.
+  [failure_modes]:
+    The teacher exploits audit weaknesses and teaches to the test; noisy learner-delta
+    measurements mislead the teacher policy; doubled model cost may exceed savings from better
+    signals.
+  [cheapest_falsification_test]:
+    Pair a fixed learner substrate with the teacher versus self-distillation at equal compute;
+    the teacher-taught learner must beat the distilled learner on held-out tasks by a margin
+    exceeding audit noise across three seeds; otherwise pedagogy optimization is not load-
+    bearing.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Bullet (t): differentiator from self-distillation is asymmetric learned pedagogy with anti-
+       collusion audits versus copying fixed outputs.
+====================================================================================================
+IDX 112 | IDEA-0112 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-36
+  [name]: Niche-Budget Curriculum Pressure
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["self-curriculum", "niche-construction", "resource-budget"]
+  [core_insight]:
+    The learner constructs its own niche under a hard resource budget: installed practice
+    problems must pay rent, so budget economics force the curriculum toward the current
+    competence frontier, making resource accounting the learning pressure.
+  [assumption_challenged]: Challenges external fixed data distributions as the source of learning pressure; the learner own
+       budgeted niche construction generates the pressure.
+  [knowledge_acquisition]:
+    The system proposes niche edits — new practice problem generators and environment knobs —
+    scored by expected information gain per resource unit. Edits within the residual budget are
+    installed; as competence grows, maintenance budget for easy niches shrinks under a rent
+    rule, forcing progressively harder niches. Acquisition follows the budget-forced difficulty
+    gradient.
+  [representation]: Niche configuration (installed generators and knobs) plus a budget ledger of per-niche
+       maintenance costs plus competence estimates per niche.
+  [adaptation]:
+    Niche membership and knob settings change discretely; the ledger updates from measured
+    maintenance costs; competence estimates update from practice performance.
+  [retention]:
+    The niche configuration is a compact persistent artifact that regenerates practice data
+    indefinitely, so practice capability is retained without storing past episodes.
+  [generalization]:
+    Because niches are selected at the budget frontier, acquired knowledge concentrates near the
+    edge of current competence; systematic coverage of the budget-feasible problem space
+    produces transfer.
+  [mathematical_sketch]:
+    install n iff I(n)/cost(n) > θ and Σ_i cost(n_i) ≤ B_t; rent: B_{t+1} allocation ∝ (1 −
+    competence(n_i)); target difficulty d* = argmax_d E[gain] s.t. cost(d) ≤ residual.
+  [training_process]:
+    Loop: estimate competence per niche; reallocate budget under rent; propose niche edits
+    within the residual budget; install; practice; re-measure; no external curriculum exists.
+  [inference_process]:
+    The niche is internal scaffolding only; the learned substrate answers external tasks without
+    niche overhead.
+  [computational_hypothesis]:
+    Niche proposal O(|N|·gen_cost); competence evaluation O(practice_episodes); ledger update
+    O(1); no gradient passes over external data.
+  [memory_hypothesis]:
+    persistent: niche config O(|N|) plus ledger O(|N|); temporary: practice episode buffers.
+  [closest_prior_art]: POET paired open-ended trailblazer (Wang et al., 2019) [citation confidence: medium]; Curriculum
+       learning (Bengio et al., 2009) [citation confidence: high]
+  [potential_distinction]:
+    POET and co-curricula evolve environments toward agent progress; here a hard resource budget
+    with rent is the selection pressure — curriculum difficulty is economically forced, not
+    merely progressive.
+  [failure_modes]:
+    A mis-estimated rent model starves all niches; niche generators drift toward measurable-but-
+    trivial problems under Goodhart pressure; installed niches leak into inference-time
+    resources if not isolated.
+  [cheapest_falsification_test]:
+    In a synthetic skill grid, verify budget-forced rent pushes the installed-niche difficulty
+    frontier outward monotonically and that held-out task coverage beats a fixed random
+    curriculum at equal compute; frontier stagnation falsifies the pressure model.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Bullet (u): self-generated curriculum marked; the novelty is rent economics as the learning
+       pressure.
+====================================================================================================
+IDX 113 | IDEA-0113 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=B | prior_flags=[{"flag": "PRIOR_ART_MISSING_CREDIT", "note": "Boltzmann-machine posterior-sampling lineage (1985) - REVIEW-B"}]
+  [prov_id]: TEAM02A-05
+  [name]: Thermodynamic Sampling Substrate
+  [idea_type]: B
+  [primary_category]: 2
+  [secondary_tags]: ["thermodynamic", "hardware-substrate", "posterior-sampling"]
+  [core_insight]:
+    A hardware substrate of coupled stochastic units whose native operation is Gibbs sampling:
+    learning is defined as drawing posterior samples of parameters directly in hardware, so the
+    expensive core of Bayesian learning becomes a physical thermalization process rather than an
+    algorithm executed on top of one.
+  [assumption_challenged]: It assumes learning updates are algorithmic arithmetic on digital weights; here the substrate
+       performs parameter-posterior sampling physically, and learning is the statistics of the
+       hardware's stationary behavior.
+  [knowledge_acquisition]:
+    Data likelihoods are loaded as energy biases on the couplings; units thermalize; parameter
+    samples appear as stationary configurations of the device; successive blocks of data shift
+    the biases and therefore the stationary distribution, so the ensemble accumulates the
+    posterior over the whole dataset.
+  [representation]: Knowledge is an ensemble of hardware configurations (posterior samples) with empirical weights,
+       readable out as memory states; the ensemble, not a point vector, is the learned model.
+  [adaptation]:
+    Distributional: what changes is the stationary distribution as new data biases are loaded;
+    individual configurations fluctuate while the ensemble shifts.
+  [retention]:
+    The ensemble persists in stable hardware states; new data re-biases warm-started from the
+    current ensemble, giving continual learning as successive distribution shift.
+  [generalization]:
+    Predictions are ensemble averages with built-in uncertainty; novel inputs are handled by
+    loading input-dependent biases onto the same substrate, enabling few-shot adaptation by
+    loading rather than retraining.
+  [mathematical_sketch]:
+    P(theta | D) proportional to exp(-(E_prior(theta) + sum_t lambda^t L_data(theta; D_t)) / T);
+    estimator: f_hat = (1/S) * sum_s f(theta^(s)), theta^(s) from hardware thermalization.
+  [training_process]:
+    Load data biases in blocks; thermalize between blocks; optionally anneal temperature across
+    blocks; read and store the resulting configuration ensemble as the trained model.
+  [inference_process]:
+    Clamp input-dependent biases; read output marginals from the settled ensemble, either one
+    thermalization per query or persistent steered sampling.
+  [computational_hypothesis]:
+    Per update: hardware thermalization time, conceptually O(coupling-sparse sweeps) massively
+    parallel; per inference: one relaxation sweep set; no digital MACs.
+  [memory_hypothesis]:
+    persistent: hardware coupling/configuration states (the ensemble); temporary: bias-loading
+    registers.
+  [closest_prior_art]: Thermodynamic computing / stochastic processing units (Normal Computing, approx 2022-2023)
+       [citation confidence: medium]; thermodynamic computing proposals (Conte & DeBenedictis,
+       approx 2022) [citation confidence: medium]; quantum annealing machines (D-Wave; Johnson
+       et al., 2011) [citation confidence: high]
+  [potential_distinction]:
+    Ising machines and thermodynamic-computing hardware target optimization or sampling-as-
+    computation; the proposal here positions the substrate specifically as the posterior-over-
+    parameters learning mechanism, that is, training hardware rather than inference hardware.
+  [failure_modes]:
+    Loading arbitrary likelihood landscapes as physical energies requires non-Ising interactions
+    that are hard to build; thermalization time may scale badly with system size; readout noise
+    corrupts ensemble statistics.
+  [cheapest_falsification_test]:
+    Simulate 64 coupled Langevin units loading MNIST likelihood biases; if the thermalized
+    ensemble does not beat a randomly initialized ensemble at matched sampling budget on test
+    accuracy, the substrate-as-learner claim fails.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Type B by design (substrate/component); marks known thermodynamic-computing work per assignment;
+       algorithm-level sibling is TEAM02A-03.
+====================================================================================================
+IDX 114 | IDEA-0114 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=B | prior_flags=[{"flag": "BORDERLINE_PAIR", "note": "identical sampled-Shapley estimator, different consumer (cluster 17)"}]
+  [prov_id]: TEAM02A-23
+  [name]: Shapley-Value Coalition Credit
+  [idea_type]: B
+  [primary_category]: 2
+  [secondary_tags]: ["cooperative-game", "credit-assignment", "population"]
+  [core_insight]:
+    Modules form a cooperative coalition and each one's share of learning resources (plasticity,
+    slots, data passes) equals its sampled Shapley value - its average marginal contribution
+    across random orderings - so structural growth, pruning and attention follow fair marginal
+    utility instead of gradient magnitude.
+  [assumption_challenged]: It assumes credit for improvement must be assigned by the chain rule through the computation;
+       here credit is defined by permutation-symmetric marginal contribution, independent of any
+       differentiation.
+  [knowledge_acquisition]:
+    Each round, random permutations of the active modules are sampled; for each, incremental
+    loss is measured with and without each module joining. The difference stream yields unbiased
+    Shapley estimates; modules receive data passes and plasticity budgets proportional to their
+    estimates, and the coalition's joint output improves through those allocations.
+  [representation]: A population table: per module, parameter set, running Shapley estimate with variance, age, and
+       cost; the coalition is just the active subset - the table is the learned structure.
+  [adaptation]:
+    Plasticity (learning-rate share, data passes) scales with the Shapley estimate; low-
+    contribution modules are pruned below an efficiency threshold; high-contribution modules
+    spawn variants. Base module training itself may use any local rule; the allocator is the
+    novel part.
+  [retention]:
+    Shapley estimates and variances persist with exponential decay, so an established
+    contributor keeps resources; pruned modules can be archived intact (parameters plus credit
+    record) and re-tested cheaply since their credit history is stored.
+  [generalization]:
+    Credit is measured on held-out interleaved evaluation permutations, so allocation tracks
+    modules that contribute on the evaluation distribution rather than memorizers; variant
+    spawning spends budget on untested structural niches.
+  [mathematical_sketch]:
+    phi_i = E_{pi ~ Perm} [ L(S_{pi}(i)) - L(S_{pi}(i) union {i}) ] estimated from m sampled
+    orderings; budget: b_i <- b_i * (1 + eta * z(phi_i)); prune if phi_i / cost_i < q (5th
+    percentile); spawn variant h' from h_i iff z(phi_i) > 2 for T consecutive rounds.
+  [training_process]:
+    Wrap any base learner population: each round sample m orderings, measure incremental losses
+    (each evaluation a short pass, no fine-tuning), update phi estimates (running mean with
+    variance), then apply budget, prune and spawn rules; the allocator learns nothing else.
+  [inference_process]:
+    Weighted combination of active modules with weights proportional to current Shapley-
+    normalized contributions.
+  [computational_hypothesis]:
+    Per round: m forward passes over the evaluation slice for incremental losses, O(m * N_mod)
+    bookkeeping; no backward passes through the composition; cost dominated by the m
+    evaluations, independent of parameter count.
+  [memory_hypothesis]:
+    Persistent: population table with credit records (O(N_mod) floats); temporary: one
+    ordering's incremental-loss cache per sample.
+  [closest_prior_art]: Shapley value (Shapley, 1953) [citation confidence: high]; Shapley-based attribution methods
+       (Lundberg & Lee SHAP, approx 2017) [citation confidence: high]; Population Based Training
+       (Jaderberg et al., 2017) [citation confidence: medium]
+  [potential_distinction]:
+    Attribution methods compute Shapley values for analysis after training; here the estimate is
+    the live allocator of plasticity, data and structure, making coalition evolution - not
+    explanation - the output.
+  [failure_modes]:
+    Estimator variance forces large m (cost blowup); highly correlated modules receive near-zero
+    split credit (false pruning); the allocator inherits biases of the evaluation slice
+    (Goodhart risk).
+  [cheapest_falsification_test]:
+    Synthetic ensemble where one module is 10x more useful: with m = 32 orderings per round,
+    does the ranked Shapley ordering match the known usefulness ranking within 20 rounds? If
+    not, the estimator is too noisy to allocate.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Sub-theme (e) cooperative-game slot; honors forward reference from TEAM02A-20 notes
+       ('cooperative Shapley'). Classified B honestly: it is a population-level credit-
+       assignment allocator (optimizer component) wrapping arbitrary base learners, the same
+       rationale as TEAM02A-05 being a substrate.
+====================================================================================================
+IDX 115 | IDEA-0115 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=B | prior_flags=[]
+  [prov_id]: TEAM02B-05
+  [name]: Change-of-Basis Knowledge Library
+  [idea_type]: B
+  [primary_category]: 2
+  [secondary_tags]: ["linear-algebra", "basis-change", "substrate"]
+  [core_insight]:
+    Knowledge is a library of certified basis-change operators: each acquired concept
+    corresponds to a basis in which a data block becomes diagonal or sparse, and reasoning is
+    chaining basis changes rather than weighted prediction.
+  [assumption_challenged]: Questions the assumption that learned knowledge must live in one fixed representation basis
+       shared by all tasks.
+  [knowledge_acquisition]:
+    When a cluster of experiences admits no diagonal or sparse explanation in any stored basis,
+    the system solves a joint diagonalization problem for a new orthogonal basis from second and
+    higher-order moment statistics of that cluster. The basis commits with a moment certificate;
+    acquisition is exact algebra on moments, never gradient descent.
+  [representation]: Library of orthogonal matrices B_i with attached certificates naming which statistics they
+       diagonalize, plus a cached composition graph of verified chains.
+  [adaptation]:
+    Library membership changes by insertion of new bases; certificates refine as more moments
+    arrive; existing bases never drift numerically.
+  [retention]:
+    Orthogonal bases are exact non-interfering objects; retention reduces to storing matrices
+    and certificates, with composition chains verified once and cached.
+  [generalization]:
+    A novel dataset is explained by trying short composition chains of known bases before
+    solving for a new one; reuse of chains across unrelated datasets is the transfer mechanism.
+  [mathematical_sketch]:
+    B_new = argmin_{B ∈ O(d)} Σ_l ‖offdiag(B^T M_l B)‖_1 s.t. B^T B = I; commit iff cost(B_new)
+    + log d < min_i chain_cost(B_i).
+  [training_process]:
+    Accumulate moments per cluster in a stream; trigger a new-basis solve when the best existing
+    chain cost exceeds threshold; verify chains by replaying certificates on fresh samples.
+  [inference_process]:
+    Map the query through the cheapest verified basis chain, perform the task in the diagonal
+    representation, and map back.
+  [computational_hypothesis]:
+    Basis solve O(d³) via eigendecomposition-based joint diagonalization; chain search O(m²);
+    inference O(d²) per basis applied.
+  [memory_hypothesis]:
+    persistent: bases O(m·d²) floats plus certificates O(m·d); temporary: moment accumulators
+    O(d²).
+  [closest_prior_art]: Independent Component Analysis (Bell & Sejnowski, 1995) [citation confidence: high]; Jacobi
+       angles for simultaneous diagonalization (Cardoso & Souloumiac, 1996) [citation
+       confidence: medium]
+  [potential_distinction]:
+    ICA finds one basis for one data view; here the persistent knowledge object is a library of
+    certified bases plus learned reuse of composition chains across unrelated tasks.
+  [failure_modes]:
+    Many real clusters admit no diagonalizing basis, wasting solve budget; certificates computed
+    on biased samples commit bad bases; chain search combinatorics grow with library size.
+  [cheapest_falsification_test]:
+    Generate data as a product of three known orthogonal bases acting on diagonal sources; check
+    the library recovers the correct chain from streams without gradients and beats random bases
+    on held-out cost; failure falsifies the substrate claim.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Typed B because the central contribution is the substrate (certified basis library); the
+       acquisition rule exists but is standard linear algebra.
+====================================================================================================
+IDX 116 | IDEA-0116 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=B | prior_flags=[]
+  [prov_id]: TEAM02B-15
+  [name]: Type-Inference Composition Substrate
+  [idea_type]: B
+  [primary_category]: 2
+  [secondary_tags]: ["type-theory", "composition", "learned-judgments"]
+  [core_insight]:
+    The substrate is a typed term graph whose composition legality is decided by a learned
+    judgment model; high-confidence judgments are promoted to exact axioms, so the composition
+    algebra itself is an acquired artifact.
+  [assumption_challenged]: Challenges the assumption that composition rules must be hard-coded in the architecture rather
+       than learned as a type theory over combinators.
+  [knowledge_acquisition]:
+    Every attempted composition yields accept, reject, or execute-fail evidence. A judgment
+    model over term pairs with structural features updates from this evidence; judgments
+    sustaining high confidence with execution verification are promoted to axioms, shrinking
+    future inference. Acquisition is evidence-driven promotion of composition axioms, with
+    demotion on later falsification.
+  [representation]: Term graph of combinators with type schemata; a judgment store holding promoted axioms plus a
+       small probabilistic judgment model for unresolved pairs.
+  [adaptation]:
+    The judgment model updates on evidence; the axiom store grows discretely; the term graph
+    grows as new combinators are fitted locally.
+  [retention]:
+    Axioms are exact rules kept separately from modules, so composition knowledge survives
+    module re-fitting unchanged.
+  [generalization]:
+    Unseen compositions are judged by the model using structural features, then verified by
+    execution; the system explores composition space it has never executed, guided by learned
+    judgments.
+  [mathematical_sketch]:
+    J(a,b) = σ(v^T φ(a,b)); promote to axiom iff P(J) > 0.99 and exec_ok(a,b); A_{t+1} = A_t ∪
+    {(a,b)} or demote on exec_fail.
+  [training_process]:
+    Alternate execution-verified composition trials with judgment updates; promote axioms on
+    sustained high confidence; demote axioms falsified by later execution failures.
+  [inference_process]:
+    Type-infer a composition plan from query to output type using axioms first and the judgment
+    model for gaps; execute the plan.
+  [computational_hypothesis]:
+    Judgment O(1) per pair with structural features; plan search bounded by axiom coverage;
+    execution O(plan_size).
+  [memory_hypothesis]:
+    persistent: axioms O(|A|) plus judgment model O(|v|); temporary: plan search stack.
+  [closest_prior_art]: Hindley-Milner type inference (classical) [citation confidence: high]; egg equality-saturation
+       e-graphs (Willsey et al., 2021) [citation confidence: medium]
+  [potential_distinction]:
+    Classical type systems are hand-designed; type judgments here are learned from execution
+    evidence and promotable to exact axioms, making the composition algebra itself acquired
+    knowledge.
+  [failure_modes]:
+    Promoted false axioms block valid compositions until falsified; structural features may be
+    too weak for deep type distinctions; plan search explodes when axioms are sparse.
+  [cheapest_falsification_test]:
+    In a small combinator DSL, verify the promoted axiom set rejects a planted invalid pair with
+    at least 95 percent precision while accepting at least 90 percent of valid unseen pairs;
+    otherwise learned types do not generalize.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Typed B: the contribution is the substrate (typed term graph with learned judgments); bullet (g)
+       idea two.
+====================================================================================================
+IDX 117 | IDEA-0117 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=B | prior_flags=[]
+  [prov_id]: TEAM02B-16
+  [name]: Attractor-Landscape Foundation Reframe
+  [idea_type]: B
+  [primary_category]: 2
+  [secondary_tags]: ["attractor-landscape", "dynamical-systems", "interference-budget"]
+  [core_insight]:
+    All knowledge is the shape of an attractor landscape over internal state: learning is
+    landscape sculpting under an explicit interference budget, and inter-basin flow fields
+    encode transformations rather than stored items. Memory mechanics are delegated to the
+    associative-memory owner.
+  [assumption_challenged]: Challenges the assumption that knowledge and the computation using it are separable; here the
+       state-space dynamics themselves are the knowledge.
+  [knowledge_acquisition]:
+    Experiences induce deformation events: each novel experience carves or deepens a basin by
+    modifying a sparse set of landscape coefficients. A deformation is accepted only if it does
+    not raise distortion on previously stored basin anchors beyond a stability budget, making
+    learning a constrained dynamical-systems edit rather than a global loss fit.
+  [representation]: Landscape as a superposition of parameterized basins (sparse-masked quadratic forms) over state
+       space; knowledge is the coefficient set plus the flow field between basins.
+  [adaptation]:
+    Coefficients change by local deformation updates; masks change discretely; the stability
+    budget governs acceptance so learning is budgeted sculpting.
+  [retention]:
+    Basins are persistent geometric objects; the budget explicitly bounds interference, and
+    remaining budget is a measurable retention resource.
+  [generalization]:
+    Generalization is dynamical: novel inputs relax along the landscape to basins, and the flow
+    field between basins carries transformation knowledge, not just item storage.
+  [mathematical_sketch]:
+    E_{t+1}(x) = E_t(x) + ΔE(x; x_t); accept iff max_{y ∈ anchors_t} |ΔE(y)| < δ; F(x) = −∇E(x).
+  [training_process]:
+    Stream experiences; propose deformations; test the stability budget on stored basin anchors;
+    accept or reject; occasionally refit the flow field between adjacent basins.
+  [inference_process]:
+    Initialize state at the query; run relaxation dynamics; read the reached attractor and
+    trajectory as the answer.
+  [computational_hypothesis]:
+    Deformation proposal O(d) per event; stability check O(|anchors|·d); relaxation O(T·d) per
+    query; no backpropagation.
+  [memory_hypothesis]:
+    persistent: basin coefficients O(m·d²) sparse; temporary: anchor set O(m·d).
+  [closest_prior_art]: Modern Hopfield networks (Ramsauer et al., 2020) [citation confidence: high]; Sparse distributed
+       memory (Kanerva, 1988) [citation confidence: high]
+  [potential_distinction]:
+    Marked methods treat attractors as storage for retrieval; this reframing makes the inter-
+    basin flow field itself the acquired knowledge (transformations rather than items) with an
+    explicit interference budget as the learning rule.
+  [failure_modes]:
+    Deformation budget spent early blocks new knowledge at a capacity wall; overlapping
+    deformations create spurious basins; flow-field refits are costly and may misrepresent
+    transitions.
+  [cheapest_falsification_test]:
+    Store forty synthetic pattern basins under a fixed budget, then stream forty more; measure
+    whether old-basin relaxation fidelity stays above threshold and whether interference matches
+    the budget prediction; interference far exceeding prediction falsifies the sculpting rule.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Foundation reframing only per bullet (h); concrete attractor-memory mechanics intentionally left
+       to TEAM-03.
+====================================================================================================
+IDX 118 | IDEA-0118 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=B | prior_flags=[]
+  [prov_id]: TEAM02B-21
+  [name]: Composable Statistic Sketch Substrate
+  [idea_type]: B
+  [primary_category]: 2
+  [secondary_tags]: ["sketching", "kernel-embeddings", "composable-statistics"]
+  [core_insight]:
+    All knowledge lives as a library of mergeable statistic functionals (quantile sketches,
+    kernel mean maps, covariance sketches) with algebraically defined composition; new questions
+    are answered by induced composition programs over stored sketches, never by refitting
+    models.
+  [assumption_challenged]: Challenges the assumption that answering a new question about past experience requires a trained
+       model rather than algebra over stored summaries.
+  [knowledge_acquisition]:
+    Each experience updates a fixed menu of sketches under a shared decay clock. When a new
+    question type arrives, a functional composition program over existing sketches is induced by
+    small symbolic search guided by sketch metadata, verified on a small labeled probe, and
+    cached. Acquisition targets question-composition programs, not data re-learning.
+  [representation]: Sketch store with per-sketch mergeability certificates; a functional cache mapping question
+       schemas to composition programs; decay clocks per sketch family.
+  [adaptation]:
+    Sketch values change continuously through mergeable updates; the functional cache changes
+    discretely; sketches never recompute from raw data.
+  [retention]:
+    Sketches are mergeable and shardable so retention scales by summation across time and
+    devices; the cache is symbolic and small.
+  [generalization]:
+    A novel question is attempted by composing sketches through the induced program; known
+    sketch error bounds propagate through composition, giving calibrated uncertainty even for
+    unseen question types.
+  [mathematical_sketch]:
+    μ̂_K(y) = φ(y)^T·Σ_i w_i·z_i (kernel mean sketch); answer = G(q_1,...,q_k) from cache; bound
+    |ans − truth| ≤ Σ_i ε_i(C_i).
+  [training_process]:
+    Stream: update sketches; on a new question schema: symbolic search over the composition
+    grammar; verify on a small probe; cache or reject.
+  [inference_process]:
+    Evaluate the cached functional over the sketch store and output the answer with its
+    propagated error bound.
+  [computational_hypothesis]:
+    Sketch update O(polylog n) for counting sketches, O(d²) for mean maps; composition
+    O(|G|·sketch_cost); no training passes.
+  [memory_hypothesis]:
+    persistent: sketches O(Σ sketch sizes) with certificates; temporary: probe buffers.
+  [closest_prior_art]: Hilbert space embeddings of distributions (Smola et al., 2007) [citation confidence: medium];
+       Mergeable summaries (Agarwal et al., 2013) [citation confidence: medium]
+  [potential_distinction]:
+    Database sketches serve counting and estimation queries; here they are the entire knowledge
+    store and composition programs over them are the acquired skills, with question-program
+    induction as the new acquisition target.
+  [failure_modes]:
+    Sketch error bounds prove too loose for fine questions, making answers unusable; the
+    composition grammar cannot express some question classes; verification probes are data the
+    store does not retain, limiting checking.
+  [cheapest_falsification_test]:
+    On a synthetic event log, test whether twenty stored sketches answer ten held-out question
+    types within their stated error bounds; systematic bound violations falsify the composable-
+    substrate claim.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Typed B: substrate-level contribution; near-duplicate risk with TEAM02B-20 flagged (statistics
+       store vs sketch algebra) — mechanism here is question-program induction over mergeable
+       summaries.
+====================================================================================================
+IDX 119 | IDEA-0119 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=B | prior_flags=[]
+  [prov_id]: TEAM02B-25
+  [name]: Generalized-Episode Transform Store
+  [idea_type]: B
+  [primary_category]: 2
+  [secondary_tags]: ["case-based", "episode-store", "transformation-maps"]
+  [core_insight]:
+    Case-based reasoning reframed at substrate level: the store keeps episodes as compressed
+    sketches plus validated transformation maps between episodes, and aging deliberately forgets
+    instances while preserving relations — the primary objects are inter-episode maps.
+  [assumption_challenged]: Challenges the assumption that episodic knowledge is a passive store queried by similarity; here
+       the substrate stores transformations between episodes as first-class objects.
+  [knowledge_acquisition]:
+    Each experience appends an episode triple (situation sketch, transformation applied,
+    outcome). Whenever two episodes co-occur in a solution trajectory, their difference is
+    abstracted into a candidate episode-map, a small transform validated on the next co-
+    occurrence; validated maps commit as substrate objects alongside raw episodes. Aging
+    compresses old episodes into sketches to bound storage.
+  [representation]: Episode triples plus a validated map library of small transforms with success statistics;
+       sketches carry only structure summaries to bound memory.
+  [adaptation]:
+    Triples append; the map library commits or retracts on validation; sketches re-encode
+    periodically during aging passes.
+  [retention]:
+    Aging compresses old instances while keeping validated maps intact — the store deliberately
+    forgets instances but keeps relations, a structural retention policy.
+  [generalization]:
+    A new situation uses validated maps to transform its nearest structural anchor into a
+    candidate solution; maps generalize where instances do not.
+  [mathematical_sketch]:
+    commit μ iff P(success | μ on co-occurring pairs) > p*; ŷ = μ(argmax_i sketch_sim(x, s_i));
+    store bound: |E_sketch| + |M| ≤ B.
+  [training_process]:
+    Online: append triples; detect co-occurrences in trajectories; propose and validate maps;
+    run periodic sketch re-encoding passes.
+  [inference_process]:
+    Sketch-match a small anchor set, then apply the validated map chain and verify the outcome.
+  [computational_hypothesis]:
+    Sketch match O(|E_sketch|·d) or O(log) indexed; map application O(|μ|); aging O(|E|)
+    amortized.
+  [memory_hypothesis]:
+    persistent: sketches O(|E|·s) plus maps O(|M|·d); temporary: anchor buffers.
+  [closest_prior_art]: Case-based reasoning (Kolodner, 1993) [citation confidence: high]; Derivational analogy in
+       PRODIGY (Veloso & Carbonell, 1993) [citation confidence: medium]
+  [potential_distinction]:
+    Classical CBR retrieves and adapts cases with hand-designed adaptation knowledge; here
+    validated inter-episode maps are substrate objects acquired automatically, and aging
+    compresses instances while preserving relations.
+  [failure_modes]:
+    Sketch compression loses details the maps depend on; map validation needs enough co-
+    occurrences so coverage grows slowly; anchor matching remains a retrieval bottleneck near
+    exclusion territory.
+  [cheapest_falsification_test]:
+    In a microworld with two hundred solved episodes, check that validated maps answer at least
+    30 percent of new situations whose nearest anchor differs by exactly the transformation a
+    stored map encodes; below chance-plus-margin the map store fails.
+  [exclusion_flags]: ["lookup-based"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Honest flag: anchor matching is retrieval-like; the claim rests on maps being first-class
+       substrate objects. TEAM-09 owns analogy; this entry stays at storage-substrate level per
+       bullet (n).
+====================================================================================================
+IDX 120 | IDEA-0120 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=B | prior_flags=[]
+  [prov_id]: TEAM02B-26
+  [name]: LZ-Style Experience Dictionary
+  [idea_type]: B
+  [primary_category]: 2
+  [secondary_tags]: ["compression", "dictionary-learning", "mdl"]
+  [core_insight]:
+    Knowledge is the phrase dictionary of an LZ-style compressor run over the stream of
+    experience: recurring fragments enter under an MDL gate, and comprehension is parsing; the
+    merge-provenance tree makes the dictionary self-describing.
+  [assumption_challenged]: Challenges the assumption that learned representations must be vectors; recurring discrete
+       phrases with merge provenance could be the entire knowledge substrate.
+  [knowledge_acquisition]:
+    The experience stream is parsed greedily by longest match; candidate phrases enter the
+    dictionary when parse-cost savings exceed their storage cost under an MDL gate. Each merge
+    records provenance linking longer phrases to shorter codes. Learning is the growth of the
+    dictionary and its provenance DAG through discrete gated commits.
+  [representation]: Phrase dictionary with codes, usage counts, and a merge-provenance DAG; no embeddings or weights
+       exist; downstream heads consume phrase sequences.
+  [adaptation]:
+    Dictionary membership and code lengths change discretely under the MDL gate; counts update
+    online; the provenance DAG grows monotonically.
+  [retention]:
+    Provenance keeps the dictionary self-describing so old encodings remain decodable through
+    the DAG; retention is exact for dictionary content and intentionally lossy only for the raw
+    stream, which is never stored.
+  [generalization]:
+    Novel streams parse against the dictionary; unseen-but-composable phrases get coverage
+    through intermediate provenance nodes, giving graded novelty handling.
+  [mathematical_sketch]:
+    add phrase p iff L(stream|D) − L(stream|D+p) − L(p) > τ; ℓ(p) = −log p_D(p); parse: greedy
+    longest-match.
+  [training_process]:
+    Single streaming pass with periodic dictionary re-estimation: prune dead phrases, re-hash
+    codes, verify past gate decisions on stored snippets.
+  [inference_process]:
+    Parse the query stream into phrases; task heads consume phrase sequences, for example
+    phrase-level Markov prediction from counts.
+  [computational_hypothesis]:
+    Parse O(n) amortized with hashed dictionary; gate evaluation O(|p|) per candidate; phrase-
+    Markov head O(|parse|·k).
+  [memory_hypothesis]:
+    persistent: dictionary plus provenance O(|D|·avg_phrase); temporary: parse buffers O(n).
+  [closest_prior_art]: LZ78 (Ziv & Lempel, 1978) [citation confidence: high]; LZW (Welch, 1984) [citation confidence:
+       high]; Sequitur (Nevill-Manning & Witten, 1997) [citation confidence: high]
+  [potential_distinction]:
+    LZ-family compressors optimize coding only; the reframing treats the dictionary plus
+    provenance DAG as cognitive knowledge with MDL-gated commits and phrase-level prediction as
+    comprehension. Possible overlap with TEAM-02A compression foundations is flagged; my angle
+    is dictionary-as-substrate.
+  [failure_modes]:
+    Greedy parsing misses non-contiguous recurring structure; the dictionary saturates memory on
+    high-entropy streams; phrase-level heads are weak for tasks needing fine numeric structure.
+  [cheapest_falsification_test]:
+    On synthetic streams with planted recurring motifs, verify the MDL gate retains motif
+    phrases and that phrase-level next-phrase prediction beats symbol-level n-grams on held-out
+    streams; otherwise the dictionary is not knowledge.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Compression bullet (o) marked as required prior art; typed B because the contribution is the
+       substrate.

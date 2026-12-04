@@ -1,0 +1,907 @@
+====================================================================================================
+IDX 1 | IDEA-0001 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01A-01
+  [name]: Deferred Forward Credit Token
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "forward-only", "tokenized-signal"]
+  [core_insight]:
+    A small learned credit token rides the forward pass: each layer stamps a local prediction of
+    the final loss onto it; after the outcome is observed, each layer's prediction error becomes
+    a correction that the same layer consumes on the NEXT forward pass, so credit travels
+    forward, never backward.
+  [assumption_challenged]: Credit must be transported backward through the reverse of the feedforward path within the same
+       pass that produced the outcome.
+  [knowledge_acquisition]:
+    On each forward pass, layer l appends E_l = f_l(s_l), its prediction of the final loss from
+    its activation summary s_l. When the outcome loss L is observed, each layer stores delta_l =
+    L - E_l from the log. On the next forward pass, layer l applies w_l <- w_l + eta * delta_l *
+    s_{l-1}, consuming the previous pass's error as its credit; the tiny predictor heads f_l are
+    refit on the logged (summary, loss) pairs.
+  [representation]: A fixed-size per-pass token holds the running sequence of layer predictions and last-seen
+       deltas; interface weights hold accumulated credit implicitly; per-layer predictors are
+       learned sufficient statistics of activations.
+  [adaptation]:
+    Interface weights shift by delta-weighted input summaries on the next pass; predictor heads
+    refit online by local regression; nothing else moves.
+  [retention]:
+    Corrections are absorbed into weights as soon as deltas arrive, so knowledge persists across
+    tasks; token state resets each pass and carries no long-term memory.
+  [generalization]:
+    Predictors read compressed summaries rather than raw activations, so credit generalizes to
+    unfamiliar inputs to the extent the summaries do; heads retrain quickly since their targets
+    are scalars.
+  [mathematical_sketch]:
+    E_l = f_l(s_l); delta_l <- L - E_l; w_l <- w_l + eta * delta_l * s_{l-1}; s_l = rho(W_l
+    s_{l-1})
+  [training_process]:
+    Alternate prediction passes (stamp estimates) with correction passes (consume deltas and
+    refit heads). A supervision event provides L; no backward pass ever runs.
+  [inference_process]:
+    A plain forward pass with the token disabled; the final layer emits outputs.
+  [computational_hypothesis]:
+    Two forward sweeps per update cycle, O(n) MACs per layer per sweep; token overhead O(number
+    of layers); no backward pass, no transposes.
+  [memory_hypothesis]:
+    Persistent: weights plus tiny predictor heads (d to 1 each); temporary: token vector
+    O(layers) and last-pass summaries O(d) per layer.
+  [closest_prior_art]: Forward-Forward algorithm (Hinton, 2022) [citation confidence: high]; forward-mode gradients
+       without backprop (Baydin et al., 2022) [citation confidence: medium]
+  [potential_distinction]:
+    Forward-Forward needs layer-local goodness objectives with explicit positive and negative
+    passes; here one shared token carries the outcome discrepancy forward and updates are
+    regression corrections with no negative data.
+  [failure_modes]:
+    One-pass delay makes credit stale under nonstationary data; delta is a single scalar, so
+    per-layer direction relies entirely on input summaries, risking oscillation; heads may
+    collapse to predicting the marginal loss, making deltas uninformative.
+  [cheapest_falsification_test]:
+    Train a 4-layer MLP on MNIST with this two-pass scheme; if test accuracy after 20 epochs is
+    below 60% (backprop control reaches about 97%), the forward-carried scalar credit is too
+    weak.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Forward-only sub-theme. No backward target transport, so outside TEAM-01B target-propagation
+       territory. Staleness risk flagged honestly.
+====================================================================================================
+IDX 2 | IDEA-0002 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01A-03
+  [name]: Streaming Sufficiency Summaries
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "forward-only", "local-objective"]
+  [core_insight]:
+    Each layer holds a streaming predictor of the final outcome conditioned on a compressed
+    summary of its own activations; learning is driven purely by the surprise between predicted
+    and realized outcomes, computed independently and in parallel by all layers, with no inter-
+    layer signal.
+  [assumption_challenged]: A layer must be told by downstream layers what its activations were worth to the outcome.
+  [knowledge_acquisition]:
+    Layer l maintains summary s_l = h_l(a_l) and outcome model q_l(y | s_l). At outcome, each
+    layer computes its own surprise L_l = -log q_l(y | s_l) and moves weights by w_l <- w_l -
+    eta * grad_local L_l, using only its own quantities; the models q_l are refit online on
+    realized (summary, outcome) pairs. No message crosses layers at update time.
+  [representation]: Per-layer tiny outcome predictors over learned summaries; summaries act as sufficient
+       statistics; weights hold the accumulated credit.
+  [adaptation]:
+    Interface weights change to make summaries more outcome-informative; predictors refit by
+    local SGD; both are fully local.
+  [retention]:
+    Summaries and predictors persist; since credit comes from outcome realizations only, nothing
+    but weights and heads needs storage.
+  [generalization]:
+    Likelihood-based local objectives are robust to input distribution changes; unfamiliar
+    inputs still produce usable surprise as long as summaries stay predictive.
+  [mathematical_sketch]:
+    s_l = h_l(a_l); L_l = -log q_l(y|s_l); w_l <- w_l - eta * dL_l/dw_l (local chain only); q_l
+    <- argmin_q E[-log q(y|s_l)]
+  [training_process]:
+    Standard forward pass; after label reveal all layers update in parallel from their own
+    realized surprise; heads refit every step.
+  [inference_process]:
+    Forward pass plus readout; predictors dormant.
+  [computational_hypothesis]:
+    O(n) forward MACs plus O(d) per-layer predictor evaluation; no backward pass; total near
+    1.2x forward cost.
+  [memory_hypothesis]:
+    Persistent: weights plus heads; temporary: summary vectors O(d) per layer; no activation
+    replay store.
+  [closest_prior_art]: Forward-Forward algorithm (Hinton, 2022) [citation confidence: high]; layer-wise information
+       bottleneck objectives (Tishby & Zaslavsky, 2015) [citation confidence: medium]
+  [potential_distinction]:
+    Forward-Forward uses goodness contrasts and negative passes; here each layer is a generative
+    predictor of the final outcome that learns from realized surprise with no negative data and
+    no cross-layer transport.
+  [failure_modes]:
+    Layers may learn redundant outcome predictors, starving representations of diversity; local
+    likelihoods may be dominated by easy classes; with no cross-layer pressure early layers can
+    underfit badly.
+  [cheapest_falsification_test]:
+    4-layer MLP on Fashion-MNIST against a matched control with frozen random predictors; if the
+    learned-predictor variant does not exceed it by at least 3% test accuracy, outcome-surprise
+    credit is not carrying usable signal.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Not predictive coding (TEAM-05 turf): layers predict the final outcome, not other layers'
+       activities.
+====================================================================================================
+IDX 3 | IDEA-0003 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01A-04
+  [name]: Corridor Decoupled Interface
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "decoupled-interface", "quantile-critics"]
+  [core_insight]:
+    Between adjacent layers the backward vector is replaced by a predicted acceptance corridor:
+    an interval of tolerable local loss learned by a decoupled quantile critic; each layer finds
+    its own way into the corridor using cheap probes, decoupling target-setting from direction-
+    finding.
+  [assumption_challenged]: A decoupled backward interface must transmit a point estimate of the gradient vector.
+  [knowledge_acquisition]:
+    An interface critic reads the layer's activation summary s_l and emits bounds lo_l, hi_l for
+    the local loss the layer should reach. The layer reduces its local loss J_l toward the
+    corridor center c_l = (lo_l + hi_l)/2 using probe-based finite differences along a few
+    sampled directions. The critic refits by quantile regression on realized local losses,
+    widening intervals where noise is high.
+  [representation]: Interface critics with quantile heads; corridor history buffers; weights.
+  [adaptation]:
+    Weights move by probe-driven local descent; critics move by quantile regression; corridor
+    width adapts to observed local loss scatter.
+  [retention]:
+    Critics and corridors persist as standing models of interface reliability, surviving task
+    switches; weights persist as usual.
+  [generalization]:
+    Corridors are functions of summaries, so they transfer to novel inputs; quantile calibration
+    keeps bounds meaningful under distribution shift and updates stay active.
+  [mathematical_sketch]:
+    lo_l, hi_l = Q_tau(critic_l(s_l)); c_l = (lo_l + hi_l)/2; w_l <- w_l - eta * D_l(J_l - c_l),
+    D_l a probe-estimated descent direction
+  [training_process]:
+    Alternate layer-local probe updates toward corridor centers with critic refits every N
+    batches; global loss is used only to gate stopping.
+  [inference_process]:
+    Standard forward pass; critics idle.
+  [computational_hypothesis]:
+    Local probes cost 2p partial forward passes per update (p small); critic evaluation O(d); no
+    backward pass; overall roughly O(2p*n) per update.
+  [memory_hypothesis]:
+    Persistent: weights plus critics; temporary: probe caches O(p*d); corridor history ring
+    buffer.
+  [closest_prior_art]: Synthetic gradients / decoupled neural interfaces (Jaderberg et al., 2017) [citation confidence:
+       high]; quantile regression (Koenker & Bassett, 1978) [citation confidence: high,
+       technique]
+  [potential_distinction]:
+    Synthetic gradients predict and inject a gradient vector; here the interface transmits a
+    calibrated tolerance interval and the layer chooses its own direction, so magnitude-
+    prediction and direction-finding are separate mechanisms.
+  [failure_modes]:
+    Probe directions are noisy in high dimension; corridor targets across adjacent interfaces
+    may become mutually inconsistent (one layer satisfies its corridor while starving the next);
+    critics may under-cover under distribution shift.
+  [cheapest_falsification_test]:
+    3-layer MLP on CIFAR-10 with corridor targets; if realized local loss does not fall below
+    corridor upper bounds for most batches, layers cannot self-organize under interval targets
+    and the hypothesis dies.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Synthetic gradients explicitly marked as prior art; the corridor interval is the new interface
+       type.
+====================================================================================================
+IDX 4 | IDEA-0004 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01A-05
+  [name]: Drift-Corrected Twin Interface
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "decoupled-interface", "residual-correction"]
+  [core_insight]:
+    Each decoupled interface carries two predicted signals plus a tiny residual head trained on
+    observed prediction error during rare full audits; injected signals are base prediction plus
+    learned residual, so interface drift is compensated continuously without retraining the main
+    predictors.
+  [assumption_challenged]: Decoupled interface predictors must be retrained wholesale when their predictions go stale.
+  [knowledge_acquisition]:
+    The interface stores predictions g_hat (what upstream needs) and r_hat (what downstream
+    provides). Rare audits compute true g, r on a small batch; a residual head h_omega is
+    trained on (context, g - g_hat) and (context, r - r_hat). Between audits, layers update from
+    corrected signals s_inj = g_hat + h_omega(context), so each step benefits from accumulated
+    drift compensation.
+  [representation]: Two base prediction heads plus one residual head per interface; audit logs; weights.
+  [adaptation]:
+    Layer weights follow corrected injected signals; heads refit on audits; the residual head
+    absorbs systematic drift, growing effective interface accuracy cheaply.
+  [retention]:
+    Interface knowledge persists as base prediction plus residual correction; audits refresh
+    both, so staleness is repaired rather than accumulated.
+  [generalization]:
+    Residuals are functions of summaries, so corrections apply to unseen inputs; after
+    distribution shift the residual re-learns fastest, cushioning the interface.
+  [mathematical_sketch]:
+    s_inj = g_hat + h_omega(ctx); w_up <- w_up + eta * s_inj; omega <- omega - eta_omega * grad
+    (g - g_hat - h_omega(ctx))^2
+  [training_process]:
+    Standard minibatch loop; audits at rate 1/A compute true signals exactly on a small batch;
+    between audits corrected predictions drive all updates.
+  [inference_process]:
+    Standard forward pass.
+  [computational_hypothesis]:
+    Injected update O(d) per interface; audit cost equals one full backward pass per audit batch
+    (amortized 1/A of steps); far below full backprop when A is large.
+  [memory_hypothesis]:
+    Persistent: weights plus three small heads per interface; temporary: audit buffers.
+  [closest_prior_art]: Synthetic gradients / decoupled neural interfaces (Jaderberg et al., 2017) [citation confidence:
+       high]; residual and boosting correction models [citation confidence: high, family]
+  [potential_distinction]:
+    DNI retrains the whole predictor against the loss; here a dedicated residual model whose
+    only job is drift correction is maintained on top of a slowly-changing base predictor,
+    enabling cheap asynchronous audits.
+  [failure_modes]:
+    The residual head may chase audit noise and amplify variance; base and residual may double-
+    count the same drift; audits too rare cause divergence.
+  [cheapest_falsification_test]:
+    Run with audit rate A=100 on a 4-layer MLP; if validation loss does not stay within 5% of a
+    DNI control at equal compute, residual drift correction does not suffice.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Synthetic gradients named prior art; novelty is the residual drift model plus audit schedule,
+       not the prediction idea itself.
+====================================================================================================
+IDX 5 | IDEA-0005 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01A-06
+  [name]: Adjacent-Layer Agreement Vote
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "layer-local", "voting", "non-gradient"]
+  [core_insight]:
+    Each layer samples several candidate credit directions from a learned generator; the
+    direction that makes the layer's output summary agree most with the downstream layer's
+    summary is elected by softmax vote over agreement scores, and only the elected direction
+    updates weights.
+  [assumption_challenged]: Credit directions must be derived analytically by differentiation rather than elected by
+       downstream agreement.
+  [knowledge_acquisition]:
+    A sampler G_l produces K candidates u_1 to u_K from summary s_l. For each candidate the
+    layer simulates y_l + eps*u_k and scores agreement A_k as the cosine of downstream summaries
+    before and after. Weights update along the agreement-weighted vote: w_l <- w_l + eta * sum_k
+    p_k u_k with p_k = softmax(A_k/T). The sampler is improved by rewarding its highest-
+    agreement candidate, a bandit-style non-gradient reward.
+  [representation]: Per-layer candidate generator; agreement scorer; weights; candidate buffer.
+  [adaptation]:
+    Weights move along elected directions; sampler parameters shift to raise the agreement of
+    its best candidates; nothing downstream is modified by gradients.
+  [retention]:
+    Weights persist; samplers persist as generators of productive directions for the current
+    regime.
+  [generalization]:
+    Agreement is computed on summaries, so selection transfers to novel inputs as long as
+    summaries remain stable; the sampler adapts online.
+  [mathematical_sketch]:
+    u_k = G_l(s_l, xi_k); A_k = cos(W_{l+1} y_l, W_{l+1}(y_l + eps u_k)); w_l <- w_l + eta *
+    sum_k softmax(A_k/T)_k * u_k
+  [training_process]:
+    Per minibatch: sample candidates, score agreement, apply the vote, reward the sampler; no
+    gradient of the global loss is computed anywhere.
+  [inference_process]:
+    Standard forward pass.
+  [computational_hypothesis]:
+    O(K*n) extra MACs per layer per step for simulated outputs (K about 8); no backward pass.
+  [memory_hypothesis]:
+    Persistent: weights plus samplers; temporary: candidate buffer O(K*d) per layer.
+  [closest_prior_art]: Evolution strategies (Salimans et al., 2017) [citation confidence: high]; greedy layer-wise
+       training without backprop (Bengio et al., 2006) [citation confidence: medium]
+  [potential_distinction]:
+    ES perturbs weights against a scalar reward; here candidate credit directions are scored by
+    inter-layer output agreement and chosen by a learned sampler, coupling adjacent layers with
+    no gradient and no scalar loss reward.
+  [failure_modes]:
+    Agreement is trivially maximized by near-zero directions unless directions are normalized;
+    the vote may collapse to one sampler mode; inter-layer agreement can diverge from actual
+    loss improvement.
+  [cheapest_falsification_test]:
+    3-layer MLP on MNIST; replace agreement scores with random scores as ablation; if accuracy
+    does not drop by more than 5%, agreement voting is not the operative mechanism.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Near-dup risk with TEAM01A-07 flagged (both are non-gradient candidate competition; 06 elects
+       via cross-layer agreement, 07 via within-layer probe loss).
+====================================================================================================
+IDX 6 | IDEA-0006 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01A-07
+  [name]: Probe-Win Contrast Credit
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "layer-local", "contrast", "non-gradient"]
+  [core_insight]:
+    Within a layer, K candidate update directions compete on a cheap probe loss computed by re-
+    running only the frozen downstream layers on a small slice; the winning direction is applied
+    with magnitude equal to its measured improvement, a winner-take-all contrastive rule.
+  [assumption_challenged]: Update direction and magnitude must come from calculus on a global loss.
+  [knowledge_acquisition]:
+    Layer l caches downstream outputs on a probe slice. For each candidate u_k it evaluates
+    probe loss J_k with input y_l + eps*u_k; the argmin u* is applied: w_l <- w_l + eta*(J_0 -
+    J_{k*}) u*/||u*||^2, turning measured improvement into step size. The candidate generator is
+    nudged toward winners with a REINFORCE-style local advantage.
+  [representation]: Per-layer candidate generator; frozen downstream cache for the probe slice; weights.
+  [adaptation]:
+    Weights move along elected directions with measured magnitudes; generator parameters shift
+    toward winners; the cache refreshes every few steps.
+  [retention]:
+    Weights persist; the generator retains a policy over productive directions for the current
+    data regime.
+  [generalization]:
+    Candidates are functions of summaries, so election generalizes across inputs; rotating probe
+    slices keep selection tied to current data.
+  [mathematical_sketch]:
+    J_k = L(frozen_rest(y_l + eps u_k)); k* = argmin_k J_k; w_l <- w_l + eta * (J_0 - J_{k*})
+    u_{k*} / ||u_{k*}||^2
+  [training_process]:
+    Each step: sample candidates, probe, elect, apply; refresh the downstream cache
+    periodically.
+  [inference_process]:
+    Standard forward pass.
+  [computational_hypothesis]:
+    K partial re-evaluations of downstream layers on a slice of m samples: O(K*m*(n - n_l)); no
+    backward pass; main forward O(n).
+  [memory_hypothesis]:
+    Persistent: weights plus generator; temporary: downstream output cache O(m*d) for layers
+    after l.
+  [closest_prior_art]: Evolution strategies (Salimans et al., 2017) [citation confidence: high]; derivative-free probe-
+       based local search [citation confidence: medium, family]
+  [potential_distinction]:
+    ES uses a global scalar reward and symmetric weight perturbations; here each layer elects
+    one direction per step from a learned candidate set using a partial forward probe, making
+    credit local, directional and competitive.
+  [failure_modes]:
+    Small slices make elections noisy, so training random-walks; the generator collapses to few
+    directions; a stale cache misranks candidates.
+  [cheapest_falsification_test]:
+    3-layer MLP on MNIST, K=8, m=64; compare against a random-direction election control with
+    identical probe budget; if the learned generator does not win by more than 3% test accuracy,
+    learned competition adds nothing.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Family near-dup with TEAM01A-06 acknowledged; distinction is within-layer probe election vs
+       cross-layer agreement vote. ES named honestly.
+====================================================================================================
+IDX 7 | IDEA-0007 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01A-08
+  [name]: Bandit Alignment Pool
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "feedback-alignment", "bandit-selection"]
+  [core_insight]:
+    Each layer keeps a pool of candidate feedback matrices and a bandit controller picks which
+    one to trust between audits; the reward is measured alignment between the transported signal
+    and rarely-computed true gradient directions, so even the choice of feedback projection is
+    learned.
+  [assumption_challenged]: Feedback alignment projections must be random and fixed for the method to work at all.
+  [knowledge_acquisition]:
+    Pool B^1 to B^M per layer, randomly initialized. Every A steps a tiny audit batch yields the
+    true local gradient g_l; reward for arm m is cosine(B^m x, g_l). Bandit posteriors update;
+    between audits the chosen arm transports the top-layer error: w_l <- w_l + eta * (B^{m*} e)
+    * a_l. Worst arms are occasionally resampled to keep the pool fresh.
+  [representation]: M feedback matrices per layer plus bandit posteriors; weights; audit buffers.
+  [adaptation]:
+    Weights follow the selected projection's transported signal; posteriors adapt arm selection;
+    resampling replaces dead arms.
+  [retention]:
+    The pool and posteriors persist, storing alignment knowledge as a distribution rather than
+    one fixed projection, which survives task switches better.
+  [generalization]:
+    Arms are input-independent projections, so transport generalizes; the posterior adapts which
+    direction family is trusted as data changes.
+  [mathematical_sketch]:
+    m* = argmax_m E[cos(B^m x, g)]; w_l <- w_l + eta * (B^{m*} e) * a_l; P(m) <- P(m) *
+    exp(gamma * cos(B^m x, g)) / Z
+  [training_process]:
+    Alternate feedback-transported updates with audit steps that compute true gradients on a
+    small batch and update posteriors.
+  [inference_process]:
+    Standard forward pass.
+  [computational_hypothesis]:
+    Update O(d^2) per layer (same order as DFA); audits amortized 1/A of steps with one small-
+    batch backward each; cost dominated by forward passes.
+  [memory_hypothesis]:
+    Persistent: M matrices per layer, O(M*d^2) for small M (4 to 8), plus weights; temporary:
+    audit buffers.
+  [closest_prior_art]: Feedback alignment (Lillicrap et al., 2016) [citation confidence: high]; direct feedback
+       alignment (Nokland & Eidnes, 2019) [citation confidence: high]
+  [potential_distinction]:
+    FA and DFA fix one random projection forever; here selection among several projections is
+    itself learned from measured alignment reward, adding a bandit decision layer absent from
+    the whole FA family.
+  [failure_modes]:
+    Audits may favor arms that match gradients only on easy batches; pool memory is M*d^2 per
+    layer; nonstationarity as weights drift may destabilize arm choice.
+  [cheapest_falsification_test]:
+    4-layer MLP on MNIST, M=4, audit every 200 steps; if accuracy does not exceed single-
+    projection DFA by more than 2%, learned arm selection adds no signal.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: FA/DFA named; the new interaction beyond fixed random projections is reward-based selection
+       among projections.
+====================================================================================================
+IDX 8 | IDEA-0008 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01A-09
+  [name]: Learned Low-Rank Feedback Correction
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "feedback-alignment", "alignment-objective"]
+  [core_insight]:
+    Feedback starts as a fixed random projection but each layer learns a rank-r correction
+    trained by a forward-only alignment objective, so feedback quality improves over training
+    while the fixed random base preserves the stability that makes feedback alignment work.
+  [assumption_challenged]: The feedback projection matrix must remain random and fixed throughout training.
+  [knowledge_acquisition]:
+    Layer l transports error as u = (R + U V^T) e, with R fixed random and U V^T a learned
+    rank-r correction. After each update the layer measures an alignment proxy from forward
+    quantities only (agreement between pre- and post-update output summaries) and adjusts U, V
+    to raise alignment; weights update w_l <- w_l + eta * u * a_l.
+  [representation]: Fixed random base R (regenerable from seed) plus learned rank-r factors per layer; weights;
+       summary buffers.
+  [adaptation]:
+    Weights move along the transported signal; low-rank factors adapt via the forward-only
+    alignment objective; R never changes, preserving FA-style dynamics.
+  [retention]:
+    Learned factors persist and accumulate interface knowledge; the fixed base guarantees a
+    usable fallback signal if factors degrade.
+  [generalization]:
+    Corrections are parameterized by factors rather than per-input, so they generalize across
+    inputs; adaptation bandwidth is limited by rank r by design.
+  [mathematical_sketch]:
+    u = (R + U V^T) e; w_l <- w_l + eta * u * a_l; A = 1 - cos(u, g_proxy); U, V <- U, V - eta_A
+    * dA/d(U,V) with g_proxy from forward summaries only
+  [training_process]:
+    Standard loop; every step computes u, updates weights, and adjusts U, V by the alignment
+    objective on the same batch.
+  [inference_process]:
+    Standard forward pass.
+  [computational_hypothesis]:
+    Transport O(d^2) (DFA order) plus O(d*r) for factors; no backward pass.
+  [memory_hypothesis]:
+    Persistent: weights, seed for R (O(1) storage), factors O(2*d*r); temporary: summary
+    buffers.
+  [closest_prior_art]: Feedback alignment (Lillicrap et al., 2016) [citation confidence: high]; weight mirror (Kunin et
+       al., 2019) [citation confidence: medium]
+  [potential_distinction]:
+    Weight mirror learns the full feedback matrix to mirror forward weights via an alignment
+    loss; here only a low-rank residual around a fixed random projection adapts, deliberately
+    preserving the FA stability argument while gaining alignment.
+  [failure_modes]:
+    Rank r may be too small to capture the needed credit direction; the summary-based alignment
+    proxy may mislead; factors may collapse to zero, reverting to plain FA.
+  [cheapest_falsification_test]:
+    4-layer MLP on MNIST with r=8; if final accuracy does not exceed plain DFA by at least 2%,
+    the adaptive low-rank correction is not improving credit quality.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Alignment quality as its own objective is the required new interaction beyond fixed random
+       projections; weight mirror flagged as close prior art.
+====================================================================================================
+IDX 9 | IDEA-0009 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[{"flag": "BORDERLINE_PAIR", "note": "learned credit-variance plasticity gates (cluster 12)"}]
+  [prov_id]: TEAM01A-10
+  [name]: Uncertainty-Routed Modulator
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "three-factor", "neuromodulation", "uncertainty-routing"]
+  [core_insight]:
+    One scalar reward is broadcast, but a learned per-unit variance estimator decides how much
+    of it each unit receives: units whose credit contribution is poorly predicted get a larger
+    share, so a single scalar is reallocated into per-unit modulation with no per-unit message
+    ever transmitted.
+  [assumption_challenged]: Neuromodulatory broadcast must give every unit the same third-factor value.
+  [knowledge_acquisition]:
+    Unit i keeps eligibility trace e_i (product of pre- and post-activity with decay). A tiny
+    predictor q_i estimates the trace-weighted contribution of unit i to the outcome; its
+    running squared error var_i measures unpredictability. Allocation m_i = m * softmax_i(-log
+    var_i) redistributes the single broadcast scalar m; update w_i <- w_i + eta * m_i * e_i.
+    Predictors refit on realized outcomes each step.
+  [representation]: Per-unit traces; shared-head variance estimators; modulator allocator; weights.
+  [adaptation]:
+    Weights move by the routed three-factor rule; variance estimators and allocator adapt
+    online; trace decay rates are learned per unit.
+  [retention]:
+    Weights persist; the variance map (which units' credit is predictable) persists as reusable
+    knowledge across tasks and stabilizes well-predicted units.
+  [generalization]:
+    Routing depends on trace statistics, not input identity, so it generalizes; unpredictable
+    units stay plastic while predictable ones consolidate, forming a learned plasticity
+    schedule.
+  [mathematical_sketch]:
+    e_i <- lambda_i e_i + pre_i * post_i; var_i <- EMA((c_i - q_i)^2); m_i = m * softmax_i(-log
+    var_i); w_i <- w_i + eta * m_i * e_i
+  [training_process]:
+    Forward pass builds traces; the outcome emits scalar m; routing weights are computed and
+    applied; predictors refit on realized contributions.
+  [inference_process]:
+    Standard forward pass; traces and modulator disabled.
+  [computational_hypothesis]:
+    O(n) per step for traces plus O(n) for allocation (shared-head predictors, O(1) per unit);
+    no backward pass.
+  [memory_hypothesis]:
+    Persistent: weights; temporary: traces O(n) and variance stats O(n).
+  [closest_prior_art]: Reward-modulated STDP (Izhikevich, 2007) [citation confidence: high]; three-factor eligibility
+       learning, e-prop (Gerstner et al., 2018; Bellec et al., 2020) [citation confidence: high]
+  [potential_distinction]:
+    R-STDP and e-prop broadcast a uniform third factor; here the third factor is
+    heteroscedastically routed by learned per-unit credit uncertainty from a single broadcast
+    scalar, making plasticity allocation itself a learned mechanism.
+  [failure_modes]:
+    Units can game uncertainty by suppressing their own predictability; variance estimates are
+    noisy in high dimension; routing may starve late-learning units once predictors fit early
+    statistics.
+  [cheapest_falsification_test]:
+    3-layer net with sparse-reward credit where only some units matter by construction; if final
+    contribution of high-variance units does not exceed the uniform-routing control on a held-
+    out probe, uncertainty routing is not functional.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Third-factor routing is the novelty; e-prop and R-STDP flagged. Cross-team near-dup risk:
+       TEAM-01B's TEAM01B-06 carries per-unit variance inside messages, whereas here a single
+       scalar broadcast is reallocated by learned predictors; distinction flagged in report.
+       Traces are within-pass, so outside TEAM-01B temporal-credit territory.
+====================================================================================================
+IDX 10 | IDEA-0010 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01A-11
+  [name]: Regressor Third Factor
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "three-factor", "learned-shaping"]
+  [core_insight]:
+    The third factor is not a scalar product but the output of a small learned regressor that
+    maps reward, trace summary and activation context to a per-unit credit coefficient, so
+    credit shaping is a learned function supervised by cheap causal probes.
+  [assumption_challenged]: The third factor must be a simple function (identity or scalar product) of reward and local
+       activity.
+  [knowledge_acquisition]:
+    For unit i, third factor t_i = g_phi(m, s_i, ctx_i) where g_phi is a shared small MLP over
+    per-unit features (trace EMA, activation EMA, layer embedding). Update w_i <- w_i + eta *
+    t_i * e_i. Occasionally a few random units are ablated to get true contributions c_i, and
+    phi is regressed toward them; all other updates use shaped credit only.
+  [representation]: Shared credit-regressor MLP with per-unit feature buffers; traces; weights.
+  [adaptation]:
+    Weights move by shaped three-factor updates; regressor parameters learn the context-to-
+    credit mapping from probe supervision.
+  [retention]:
+    Regressor weights persist, carrying a reusable model of how credit distributes; traces reset
+    per pass.
+  [generalization]:
+    The regressor reads summary features, so the learned credit policy transfers across inputs
+    and can seed new tasks with similar statistics.
+  [mathematical_sketch]:
+    t_i = g_phi(m, s_i, ctx_i); w_i <- w_i + eta * t_i * e_i; phi <- phi - eta_phi * sum_{i in
+    probe} (c_i - t_i)^2
+  [training_process]:
+    Standard loop with periodic cheap ablation probes on a few random units to supervise the
+    regressor; all other updates use the shaped credit.
+  [inference_process]:
+    Standard forward pass; regressor dormant.
+  [computational_hypothesis]:
+    O(n*F) per step for features (F small); probes cost one extra forward per probed subset; no
+    backward pass.
+  [memory_hypothesis]:
+    Persistent: weights plus regressor; temporary: traces O(n), probe buffers.
+  [closest_prior_art]: Reward-modulated STDP (Izhikevich, 2007) [citation confidence: high]; three-factor rules with
+       neuromodulation (Gerstner et al., 2018) [citation confidence: high]
+  [potential_distinction]:
+    Prior three-factor rules multiply a scalar reward by local traces; here the third factor is
+    a learned nonlinear regressor supervised by cheap causal probes, changing the algebra of
+    credit shaping itself.
+  [failure_modes]:
+    Sparse probes may push the regressor toward the mean contribution, washing out unit
+    differences; probe cost grows with units probed; shaping can amplify noisy traces early in
+    training.
+  [cheapest_falsification_test]:
+    2-layer net on a synthetic task with known per-unit contributions; regressor-shaped updates
+    must recover the contribution ranking (Spearman above 0.5) better than a uniform third
+    factor, else the mechanism claim fails.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Third-factor construction novelty per sub-theme (e); probe supervision distinguishes it from
+       R-STDP.
+====================================================================================================
+IDX 11 | IDEA-0011 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01A-12
+  [name]: Budgeted Trace Auction Credit
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "three-factor", "mechanism-design"]
+  [core_insight]:
+    The broadcast reward is a scarce budget auctioned among units: each unit bids with its
+    eligibility-trace magnitude from a depletable per-unit credit account, so units that
+    repeatedly absorb credit exhaust their accounts and rare decisive causes win later rounds
+    without any novelty detector.
+  [assumption_challenged]: The third factor should reach all eligible units equally at every outcome.
+  [knowledge_acquisition]:
+    Unit i keeps trace e_i and a credit account B_i. At outcome with broadcast reward m, bids
+    are b_i = ||e_i||; allocation is m_i = min(m * b_i / sum_j b_j, B_i); accounts update B_i <-
+    B_i - m_i + kappa * c_i, with recharge c_i proportional to the unit's measured contribution
+    on occasional probes. Update w_i <- w_i + eta * m_i * e_i / ||e_i||.
+  [representation]: Per-unit traces and credit accounts; broadcast reward channel; weights.
+  [adaptation]:
+    Weights move by auction-gated three-factor updates; accounts recharge by measured
+    contribution, so allocation adapts to which units actually cause outcomes.
+  [retention]:
+    Weights persist; accounts are episode-scoped; the recharge rule persists as a standing
+    allocation policy.
+  [generalization]:
+    Auction rules depend on trace geometry and account states, not input identity, so they
+    generalize; depleted accounts refill under new regimes.
+  [mathematical_sketch]:
+    b_i = ||e_i||; m_i = min(m * b_i / sum_j b_j, B_i); B_i <- B_i - m_i + kappa * c_i(probe);
+    w_i <- w_i + eta * m_i * e_i / ||e_i||
+  [training_process]:
+    Forward pass builds traces; outcome broadcasts m; the auction allocates; accounts update;
+    probes recharge accounts by measured contribution.
+  [inference_process]:
+    Standard forward pass.
+  [computational_hypothesis]:
+    O(n) per step for traces and allocation; probes occasional; no backward pass.
+  [memory_hypothesis]:
+    Persistent: weights; temporary: traces O(n), accounts O(n).
+  [closest_prior_art]: Reward-modulated STDP (Izhikevich, 2007) [citation confidence: high]; three-factor rules
+       (Gerstner et al., 2018) [citation confidence: high]; budgeted auction algorithms [high,
+       technique family]
+  [potential_distinction]:
+    Standard three-factor rules give every eligible unit the same modulator; here the third
+    factor is a budgeted good allocated by bids and depletable accounts, a mechanism from
+    mechanism design absent from neuromodulatory learning.
+  [failure_modes]:
+    Depleted accounts may permanently silence recurring but genuinely important causes;
+    proportional bids favor high-activity units over high-influence ones; auction dynamics may
+    oscillate with noisy traces.
+  [cheapest_falsification_test]:
+    Task with one dominant repeated feature and one rare decisive feature; if the rare-feature
+    unit's final weight is not significantly larger than under uniform routing across seeds
+    (t-test), the auction fails to prevent credit saturation.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Cross-team note: TEAM-01B's TEAM01B-14 gates traces by codebook novelty; this idea allocates the
+       third factor by budgeted auction, a distinct construction; flagged in report. Family
+       neighbors TEAM01A-10 and TEAM01A-11.
+====================================================================================================
+IDX 12 | IDEA-0012 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01A-13
+  [name]: Prediction-Market Critic Sensitivity
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "layer-critics", "readout-credit"]
+  [core_insight]:
+    Every layer hosts a critic predicting the final loss from its activation summary; the
+    critic's own learned linear readout is the layer's credit direction, so layers are steered
+    by their critics' sensitivities without any gradient of the global network ever existing.
+  [assumption_challenged]: Credit directions must be computed by differentiating the actual global loss.
+  [knowledge_acquisition]:
+    Critic V_l(s_l) = beta_l^T s_l + b_l predicts the final loss. Its readout row beta_l is the
+    sensitivity direction. Layers update w_l <- w_l - eta * beta_l z_{l-1}^T (a local outer
+    product), while critics refit by regression on realized scalar losses, which requires no
+    gradient targets. Readout magnitude acts as confidence.
+  [representation]: Per-layer critics with linear heads; weights; summary buffers.
+  [adaptation]:
+    Weights move along critic-readout directions; critics refit online on realized outcomes;
+    readouts track changing sensitivities.
+  [retention]:
+    Critics persist, encoding each layer's value of its own activity; this value model survives
+    task switches and can seed new tasks.
+  [generalization]:
+    Readouts are functions of summaries, hence input-general; when summaries shift, critics
+    retrain quickly since targets are scalars.
+  [mathematical_sketch]:
+    V_l(s_l) = beta_l^T s_l + b_l; w_l <- w_l - eta * beta_l z_{l-1}^T; beta_l <- beta_l - eta_V
+    * (V_l - L) s_l
+  [training_process]:
+    Forward pass computes summaries; after the outcome all critics refit in parallel; layer
+    weights update from readouts every step.
+  [inference_process]:
+    Standard forward pass.
+  [computational_hypothesis]:
+    Forward O(n); critic eval and refit O(d) per layer; no backward pass; total near 1.5x
+    forward cost.
+  [memory_hypothesis]:
+    Persistent: weights plus critics; temporary: summaries O(d) per layer.
+  [closest_prior_art]: Synthetic gradients / decoupled critics (Jaderberg et al., 2017) [citation confidence: high];
+       value-function approximation in RL (Sutton & Barto family) [citation confidence: high]
+  [potential_distinction]:
+    DNI trains predictors on gradient targets; here critics regress only on scalar loss and the
+    credit direction is extracted from the critic's own readout weights, so no gradient targets
+    exist anywhere in the pipeline.
+  [failure_modes]:
+    A linear readout may miss nonlinear credit structure; critics may learn batch-statistic
+    shortcuts; fast critic refits can make readout directions oscillate.
+  [cheapest_falsification_test]:
+    4-layer MLP on MNIST; if accuracy with critic-readout updates stays below 70% after compute
+    equal to a 97% backprop control, scalar-critic readouts cannot substitute for gradient
+    targets.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Near-dup risk with synthetic gradients flagged; distinction is gradient-target-free credit
+       extraction. Companion TEAM01A-14 handles magnitude.
+====================================================================================================
+IDX 13 | IDEA-0013 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[{"flag": "BORDERLINE_PAIR", "note": "outcome-supervised learned credit gates (cluster 13)"}]
+  [prov_id]: TEAM01A-15
+  [name]: Learned Credit Router Gates
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "attention-routing", "learned-dispatch"]
+  [core_insight]:
+    A small router reads the global error summary and each layer's summary and emits per-layer
+    gates that scale the broadcast error before local application; the router is trained by
+    comparing outcome loss under different gate patterns, making credit routing itself a learned
+    policy.
+  [assumption_challenged]: The top-layer error must be delivered identically to every layer.
+  [knowledge_acquisition]:
+    Router R(err, {s_l}) outputs gates g_l in [0,1]; layers apply w_l <- w_l - eta * g_l * u_l
+    with u_l their local update direction. Periodically, probe minibatches run with random gate
+    patterns; observed loss differences between patterns train the router REINFORCE-style on
+    gate log-probabilities, so routing decisions are outcome-supervised.
+  [representation]: Router MLP; per-layer summaries; weights; gate log.
+  [adaptation]:
+    Weights learn through gated credit; router parameters learn which layers should receive
+    credit given context such as input difficulty and error magnitude.
+  [retention]:
+    The router persists as a reusable credit-dispatch policy; weights persist as usual.
+  [generalization]:
+    The router conditions on summaries, so gating transfers to novel inputs; in unseen regimes
+    it re-explores by sampling gates.
+  [mathematical_sketch]:
+    g_l = sigmoid(R_theta(e, s_l)); w_l <- w_l - eta * g_l * u_l; theta <- theta + eta_r *
+    (L_closed - L_open) * dlog p(g)/dtheta on paired batches
+  [training_process]:
+    Alternate standard gated steps with occasional gate-probe batches at low rate to supply
+    router training signal.
+  [inference_process]:
+    Standard forward pass.
+  [computational_hypothesis]:
+    Router eval O(layers*d); probe batches multiply forward cost by about 2 on probe steps (rate
+    rho small); no backward pass for router training.
+  [memory_hypothesis]:
+    Persistent: weights plus router; temporary: gate logs and summary buffers.
+  [closest_prior_art]: Gradient routing / channel-wise gradient masking (recent literature, details uncertain)
+       [citation confidence: low]; policy-gradient gating in RL [high, technique family]
+  [potential_distinction]:
+    Gradient masking uses fixed or heuristic masks; here gate selection is a learned policy
+    trained on causal outcome differences between gate patterns, so credit routing is adaptive
+    and outcome-supervised.
+  [failure_modes]:
+    Gate probes add cost and variance; the router may collapse to all-ones (no benefit) or all-
+    zeros (no learning); paired-batch comparisons are noisy under SGD.
+  [cheapest_falsification_test]:
+    5-layer MLP on MNIST with router gates; if learned gates stay near uniform (cross-layer
+    variance below threshold) and accuracy does not exceed fixed-equal gating, learned routing
+    adds nothing.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Focus is cross-layer routing; timestep routing deliberately left to TEAM-01B. Cross-team near-
+       dup risk: TEAM01B-17 trains per-connection gates via gated-vs-ungated probes; this idea
+       dispatches scalar credit across layers via global outcome differences; flagged in report.
+====================================================================================================
+IDX 14 | IDEA-0014 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01A-16
+  [name]: Key-Query Credit Attention
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "attention-routing", "retrieval"]
+  [core_insight]:
+    During the forward pass each layer writes a key embedding of its activation; at outcome a
+    query built from the error retrieves per-layer credit weights via attention, and those
+    attention weights directly scale each layer's local update, so credit allocation is
+    retrieval over the forward pass.
+  [assumption_challenged]: Allocating credit across layers requires chain-rule transport through the forward graph.
+  [knowledge_acquisition]:
+    Layer l writes key k_l = h_l(s_l). At outcome, q = h_out(err) attends over keys: a_l =
+    softmax(q^T k_l / sqrt(d)). Each layer receives scalar credit c_l = a_l * L and applies w_l
+    <- w_l - eta * c_l * u_l. Key and query heads are trained by a REINFORCE-style signal:
+    attention patterns whose credit correlates with observed per-layer progress are reinforced.
+  [representation]: Key slots per layer (small vectors); attention heads; weights; per-layer local update rules.
+  [adaptation]:
+    Weights move by attention-scaled local updates; heads adapt from observed progress on
+    occasional ablation probes.
+  [retention]:
+    Keys are recomputed per pass; heads persist as a standing credit-allocation map; weights
+    persist as usual.
+  [generalization]:
+    Attention over summary keys generalizes to novel inputs; head geometry can re-balance credit
+    in unfamiliar regimes.
+  [mathematical_sketch]:
+    a_l = softmax_l(q^T k_l / sqrt(d)); w_l <- w_l - eta * a_l * L * u_l; heads trained to
+    maximize corr(a_l, Delta_L_l) over probes
+  [training_process]:
+    Forward pass writes keys; outcome builds query and credit; layers apply scaled updates;
+    heads updated from occasional ablation probes measuring per-layer progress.
+  [inference_process]:
+    Standard forward pass.
+  [computational_hypothesis]:
+    Keys O(d) per layer; attention O(layers*d); probes occasional; no backward pass.
+  [memory_hypothesis]:
+    Persistent: weights plus heads; temporary: key slots O(layers*d), summary buffers.
+  [closest_prior_art]: Attention mechanisms (Vaswani et al., 2017) [citation confidence: high]; ablation-based layer
+       attribution [citation confidence: medium, family]
+  [potential_distinction]:
+    Attention normally operates within layers for representation; here attention over cross-
+    layer forward keys IS the credit transport mechanism, trained causally by outcome probes
+    rather than by backprop.
+  [failure_modes]:
+    Attention may collapse to uniform credit; probe-based head training is noisy; keys encode
+    correlation, not causation, so credit may go to layers that merely co-vary with error.
+  [cheapest_falsification_test]:
+    4-layer MLP on MNIST; if learned attention does not beat uniform credit by 2% and retrieved
+    credit does not correlate with true per-layer gradient norms (Spearman above 0.3 on audits),
+    retrieval-credit fails.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Family neighbor of TEAM01A-15 (routing vs retrieval); keys come from forward-pass quantities
+       only.
+====================================================================================================
+IDX 15 | IDEA-0015 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01A-17
+  [name]: Reverse Random-Walk Credit Particles
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "graph-process", "stochastic-relay"]
+  [core_insight]:
+    Credit is transported as particles that spawn at the output loss and take reverse random
+    walks down the network graph, hopping upstream with probabilities proportional to activation
+    magnitude; each unit accumulates discounted payloads as its credit, replacing dense tensor
+    transport with a stochastic graph process.
+  [assumption_challenged]: The backward signal must be a dense deterministic tensor passed along the exact reverse chain.
+  [knowledge_acquisition]:
+    On outcome, P particles spawn at the output with payload L/P. A particle at unit j hops to
+    an upstream neighbor i with probability p_ij proportional to |a_i| times a learned hop
+    weight, multiplying its payload by gamma * p_ij. Unit i accumulates c_i += payload and
+    updates w_i <- w_i + eta * c_i * a_i. Hop weights are nudged when particles passing through
+    them correlate with loss decrease.
+  [representation]: Particle payloads (scalars); factorized hop-weight tables per unit; weights; accumulators.
+  [adaptation]:
+    Weights move by accumulated particle credit; hop probabilities adapt from outcome
+    correlation, making the relay itself learned.
+  [retention]:
+    Weights persist; hop tables persist as standing summaries of which upstream routes
+    historically carried credit.
+  [generalization]:
+    Hop tables are parameterized by unit summaries, so routing generalizes; stochasticity
+    explores alternative routes without extra machinery.
+  [mathematical_sketch]:
+    p_ij ~ softmax(w_hop_ij |a_i|); E[c_i] = gamma * sum_j p_ji E[c_j]; w_i <- w_i + eta * c_i *
+    a_i
+  [training_process]:
+    Forward pass; outcome spawns particles; k relay rounds per step; units apply credit; hop
+    tables update from outcome correlations.
+  [inference_process]:
+    Standard forward pass.
+  [computational_hypothesis]:
+    P*k hops per step, each O(1) with local sampling; no dense backward tensor; total O(P*k + n)
+    with a tiny communication footprint.
+  [memory_hypothesis]:
+    Persistent: weights plus factorized hop tables O(n); temporary: accumulators O(n), particles
+    O(P).
+  [closest_prior_art]: Belief propagation / message passing on graphs (Pearl, 1988) [citation confidence: high];
+       backprop framed as message passing [citation confidence: medium, framing]
+  [potential_distinction]:
+    Belief propagation passes deterministic marginal products along edges; here transport is a
+    sampled stochastic process with learned hop probabilities and discounted payloads, trading
+    exactness for locality and sparse communication.
+  [failure_modes]:
+    Few particles give high-variance credit and slow learning; hop learning may bias toward
+    high-activation rather than high-influence routes; discounting biases credit toward late
+    layers.
+  [cheapest_falsification_test]:
+    3-layer MLP on MNIST, P=256 particles, k=4 rounds; if accuracy after equal wall-clock is not
+    within 10% of backprop and particle credit does not correlate with true gradient norms
+    (Spearman above 0.3), stochastic relay transport fails.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Graph-process sub-theme (h); distinct from TEAM01A-18 (deterministic learned relay rule).

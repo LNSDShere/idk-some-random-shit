@@ -1,0 +1,1075 @@
+====================================================================================================
+IDX 121 | SUR-0001 | source=surplus | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01A-20
+  [name]: Latency-Carried Error Credit
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "timing-based", "event-driven"]
+  [core_insight]:
+    The loss is encoded as the arrival time of a single global pulse (later pulse means larger
+    loss); each unit compares its own spike timing with predicted pulse arrival, converting
+    timing differences into local credit without transporting any continuous value.
+  [assumption_challenged]: The backward signal must carry magnitude as amplitude; time of arrival cannot encode it.
+  [knowledge_acquisition]:
+    The outcome pulse arrives at t_out = t0 + kappa * L. Each layer holds a predictor of
+    expected arrival t_pred_i computed from its summary. Unit updates use w_i <- w_i + eta *
+    (t_pred_i - t_out) * s_i, where s_i is the unit's spike-time signature integrated over its
+    firing window; arrival predictors refit on realized (context, latency) pairs.
+  [representation]: Spike-time logs per unit; per-layer arrival predictors; weights.
+  [adaptation]:
+    Weights shift so the network produces pulses closer to target latencies; predictors refit
+    online, forming a standing model of expected performance.
+  [retention]:
+    Weights and predictors persist; latency calibration is retained across tasks.
+  [generalization]:
+    Predictors operate on summaries so they generalize; timing rules are input-independent
+    machinery.
+  [mathematical_sketch]:
+    t_out = t0 + kappa * L; d_i = t_pred_i - t_out; w_i <- w_i + eta * d_i * integral s_i(t) dt
+    over firing window
+  [training_process]:
+    Spike-coded forward pass; outcome pulse; per-unit latency deltas drive updates; predictors
+    refit; repeat.
+  [inference_process]:
+    Spike-coded forward pass; output read from readout-layer spikes.
+  [computational_hypothesis]:
+    O(n) per pass plus predictor eval O(d); no backward pass; event-driven compute possible.
+  [memory_hypothesis]:
+    Persistent: weights plus predictors; temporary: within-pass spike logs O(n).
+  [closest_prior_art]: Spike-based learning with temporal codes (Zenke & Ganguli, 2018) [citation confidence: medium];
+       reward-modulated STDP (Izhikevich, 2007) [citation confidence: high]
+  [potential_distinction]:
+    Prior spike learning still transports eligibility and gradient surrogates; here loss
+    magnitude lives solely in the arrival time of one pulse and is consumed by local timing
+    comparisons, eliminating any continuous backward signal.
+  [failure_modes]:
+    One pulse per example is an extremely low information rate; latency encoding saturates for
+    large losses; timing jitter swamps small losses.
+  [cheapest_falsification_test]:
+    2-layer spike net on MNIST with latency-coded outcome; if accuracy does not beat a random-
+    timing control by 5%, latency alone cannot carry usable credit.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Sub-theme (i); complements TEAM01A-19; both timing ideas are honestly low confidence.
+====================================================================================================
+IDX 122 | SUR-0002 | source=surplus | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01A-27
+  [name]: Rank-Only Layer Matching
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "rank-based", "magnitude-free"]
+  [core_insight]:
+    Backward information is reduced to a target ordering: a learned rank predictor broadcasts
+    the desired rank order of each layer's activations, and each layer minimizes a Spearman-
+    footrule distance to that order, so the credit channel contains no magnitudes at all.
+  [assumption_challenged]: Credit assignment requires signal magnitudes; order information alone is insufficient.
+  [knowledge_acquisition]:
+    Rank predictor R_l maps the layer summary and outcome context to a target rank vector
+    rho*_l. The layer computes its current order rho_l and updates by an order-swap rule that
+    reduces F(rho, rho*) = sum_i |rho_i - rho*_i|, with no magnitude targets anywhere.
+    Predictors refit from realized outcomes: orderings that produced lower loss are reinforced
+    as targets.
+  [representation]: Per-layer rank predictors; weights; order statistics buffers.
+  [adaptation]:
+    Weights change to match predicted target orderings; predictors learn which orderings
+    correlate with good outcomes and refit online.
+  [retention]:
+    Weights persist; predictors persist as per-layer ordering policies.
+  [generalization]:
+    Order objectives are scale-invariant and robust to activation drift; predictors generalize
+    across inputs through summaries.
+  [mathematical_sketch]:
+    F(rho, rho*) = sum_i |rho_i - rho*_i|; w_l <- w_l - eta * dF/dw_l via order-swap local rule;
+    R_l trained by min E[L(f(sorted activations))]
+  [training_process]:
+    Forward pass; outcome; predictors refit on realized loss; layers apply footrule-minimizing
+    local updates; iterate.
+  [inference_process]:
+    Standard forward pass.
+  [computational_hypothesis]:
+    Sort O(d log d) per layer per step; predictor eval O(d); no backward pass; total near
+    forward cost.
+  [memory_hypothesis]:
+    Persistent: weights plus predictors; temporary: order buffers O(d) per layer.
+  [closest_prior_art]: Learning-to-rank objectives, RankNet (Burges, 2010) [citation confidence: medium]; Forward-
+       Forward goodness (Hinton, 2022) [citation confidence: high]
+  [potential_distinction]:
+    Forward-Forward compares scalar goodness sums using negative passes; here credit is a full
+    permutation-level ordering match delivered by a learned predictor, with no negative data and
+    no magnitude channel; TEAM01B-17 gates per-connection updates from rank statistics, while
+    this idea replaces the signal with a pure ordering objective.
+  [failure_modes]:
+    Dropping amplitude information may cap achievable accuracy; ranking many units is
+    combinatorially brittle; predictors may learn trivial orderings such as always sorting by
+    mean activation.
+  [cheapest_falsification_test]:
+    3-layer MLP on MNIST trained with rank-only credit; if accuracy plateaus more than 8% below
+    a magnitude-based local control at equal compute, order-only information is insufficient for
+    credit.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Sub-theme (o); deliberately magnitude-free; cross-team near-dup risk with TEAM01B-17 (order-
+       statistics oracle) flagged in notes and report; information-bottleneck risk acknowledged.
+====================================================================================================
+IDX 123 | SUR-0003 | source=surplus | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-04
+  [name]: Structured-Noise Local Denoising Blocks
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "local-second-order", "denoising", "depth-credit"]
+  [core_insight]:
+    Each block self-generates its own supervision: it trains by local Gauss-Newton on a
+    denoising objective whose corruption covariance equals the live EMA covariance of the errors
+    observed at that block, so upstream error statistics become a self-updating local curriculum
+    without any cross-layer signal.
+  [assumption_challenged]: It questions the assumption that local objectives must be defined against labels or neighbor
+       outputs; they can be defined against self-generated structured corruption.
+  [knowledge_acquisition]:
+    Block k maintains an EMA covariance of its local residual (deviation between its output and
+    a cheap slow reference). During training it corrupts its inputs with noise drawn from that
+    covariance and minimizes the reconstruction gap by a local closed-form second-order step. As
+    upstream blocks improve, the corruption distribution tightens, raising the effective
+    resolution of local learning.
+  [representation]: The persistent state is the per-block residual covariance plus weights; the corruption samples
+       and reconstruction targets are transient.
+  [adaptation]:
+    Block weights move by local ridge steps on denoising losses; the covariance state adapts
+    continuously; nothing else in the network is touched during a block update.
+  [retention]:
+    Covariance EMAs and weights persist; when a block is later updated after inactivity, its
+    stored corruption model still applies, giving continuity across tasks.
+  [generalization]:
+    Denoising against empirically measured error directions teaches the block the transformation
+    subspaces where real errors live, which transfers to unseen inputs whose errors share the
+    same statistics.
+  [mathematical_sketch]:
+    Sigma_e <- rho Sigma_e + (1-rho) Cov(e_k); x~ = x + eps, eps ~ N(0, Sigma_e); W_k <- W_k +
+    (f_k(x) - f_k(x~)) x~^T (x~ x~^T + lambda I)^{-1}
+  [training_process]:
+    Sweep blocks in order; each block samples structured noise from its residual covariance,
+    solves the local denoising ridge step, and refreshes its covariance; upstream blocks are
+    updated first so the curriculum sharpens over sweeps.
+  [inference_process]:
+    Plain forward pass; noise generation and covariance machinery are training-only.
+  [computational_hypothesis]:
+    Per block: one corrupted forward pass plus one ridge solve O(d_k^2*batch + d_k^3); no
+    backward pass; independent blocks can update in parallel.
+  [memory_hypothesis]:
+    Persistent: residual covariance O(d_k^2) per block; temporary: corrupted inputs
+    O(batch*d_k).
+  [closest_prior_art]: Denoising autoencoders (Vincent et al., 2008) [citation confidence: high]; stacked layerwise
+       autoencoder training (Vincent et al., 2010) [citation confidence: high]
+  [potential_distinction]:
+    Denoising autoencoders use fixed hand-picked corruption; here corruption covariance is live,
+    error-derived, and block-specific, making the local objective self-calibrating to the
+    network's current failure structure.
+  [failure_modes]:
+    Early in training the residual covariance is dominated by junk signal and the curriculum is
+    harmful; rank-deficient covariance makes noise concentrated in few directions and under-
+    covers; covariance estimation cost O(d_k^2) per batch may dominate for wide blocks.
+  [cheapest_falsification_test]:
+    Train a 3-block MLP where middle-block corruption uses live error covariance versus
+    isotropic noise of matched energy; observable: which middle block achieves lower local
+    reconstruction loss at equal step count.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Curriculum-from-error-statistics is the claimed interaction; Gauss-Newton step kept deliberately
+       local and closed-form, no ADMM duals (TEAM-08) and no Fisher framing (TEAM-07).
+====================================================================================================
+IDX 124 | SUR-0004 | source=surplus | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-05
+  [name]: Subspace Messages on Layer Graph
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "belief-propagation", "message-passing", "depth-credit"]
+  [core_insight]:
+    Treat the layer graph as a factor graph where messages carry orthonormal bases of promising
+    target subspaces plus scalar reliabilities, instead of point error vectors; each layer
+    computes its belief as a principal-angle intersection of incoming subspaces and projects its
+    local update onto that belief.
+  [assumption_challenged]: It questions the assumption that credit must be a single vector per unit; credit can be a
+       subspace with a confidence, matching the uncertainty actually present in deep learning
+       signals.
+  [knowledge_acquisition]:
+    Each layer summarizes its local error evidence as a top-k eigenspace of its error-proxy
+    covariance and sends it as a message to neighbors. A layer receiving messages from above and
+    below intersects the spans (principal angles), keeps the consensus subspace, and updates
+    toward targets projected there. Messages iterate a few rounds per batch, like loopy BP.
+  [representation]: Persistent per-layer state is a small orthonormal basis (k x d) with reliabilities; transient
+       messages are the same objects exchanged over edges.
+  [adaptation]:
+    Layer weights update by local deltas toward targets lying in the consensus subspace; bases
+    refresh from local error statistics each batch; no true gradient is transported between
+    layers.
+  [retention]:
+    Basis-plus-reliability summaries persist between batches and tasks, acting as compressed
+    memory of where each layer's useful credit has lived recently.
+  [generalization]:
+    Subspace summaries abstract away from specific examples, so a layer whose consensus subspace
+    is stable can accept targets for unseen inputs; unreliable edges contribute little, limiting
+    cross-context damage.
+  [mathematical_sketch]:
+    M_i = span{topk eigvecs(Cov_i(E_i))}; B_k = intersect_principal(M_{k-1}, M_{k+1}); Delta W_k
+    = eta P_{B_k} (T_k - Y_k) H_k^T
+  [training_process]:
+    Per batch: each layer builds its error eigenspace, runs 2-3 message rounds with neighbors
+    (basis intersections with reliability weighting), then applies one local projected update
+    per layer.
+  [inference_process]:
+    Plain forward pass; message rounds are training-only.
+  [computational_hypothesis]:
+    Per batch: eigendecomposition O(d_k^3) (or randomized top-k O(d_k^2*k)) per layer plus cheap
+    basis intersections; updates are local matrix products; no backward pass.
+  [memory_hypothesis]:
+    Persistent: k-basis and reliability per layer O(d_k*k); temporary: error covariance per
+    batch O(d_k^2).
+  [closest_prior_art]: Belief propagation on factor graphs (Pearl, 1988) [citation confidence: high]; loopy belief
+       propagation (Yedidia, Freeman, Weiss, 2000) [citation confidence: medium]; predictive
+       coding as message passing (Millidge et al., 2020) [citation confidence: medium]
+  [potential_distinction]:
+    Pearl/Yedidia messages are distributions over discrete states or Gaussian point estimates;
+    here messages are subspace-valued (a basis plus reliability) and the product rule is a
+    principal-angle intersection, which to my knowledge is a new message computation. Predictive
+    coding (TEAM-05 ownership noted) passes point errors.
+  [failure_modes]:
+    Intersected subspaces can collapse to a 1-dimensional consensus, freezing useful learning
+    directions; eigendecomposition cost for very wide layers; reliability estimates may
+    oscillate and destabilize message rounds.
+  [cheapest_falsification_test]:
+    4-layer MLP: replace per-layer error vectors with top-8 subspace messages and projected
+    updates; compare against plain layer-local error-vector updates; observable: train accuracy
+    at equal update count and whether consensus rank collapses below 2.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: BP explicitly marked as prior art per assignment; the claimed novelty is the subspace-valued
+       message computation. Predictive coding proximity acknowledged; framing kept as BP on the
+       layer graph (TEAM-05 owns predictive coding).
+====================================================================================================
+IDX 125 | SUR-0005 | source=surplus | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[{"flag": "BORDERLINE_PAIR", "note": "learned credit-variance plasticity gates (cluster 12)"}]
+  [prov_id]: TEAM01B-06
+  [name]: Variance-Carrying Error Messages
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "belief-propagation", "message-passing", "plasticity-gating"]
+  [core_insight]:
+    Edges on the layer graph exchange second-moment messages: each message carries both the
+    expected local target mean and its posterior variance per unit, and the variance directly
+    gates that unit's plasticity, so units whose credit is uncertain barely move while confident
+    units move fully.
+  [assumption_challenged]: It questions the assumption that credit signals should be treated as certain point values;
+       credit uncertainty is estimable locally and should control how much each unit learns.
+  [knowledge_acquisition]:
+    A layer estimates, from local activation-error correlations, a per-unit mean target and a
+    variance reflecting how consistent the evidence is across recent batches and neighbors.
+    These pairs travel one hop per message round; receiving layers shrink their variance by
+    combining independent evidence, like a local Kalman-style fusion.
+  [representation]: Persistent per-unit state is a two-vector pair (mean, variance) per edge; nothing heavier is
+       stored, and no gradients exist between layers.
+  [adaptation]:
+    Weights update as mean-target deltas scaled by inverse-variance gates; the gates themselves
+    are updated by evidence fusion each round, so plasticity allocation adapts online.
+  [retention]:
+    Mean/variance pairs persist and continue to gate updates across batches; stale high-variance
+    units simply freeze until fresh evidence arrives.
+  [generalization]:
+    Inverse-variance gating automatically suppresses updates where evidence is context-dependent
+    or noisy, and re-opens plasticity when new data sharpen the statistics, aiding robustness on
+    shifted inputs.
+  [mathematical_sketch]:
+    m_{j->k} = (mu_j, sigma2_j); sigma2_fused,i = (1/sigma2_up,i + 1/sigma2_down,i)^{-1}; Delta
+    W_{k,ij} = eta * mu_i * h_j / (sigma2_fused,i + c)
+  [training_process]:
+    Per batch: layers compute local mean/variance evidence, exchange one or two message rounds,
+    fuse variances at each unit, then apply gated local deltas; variance bookkeeping is EMAs
+    over batches.
+  [inference_process]:
+    Plain forward pass; messages and gates exist only during training.
+  [computational_hypothesis]:
+    Per batch: O(d_k^2) correlation statistics per layer plus O(d_k) message fusion; update cost
+    same as any local delta rule; no backward pass.
+  [memory_hypothesis]:
+    Persistent: per-edge mean/variance pairs O(edges); temporary: batch correlation matrices
+    O(d_k^2).
+  [closest_prior_art]: Predictive coding (Rao and Ballard, 1999) [citation confidence: high]; Kalman-style second-
+       moment message passing (Kalman, 1960) [citation confidence: medium]
+  [potential_distinction]:
+    Predictive coding propagates point error predictions and Kalman filters propagate full
+    covariance for state estimation; here the second moment is used solely as a plasticity gate
+    on local weight updates in a layer graph, a use I have not seen specified.
+  [failure_modes]:
+    Variance estimates from short EMAs are noisy and may freeze the wrong units early;
+    confidence gates can create rich-get-richer dynamics where low-variance units absorb all
+    learning; fusing evidence from both neighbors double-counts correlated errors.
+  [cheapest_falsification_test]:
+    Small MLP with per-unit inverse-variance gating versus uniform gating, same delta targets;
+    observable: whether gated units show lower final loss and whether any units get permanently
+    frozen by variance runaway.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: BP proximity acknowledged and marked. Self-flagged near-duplicate risk with TEAM01B-28 (ensemble
+       target variance); here variance is a message computation on the layer graph, there it is
+       generator-ensemble variance.
+====================================================================================================
+IDX 126 | SUR-0006 | source=surplus | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-11
+  [name]: Staggered Segment Consistency Training
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "time-credit", "no-bptt", "segment-training"]
+  [core_insight]:
+    A sequence is chopped into forward-staggered overlapping segments; each segment trains with
+    strictly local, layer-local losses, and credit crosses segment boundaries only through EMA
+    slow-state handoffs (statistics passed forward like data), so no backward pass ever spans
+    time.
+  [assumption_challenged]: It questions the assumption that temporal credit requires unrolling gradients across segments;
+       forward-passed slow statistics can carry the coordination instead.
+  [knowledge_acquisition]:
+    Segment i trains its recurrent cell using only data flowing forward: its own activations,
+    the current input window, and the handoff statistic z (an EMA of recurrent state summaries
+    from earlier segments). The local loss pushes the segment's terminal state to predict the
+    next segment's handoff statistic, teaching the cell state transitions that are predictive of
+    its own future, entirely online and forward.
+  [representation]: The handoff statistic z is a compact vector (learned projection of recurrent state); per-segment
+       local losses are transient; the recurrent cell weights and the projection persist.
+  [adaptation]:
+    Within a segment, each layer updates by local delta rules against locally computable targets
+    (next-input predictions and handoff prediction); no gradients flow backward across segment
+    boundaries or layers.
+  [retention]:
+    Cell weights persist; the handoff projection stores a compressed temporal model that remains
+    valid across tasks, so long-range temporal knowledge survives without replaying sequences.
+  [generalization]:
+    Because the local objective rewards state summaries that predict future summaries, learned
+    dynamics capture regular temporal structure rather than example-specific trajectories,
+    transferring to new sequences sharing that structure.
+  [mathematical_sketch]:
+    z_{i+1} = rho*z_i + (1-rho)*P(s_end(i)); L_i = ||s_end(i) - z_{i+1}||^2 + L_nextinput; delta
+    W_i = eta * local_delta(L_i), no term crosses segments
+  [training_process]:
+    Stream segments in order; each computes activations, updates z, computes local losses
+    (terminal-state prediction plus next-input prediction per layer), applies local deltas, and
+    hands z forward; segments are processed strictly left to right.
+  [inference_process]:
+    Standard streaming inference of the recurrent cell, one timestep at a time.
+  [computational_hypothesis]:
+    O(seq_len) forward compute plus local delta updates per timestep; no unrolled backward pass,
+    so no O(seq_len) activation storage; total cost roughly equal to inference plus small
+    updates.
+  [memory_hypothesis]:
+    Persistent: cell weights plus handoff projection O(d^2); temporary: current segment
+    activations O(segment_len*d); no O(total_seq) memory.
+  [closest_prior_art]: Truncated backpropagation through time (Williams and Peng, 1990) [citation confidence: high];
+       decoupled neural interfaces with synthetic gradients (Jaderberg et al., 2017) [citation
+       confidence: high]
+  [potential_distinction]:
+    Truncated BPTT still backpropagates within each window and synthetic gradients learn to
+    predict backward signals; here neither exists, since only forward statistics and layer-local
+    losses are used, and the cross-segment signal is a data-valued EMA handoff.
+  [failure_modes]:
+    EMA handoffs may be too slow or too vague to steer long-horizon behavior, causing drift;
+    layer-local next-input losses can reward shortcuts insensitive to the actual task; terminal-
+    state prediction may be satisfied trivially by low-variance states.
+  [cheapest_falsification_test]:
+    Copy-task or synthetic RNN: compare staggered-consistency training against untrained-
+    baseline and against small-window truncated BPTT at equal compute; observable: sequence
+    accuracy and whether handoff prediction loss actually correlates with downstream
+    performance.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: RTRL/e-prop not needed here; segment-decoupling prior art marked. TEAM-01A forward-only overlap
+       checked: the mechanism is temporal coordination via statistics, not a forward-only image
+       classifier rule.
+====================================================================================================
+IDX 127 | SUR-0007 | source=surplus | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-12
+  [name]: Drift-Subspace Streamed Sensitivities
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "time-credit", "streaming-rtrl", "trace-compaction"]
+  [core_insight]:
+    Streaming sensitivity approximations (RTRL-style) become tractable by compaction along the
+    parameter-drift subspace: the influence vectors are maintained only in the top-r PCA
+    subspace of the parameters' own recent movement directions, because sensitivity along
+    directions the parameters never travel is useless.
+  [assumption_challenged]: It questions the assumption that eligibility traces must span parameter space uniformly; they
+       only need to span where learning actually goes.
+  [knowledge_acquisition]:
+    At each timestep the recurrent network keeps a cheap estimate of how its parameters are
+    drifting (EMA of applied update directions); a subspace tracker maintains the top-r basis D
+    of that drift. Sensitivity updates are projected onto D before storage; at update time, the
+    accumulated sensitivity in D is mapped back to a full parameter update, so the network
+    learns temporal influence only along its real trajectory.
+  [representation]: Persistent: drift basis D (p x r, p = parameter count projected cheaply via structured sketches)
+       plus compacted sensitivity matrix; transient: per-timestep error signals and projections.
+  [adaptation]:
+    Parameters update by full-size vectors reconstructed from compacted sensitivities times
+    current error; the subspace D adapts each step; the approximation is self-correcting since D
+    follows the actual learning trajectory.
+  [retention]:
+    Compacted sensitivities persist across timesteps (that is their role); drift basis persists
+    across tasks, giving continuity of temporal credit without storing full Jacobians.
+  [generalization]:
+    Because traces are kept along behaviorally relevant parameter directions, credit generalizes
+    to the states those directions affect; states outside the drift subspace get zero credit by
+    design, which limits interference.
+  [mathematical_sketch]:
+    D_t <- OjaUpdate(D_{t-1}, dtheta_t); Omega_t <- Proj_{D_t}(d s_t / d theta); theta_t <-
+    theta_{t-1} + eta * D_t (D_t^T Omega_t^T e_t)
+  [training_process]:
+    Stream data once; per timestep, update drift basis, project the two sensitivity terms,
+    accumulate compacted trace, and when local error is available apply the reconstructed
+    update; no backward unrolling at any point.
+  [inference_process]:
+    Standard streaming inference; sensitivity bookkeeping pauses when not training.
+  [computational_hypothesis]:
+    Per timestep: O(d*r) for sensitivity projection plus O(d*r) for subspace tracking
+    (structured/sketch form for large parameter counts); versus O(p^2) exact RTRL; no backward
+    pass.
+  [memory_hypothesis]:
+    Persistent: drift basis and compacted sensitivities O(d*r) instead of O(p^2); temporary:
+    error signals and projection buffers O(d).
+  [closest_prior_art]: Real-time recurrent learning (Williams and Zipser, 1989) [citation confidence: high]; UORO
+       rank-1 approximation (Tallec and Ollivier, 2017) [citation confidence: high]; e-prop
+       (Bellec et al., 2020) [citation confidence: high]
+  [potential_distinction]:
+    UORO compacts via random rank-1 projections and e-prop via pre/post activity products; here
+    compaction is driven by a tracked PCA subspace of actual parameter drift, a new eligibility
+    construction that allocates trace precision along empirically useful directions.
+  [failure_modes]:
+    Early drift estimates are noisy so the subspace may track noise and discard useful
+    sensitivities; parameters moving in more than r directions lose credit irrecoverably;
+    maintaining the basis for very large parameter counts needs structured sketches that may
+    miss key directions.
+  [cheapest_falsification_test]:
+    Small RNN (d=64) on a delayed-match task: compare drift-subspace compaction (r=8) against
+    UORO at equal memory; observable: task accuracy and rank of drift basis over training.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: RTRL/UORO/e-prop all marked prior art per assignment; claimed novelty is the drift-subspace
+       trace compaction.
+====================================================================================================
+IDX 128 | SUR-0008 | source=surplus | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-13
+  [name]: Surprise-Checkpointed Sensitivity Store
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "time-credit", "streaming-rtrl", "event-driven"]
+  [core_insight]:
+    Temporal credit storage is event-driven: full sensitivity snapshots are taken only when
+    local prediction error crosses a surprise threshold, and between events a single frozen
+    surrogate sensitivity stands in, with offline interval-wise stitching turning sparse
+    checkpoints into complete updates.
+  [assumption_challenged]: It questions the assumption that sensitivity traces must be updated every timestep; in calm
+       intervals state-to-parameter influence is nearly constant, so storing it continuously
+       wastes memory and compute.
+  [knowledge_acquisition]:
+    The network detects surprise events (local one-step prediction error above threshold chi).
+    At each event it snapshots current sensitivities; between events it accumulates only scalar
+    error integrals. At update time, each interval contributes its frozen sensitivity times its
+    error-integral delta, teaching the parameters which checkpoint states caused the observed
+    error changes.
+  [representation]: Persistent: sparse checkpoint table (sensitivity snapshots at event times) plus per-interval
+       error integrals; transient: current-interval accumulator.
+  [adaptation]:
+    Parameters receive stitched interval updates; thresholds adapt via quantile bookkeeping so
+    event rates stay bounded; no backward unrolling and no per-timestep sensitivity products.
+  [retention]:
+    Checkpoints persist as an explicit, addressable memory of influential states; old
+    checkpoints decay slowly, giving long-horizon credit without continuous storage.
+  [generalization]:
+    Because the mechanism keys on surprise rather than content, it transfers to novel inputs:
+    rare, informative events always trigger credit storage while redundant routine dynamics stay
+    cheap.
+  [mathematical_sketch]:
+    events t_i: ||e_t|| > chi; Omega(t) := Omega_{t_i} for t in [t_i, t_{i+1}); theta <- theta +
+    eta * sum_i Omega_{t_i} (E_{i+1} - E_i), E_i = integral of error proxy over interval i
+  [training_process]:
+    Stream forward, maintain rolling one-step predictions, snapshot sensitivities at threshold
+    crossings, integrate errors per interval, and apply stitched updates either online per
+    interval or offline in batches; thresholds adapt to keep event rate near a target.
+  [inference_process]:
+    Streaming inference; in training mode the checkpoint store runs alongside, never blocking
+    the forward path.
+  [computational_hypothesis]:
+    Per calm timestep: O(1) error integration only; per event: one sensitivity snapshot O(d*r);
+    total sensitivity work proportional to surprise rate, not sequence length; no backward pass.
+  [memory_hypothesis]:
+    Persistent: checkpoint table O(events * d * r) plus error integrals O(intervals); temporary:
+    current interval accumulators O(d*r).
+  [closest_prior_art]: e-prop (Bellec et al., 2020) [citation confidence: high]; real-time recurrent learning (Williams
+       and Zipser, 1989) [citation confidence: high]
+  [potential_distinction]:
+    e-prop updates eligibility traces at every timestep with fixed structure; here the trace
+    update schedule itself is learned from surprise statistics and traces are piecewise-constant
+    between events, a new compaction scheme keyed to information content rather than time.
+  [failure_modes]:
+    Wrong thresholds fragment or starve storage (too many or too few events); piecewise-constant
+    sensitivities misattribute credit during smooth drift; surprise-dense data (noise) destroys
+    the memory advantage.
+  [cheapest_falsification_test]:
+    RNN on a task with long calm periods and rare informative events (delayed cue): compare
+    checkpointed traces against uniform e-prop-style traces at equal total memory; observable:
+    accuracy versus event-rate setting and memory savings realized.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: RTRL/e-prop marked; novelty is the event-triggered compaction schedule. Distinct from
+       TEAM01B-14/15: those change WHAT builds a trace, this changes WHEN traces are stored.
+====================================================================================================
+IDX 129 | SUR-0009 | source=surplus | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-15
+  [name]: Rank-Budgeted Subspace Traces
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "time-credit", "eligibility-traces", "subspace-tracking"]
+  [core_insight]:
+    Eligibility traces live entirely inside a fixed-rank subspace tracked by streaming PCA of
+    each layer's activations: co-activity is accumulated only on the top-r directions, and
+    updates are reconstructed by projecting back, so temporal credit has a hard, principled
+    memory budget per layer.
+  [assumption_challenged]: It questions the assumption that traces must exist for every connection; credit limited to the
+       dominant learned subspace may suffice and be far cheaper.
+  [knowledge_acquisition]:
+    Each layer maintains orthonormal U_k (d x r) via Oja streaming updates on activations.
+    Pre/post co-activity is projected into U_k-coordinates and accumulated there into trace
+    matrices; when error signals arrive, updates are expressed as full-rank outer products
+    reconstructed from the subspace traces. The network thus learns how its dominant
+    representational directions were built over time.
+  [representation]: Persistent per layer: subspace basis U_k and subspace trace matrices (r x r accumulation
+       buffers); transient: projections of current activations.
+  [adaptation]:
+    Bases drift via Oja updates; traces accumulate in r-dim coordinates; weight updates are
+    local outer products; nothing requires gradients across layers or time unrolling.
+  [retention]:
+    Subspace traces persist and decay slowly; because the basis is a compressed sufficient
+    statistic, credit can be reconstructed later without storing raw histories.
+  [generalization]:
+    Credit restricted to the tracked subspace generalizes as the subspace itself generalizes
+    (dominant directions are shared across inputs); directions outside the subspace are declared
+    credit-invisible by design, bounding interference.
+  [mathematical_sketch]:
+    U_t <- Oja(U_{t-1}, x_t); S <- gamma S + (U^T post)(pre^T U); Delta W = eta * e * U S U^T
+    applied as rank-r update
+  [training_process]:
+    Stream forward; per layer update basis, accumulate projected traces, and on error
+    availability apply reconstructed rank-r updates; basis rank r is a fixed budget per layer
+    chosen by memory constraints.
+  [inference_process]:
+    Streaming inference; basis and traces are training-only.
+  [computational_hypothesis]:
+    Per timestep per layer: O(d*r) basis update plus O(d*r) trace projection; updates are rank-r
+    (cheap to apply); no backward pass and no d x d trace storage.
+  [memory_hypothesis]:
+    Persistent: basis O(d*r) plus trace buffer O(r^2) per layer; temporary: projection vectors
+    O(d).
+  [closest_prior_art]: e-prop (Bellec et al., 2020) [citation confidence: high]; Oja subspace tracking (Oja, 1982)
+       [citation confidence: high]
+  [potential_distinction]:
+    e-prop traces are full product-form with no spatial budget; Oja tracking is a generic basis
+    learner. The new element is making the rank budget itself the trace-compaction mechanism:
+    co-activity exists only in subspace coordinates, and the update rule consumes exactly that
+    compact object.
+  [failure_modes]:
+    Important rare directions outside the top-r subspace get zero credit and may never learn;
+    basis tracking may chase batch noise in low-data regimes; rank-r updates can misalign with
+    error direction when error lives outside the subspace.
+  [cheapest_falsification_test]:
+    RNN where a rare-but-critical direction is deliberately low-variance: compare rank-budgeted
+    traces against full activity traces; observable: whether the critical direction learns at
+    all, quantified by sensitivity of loss to that direction.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Trace-construction novelty (subspace budget) distinct from TEAM01B-13 (storage schedule) and
+       TEAM01B-14 (novelty gating); all three flagged as family in report.
+====================================================================================================
+IDX 130 | SUR-0010 | source=surplus | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[{"flag": "BORDERLINE_PAIR", "note": "per-layer stochastic search over weight deltas (cluster 33)"}]
+  [prov_id]: TEAM01B-20
+  [name]: Learned-Proposal Layer Swap Descent
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "depth-credit", "function-space", "coordinate-descent"]
+  [core_insight]:
+    Optimize one layer at a time by direct evaluation with no gradients at all: a per-layer
+    learned proposal generator suggests candidate weight blocks, a candidate is swapped in only
+    if measured end-to-end loss on a probe batch decreases, and the proposal distribution
+    improves from accept/reject history (cross-entropy-method bookkeeping per layer).
+  [assumption_challenged]: It questions the assumption that improving a block requires differentiating anything; measured
+       acceptance of learned proposals can drive function-space coordinate descent.
+  [knowledge_acquisition]:
+    The system maintains per-layer proposal distributions over weight perturbations
+    (parameterized by mean and covariance of useful deltas). Each round, it samples a candidate
+    for one layer, swaps it in, measures end-to-end loss on a fresh probe batch, and keeps or
+    reverts. Outcomes feed back into the proposal distribution, so the network accumulates
+    explicit knowledge about which delta directions help that layer.
+  [representation]: Persistent: per-layer proposal distributions (small parametric statistics) and an elite-set
+       archive of accepted deltas; transient: candidate weights and probe losses.
+  [adaptation]:
+    Weights change only by accepted swaps (greedy, monotone in measured loss); proposal
+    distributions adapt by elite-set re-estimation; the rest of the network is frozen during
+    each layer's visit (block coordinate).
+  [retention]:
+    Accepted deltas accumulate in weights; the elite archive persists as memory of useful
+    directions per layer, reusable when a task or dataset shifts and a layer must re-adapt.
+  [generalization]:
+    Proposals are distributions over delta directions, not example-specific fixes; probe-
+    measured acceptance generalizes naturally to fresh data, and the archive provides warm
+    starts for related layers.
+  [mathematical_sketch]:
+    d ~ N(mu_k, Sigma_k); W_k' = W_k + d; accept iff L_probe(W_k') < L_probe(W_k); (mu_k,
+    Sigma_k) <- CEM_update(elite set {d : accepted})
+  [training_process]:
+    Cycle layers; per visit sample B candidate deltas, evaluate each by one forward probe pass,
+    keep the best if it beats incumbent, update the proposal distribution from elites; probes
+    refresh regularly to avoid acceptance overfitting.
+  [inference_process]:
+    Plain forward pass; proposal machinery is training-only.
+  [computational_hypothesis]:
+    Per candidate: one forward pass O(n); per layer visit: B forward passes; no backward pass at
+    all; total cost B*L forward passes per sweep, competitive only when B and probes are small
+    or forward passes are cheap.
+  [memory_hypothesis]:
+    Persistent: proposal statistics O(d_k) plus elite archive O(archive*d_k); temporary:
+    candidate blocks and probe activations.
+  [closest_prior_art]: Greedy layerwise learning (Belilovsky et al., 2019) [citation confidence: high]; cross-entropy
+       method (Rubinstein, 1999) [citation confidence: medium]
+  [potential_distinction]:
+    Greedy layerwise learning still uses gradients of local heads; CEM is usually applied to
+    hyperparameters or policies. Here CEM-style learned proposals are the weight-update
+    mechanism itself, at single-block granularity with acceptance-only monotone descent.
+  [failure_modes]:
+    Sample cost explodes for high-dimensional layers (deltas live in d_k dims); acceptance on
+    small probe batches overfits probes; pure monotone descent can plateau at a local optimum no
+    single-delta proposal escapes.
+  [cheapest_falsification_test]:
+    2-layer MLP on synthetic regression: swap-descent with B=32 proposals per visit versus
+    random search without learned proposals at equal forward-pass budget; observable: loss after
+    20 sweeps, and whether proposal distributions concentrate.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Not network-level ES (TEAM-08 turf): selection acts on one block per visit with learned
+       proposals; end-to-end loss is measured for acceptance only and never differentiated.
+       Distinct from TEAM01B-23 which evolves all layers' populations continuously.
+====================================================================================================
+IDX 131 | SUR-0011 | source=surplus | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-33
+  [name]: Lens-Composition Residual Learning
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["category-theory", "lenses", "compositional"]
+  [core_insight]:
+    Knowledge units are lenses (view-update pairs) between typed spaces; a new task is met by
+    composing existing lenses with one small newly-fitted residual lens, and the put-direction
+    transports error feedback through the whole composition for free - acquisition is
+    composition plus residual fitting, not retraining a monolith.
+  [assumption_challenged]: It assumes each new capability requires updating a large shared parameter set; here the algebra
+       guarantees only a small residual optic trains while prior lenses stay frozen and still
+       receive correctly transported feedback.
+  [knowledge_acquisition]:
+    For a new task, a typed composition search finds an existing lens chain whose view type
+    matches the task up to mismatch; a residual lens R is fit (small closed-form or few-step
+    update) so the composite view reproduces targets; examples change state only through R's fit
+    and through put-transported adjustments into optional fine-tune hooks of existing lenses
+    (disabled by default).
+  [representation]: A typed library of lenses, each with get: S -> V and put: V x S -> S, plus interface types and
+       fitted statistics; the library with its type graph is the persistent knowledge base.
+  [adaptation]:
+    What changes: the library grows by one residual lens per acquired task, plus recorded
+    composition proofs; existing lens internals stay frozen unless a hook is explicitly warmed -
+    plasticity is localized by construction.
+  [retention]:
+    Frozen lenses cannot drift (retention is structural, not statistical); task knowledge
+    survives as residual lenses over stable interfaces, and re-deriving a task is re-running the
+    recorded composition proof.
+  [generalization]:
+    Generalization is algebraic: if a new task decomposes into known views through the same
+    types, the same lens chain applies with a fresh tiny residual; the type graph prunes which
+    compositions can even be attempted, giving systematic rather than statistical transfer.
+  [mathematical_sketch]:
+    Composite: L_2 after L_1 with get'(s) = get_2(get_1(s)), put'(v, s) = put_1(put_2(v,
+    get_1(s)), s); fit residual: R* = argmin_R sum_i || get'_task(R(f_i), s_i) - y_i ||^2 +
+    lambda |R|^2; feedback transported by the lens laws (PutGet, GetPut).
+  [training_process]:
+    Maintain the lens library; on each new task run typed composition search, fit the residual
+    lens (ridge-type closed form where linear, few-step otherwise), record the proof; optionally
+    warm hooks by transported put-feedback when the residual alone underfits. Training is per-
+    task and additive.
+  [inference_process]:
+    Run the recorded (or searched) composition: input through the get-chain with the residual
+    inserted, output read from the final view.
+  [computational_hypothesis]:
+    Per task: composition search O(|library|^2) typed checks (cached adjacency makes it
+    O(|library|)); residual fit O(n * r^2) for residual rank r, tiny; inference one get-chain
+    pass O(sum lens costs); no global backprop ever.
+  [memory_hypothesis]:
+    Persistent: lens library O(sum lens sizes) + proof records; temporary: per-task residual and
+    search frontier; total grows additively with tasks, not with data.
+  [closest_prior_art]: Lenses and optics in category theory (Riley, approx 2018) [citation confidence: medium];
+       backpropagation as functor / categorical learning (Fong, Spivak & Tuyéras, approx
+       2017-2019) [citation confidence: medium]; bidirectional transformations (Czarnecki et
+       al., approx 2009) [citation confidence: medium]
+  [potential_distinction]:
+    Categorical backprop formalizes gradient descent through composable learners; here the claim
+    is operational: acquisition = typed composition search plus small residual fitting, with
+    frozen components and algebraically transported feedback - a knowledge-growth scheme, not a
+    formalization.
+  [failure_modes]:
+    Type mismatches block composition (library coverage gaps); residual lenses accumulate and
+    silently dominate (library rot); put-law violations in hand-built lenses break feedback
+    correctness; search returns trivial compositions that underfit.
+  [cheapest_falsification_test]:
+    Build 5 lenses over string and list types, then present a 6th task decomposable through
+    known types: does typed search plus a rank-5 residual reach accuracy close to a from-scratch
+    model of 50x its parameter count? If residuals must rival full models, composition is not
+    carrying the load.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Sub-theme (h) lenses/optics slot; lenses and optics named per instructions. Composition search
+       is internal typed inference, not external retrieval; residual fitting is the only plastic
+       event. Honesty note: categorical machinery formalizes but does not by itself guarantee
+       good coverage of the task space.
+====================================================================================================
+IDX 132 | SUR-0012 | source=surplus | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-35
+  [name]: Label-Entropy Space Warping
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["metric-redesign", "transport", "trivial-readout"]
+  [core_insight]:
+    Learn only a warping of input space: a smooth transport chosen to drive conditional label
+    entropy to zero, after which the optimal readout is a closed-form centroid rule - the entire
+    learning problem is relocated from fitting a classifier to reshaping geometry until
+    classification becomes arithmetic.
+  [assumption_challenged]: It assumes decision complexity must live in the readout function; here every bit of decision
+       complexity is absorbed into the space itself, and the readout is reduced to a lookup-free
+       arithmetic identity on centroids.
+  [knowledge_acquisition]:
+    Maintain a diffeomorphism T_phi of input space (parameterized flow field). Each batch
+    computes warped conditional label entropy H(y | T_phi(x)) plus a smoothness penalty; the
+    flow field moves by the entropy gradient with respect to phi; class-conditional centroids in
+    warped space update by running means. Examples change state only through the flow field and
+    centroid statistics.
+  [representation]: Knowledge is the flow field phi (the learned metric or warp) plus per-class centroid statistics;
+       no decision-boundary parameters exist - boundaries are implicit Voronoi cells of warped
+       centroids.
+  [adaptation]:
+    What changes: flow-field parameters (gradient of warped conditional entropy plus
+    regularizer) and centroid running means; the warp anneals (smoothness weight decays) so
+    early warps are gentle and late warps commit to the discovered geometry.
+  [retention]:
+    The flow field is persistent and bounded (the diffeomorphism constraint prevents drift to
+    degenerate maps); centroids only sharpen; nothing else exists to forget.
+  [generalization]:
+    Diffeomorphic warps are label-agnostic geometry: the entropy objective only separates
+    observed classes, so unseen inputs warp consistently and inherit centroid proximity by
+    continuity of T; local isometry constraints keep warped neighborhoods faithful, bounding
+    transfer error.
+  [mathematical_sketch]:
+    min_phi E_x[ H(y | T_phi(x)) ] + lambda * || D T_phi - I ||_F^2 ; readout: y_hat = argmin_c
+    || T_phi(x) - mu_c ||^2 with mu_c a running mean; diffeomorphism guard: det(D T_phi) > eps
+    everywhere by construction of the flow field.
+  [training_process]:
+    Stream batches; each step: warp the batch, compute the conditional-entropy estimate (kernel
+    or k-NN based, honest about its bias), take a phi-gradient step, update centroids, anneal
+    lambda; stop when warped conditional entropy plateaus near zero.
+  [inference_process]:
+    Apply T_phi to the input (one flow-field evaluation) then nearest-centroid arithmetic - no
+    model evaluation beyond the warp.
+  [computational_hypothesis]:
+    Per batch: warp O(n * d * k) for k flow parameters per coordinate, entropy estimate O(n^2)
+    naive or O(n log n) with trees, gradient O(same); inference O(d * k) per point; no deep
+    forward pass at inference.
+  [memory_hypothesis]:
+    Persistent: flow field O(d * k) + centroids O(C * d); temporary: batch warped coordinates;
+    total knowledge is O(d * k + C * d) - tiny by design.
+  [closest_prior_art]: Metric learning / LMNN (Weinberger & Saul, 2009) [citation confidence: high]; information
+       bottleneck (Tishby et al., approx 1999-2000) [citation confidence: high]; normalizing
+       flows (Rezende & Mohamed, 2015) [citation confidence: high]
+  [potential_distinction]:
+    Metric learning tunes a Mahalanobis form to help a downstream model; here the warp is the
+    ONLY learned object, the objective is conditional label entropy (not margin or contrastive
+    loss), and the target state is exact geometric decodability with a closed-form readout - no
+    classifier is ever trained.
+  [failure_modes]:
+    Entropy estimator bias in high dimensions (the warp optimizes the bias, not the entropy);
+    the diffeomorphism constraint may make zero conditional entropy unreachable for genuinely
+    non-smooth class structure; centroids degrade under class imbalance.
+  [cheapest_falsification_test]:
+    Two-moons with heavy class overlap: can a rank-limited flow field drive kernel-estimated
+    conditional entropy below 0.05 nats while keeping ||DT - I|| bounded, and does held-out
+    centroid accuracy then beat logistic regression at equal training cost? If the entropy floor
+    stays high, the geometry does not contain the labels.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Sub-theme (h) metric-redesign slot. Readout is closed-form centroid arithmetic, not instance
+       lookup - exclusion flag stays 'none', but reviewers may disagree; honest adjacency is
+       information bottleneck (named), which compresses representations rather than demanding
+       exact geometric decodability. Adjacent to TEAM02A-10 (transport pushes a PRIOR to a
+       POSTERIOR in parameter space; here transport warps INPUT space to trivialize the readout)
+       - flagged.
+====================================================================================================
+IDX 133 | SUR-0013 | source=surplus | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-03
+  [name]: Functorial Domain Mapping Knowledge
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["category-theory", "relational-graph", "structure-transfer"]
+  [core_insight]:
+    Knowing a new domain means learning a functor between two internally learned relational
+    graphs: an object map plus a morphism map whose diagrams commute. Knowledge is the mapping
+    itself, not parameters fit to examples.
+  [assumption_challenged]: Challenges the assumption that cross-domain knowledge is a shared parameter subspace rather than
+       an explicit structure-preserving map between learned structures.
+  [knowledge_acquisition]:
+    The system maintains two learned relational graphs with typed edges. Repeated structural
+    motifs across the graphs trigger fitting of a candidate functor: assign each target object
+    an image and each edge a mapped edge so observed source diagrams commute in the target.
+    Commutativity violations are the acquisition signal, forcing functor repair or new target
+    morphisms.
+  [representation]: Two object sets with typed adjacency lists; the functor is a table of object and edge images
+       with per-assignment confidence weights and a commutativity score per diagram.
+  [adaptation]:
+    Functor table entries and target-graph morphisms change; graphs grow by node and edge
+    insertion; no numeric fitting over raw feature vectors occurs.
+  [retention]:
+    The functor is a discrete structure with logged edits; commutativity checks are cheap to re-
+    run and detect drift or corruption of stored knowledge.
+  [generalization]:
+    Once the functor fits with high commutativity, any newly learned source procedure transports
+    to the target by mapping its dependency graph, predicting target behavior without target-
+    side training data.
+  [mathematical_sketch]:
+    Loss(F) = Σ_{(f:g→h)} ‖F(g∘f) − F(g)∘F(f)‖²; F_{t+1} = argmin_F Loss(F) + λ·|support(F)|.
+  [training_process]:
+    Alternate motif mining on both graphs, functor assignment via combinatorial matching with
+    continuous confidences, and commutativity-driven repair of either the functor or the target
+    graph.
+  [inference_process]:
+    Map the query structure through the functor, execute mapped procedures in the target, and
+    pull results back through the same functor.
+  [computational_hypothesis]:
+    Motif mining O(E) per graph; functor repair O(|F|·avg_degree); procedure transport O(size of
+    procedure graph); no gradient passes.
+  [memory_hypothesis]:
+    persistent: two adjacency graphs O(V+E) plus functor table O(V); temporary: matching
+    worklists O(V).
+  [closest_prior_art]: Backprop as Functor (Fong, Spivak & Tuyéras, 2019) [citation confidence: medium]; Relational
+       inductive biases and graph networks (Battaglia et al., 2018) [citation confidence: high]
+  [potential_distinction]:
+    The categorical work redescribes backpropagation of a fixed system as a functor; here the
+    functor between learned graphs is itself the acquired knowledge and its learning signal is
+    diagram commutativity error.
+  [failure_modes]:
+    Sparse graphs under-constrain the functor, so many spurious functors fit; commutativity loss
+    is weak when morphisms are noisy; combinatorial matching cost grows badly with graph size.
+  [cheapest_falsification_test]:
+    Build two synthetic relational domains sharing five laws (for example polynomial arithmetic
+    versus matrix arithmetic); check whether functor learning transports a sixth law unseen in
+    the target; zero transfer falsifies the mechanism.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Deliberately speculative; kept because the acquisition signal (commutativity violation) is
+       concrete and cheaply testable.
+====================================================================================================
+IDX 134 | SUR-0014 | source=surplus | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-18
+  [name]: Gauge-Field Knowledge Transport
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["gauge-fields", "local-frames", "transport"]
+  [core_insight]:
+    Knowledge is a gauge field: local frames fitted per data region plus learned transport rules
+    between adjacent regions; one tiny canonical rule serves the whole domain by parallel
+    transport, replacing a large global parameter set.
+  [assumption_challenged]: Challenges the assumption that one global parameter set must serve all inputs; a tiny canonical
+       rule plus learned transport can cover spatially heterogeneous mechanisms.
+  [knowledge_acquisition]:
+    Observed data is partitioned into regions and a local frame is fitted per region that maps
+    local data to a shared canonical form by small local residual fits. Transport rules between
+    adjacent regions are fitted from overlapping supports. Acquisition proceeds region by region
+    as data arrives, with discrete mesh refinement when regional residual exceeds budget.
+  [representation]: Region mesh with per-node frames F_i, edge transports T_ij, and one shared canonical rule r;
+       mesh nodes carry residual certificates.
+  [adaptation]:
+    Frames and transports update locally; the mesh refines discretely on residual alarms; the
+    canonical rule adapts slowly through transported residuals.
+  [retention]:
+    Mesh, frames, and transports are geometric artifacts retained exactly; refinement events are
+    logged so old predictions can be recomputed or invalidated.
+  [generalization]:
+    A new input is assigned a region, transported to the canonical frame, processed by the tiny
+    rule, and transported back; regions near the training support interpolate through transport
+    chains.
+  [mathematical_sketch]:
+    ŷ = T_{path}^{-1}·r(T_{path}(x)); fit: min_{F_i} Σ_{x∈R_i} ‖r(F_i(x)) − y‖²; T_ij = argmin_T
+    Σ ‖F_j(x) − T·F_i(x)‖².
+  [training_process]:
+    Grow the mesh from data density; fit frames locally; fit edge transports; run a global pass
+    adjusting the canonical rule through transported residuals with tiny updates.
+  [inference_process]:
+    Assign a region, transport in along the cheapest path, apply the canonical rule, transport
+    out.
+  [computational_hypothesis]:
+    Region assignment O(m) via mesh lookup; transport O(depth·d²); canonical rule evaluation
+    O(d·w); local fits O(n_i·d²).
+  [memory_hypothesis]:
+    persistent: mesh plus frames and transports O(m·d² + |edges|·d²); temporary: path search
+    state.
+  [closest_prior_art]: Gauge equivariant mesh CNNs (de Haan, Cohen & Welling, 2020) [citation confidence: medium]
+  [potential_distinction]:
+    Gauge-equivariant architectures fix the gauge structure by design for a known geometry; here
+    frames and transports are learned knowledge artifacts acquired per data region, and the
+    canonical rule is deliberately tiny.
+  [failure_modes]:
+    Long transport chains compound error across many hops; mesh refinement in high-curvature
+    regions explodes node count; a single canonical rule may be too weak for genuinely
+    heterogeneous mechanisms.
+  [cheapest_falsification_test]:
+    On data whose label rule is constant under a known spatially varying rotation field, verify
+    learned frames let a fixed tiny rule beat a direct global fit at equal budget on held-out
+    data; no gain falsifies the transport framing.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Bullet (i) idea two: local frames and transport; distinct from TEAM02B-17 which stores one
+       global group.
+====================================================================================================
+IDX 135 | SUR-0015 | source=surplus | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-37
+  [name]: Self-Absorbing Improvement Operator
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["improvement-operator", "contraction", "fixed-point"]
+  [core_insight]:
+    Acquire one improvement operator T and run x ← T(x) until examples are absorbed; T commits
+    only with a measured contraction certificate on a violation potential, so convergence
+    behavior is specified, not hoped for.
+  [assumption_challenged]: Challenges the assumption that learning must fit parameters to data; the system instead acquires
+       an operator whose iterates make stored data self-evident.
+  [knowledge_acquisition]:
+    Candidate operators from a parameterized family are tested for contraction: a violation
+    potential V over stored examples must decrease under iteration at a measured rate. Operators
+    with certified contraction commit; absorption is declared when iterates drive V below
+    tolerance for all stored examples. New examples that break the certificate trigger operator
+    refinement rather than storage growth.
+  [representation]: The operator T (compact parametric map) plus its contraction certificate: the potential function
+       V and the measured rate; no dataset-fitted weights beyond T.
+  [adaptation]:
+    T parameters and V change only at commit or refinement events; iteration depth at inference
+    adapts to the per-query potential decay.
+  [retention]:
+    T plus its certificate is a single artifact; retention is stable while the certificate
+    holds; certificate breaks are detectable and trigger refinement, making drift observable.
+  [generalization]:
+    Generalization is the operator fixed-point geometry: unseen inputs move under T toward
+    structures consistent with absorbed knowledge, governed by the measurable contraction basin.
+  [mathematical_sketch]:
+    x_{k+1} = T(x_k); V(x_{k+1}) ≤ (1−λ)·V(x_k); absorbed iff max_i V(x^{(i)}_K) < ε; commit T
+    iff λ̂ ≥ λ_min on training distribution.
+  [training_process]:
+    Propose T variants; run iterates on stored examples; estimate the contraction rate from
+    potential decay; commit above threshold; refine when new examples break the certificate;
+    bound iteration depth.
+  [inference_process]:
+    Iterate T on the query until the potential decays below tolerance; the reached fixed-point
+    basin is the answer.
+  [computational_hypothesis]:
+    Per iteration O(|T|) compute; absorption depth K ≈ log(ε/V_0)/log(1−λ); certificate audit
+    O(n_examples·K); no backpropagation.
+  [memory_hypothesis]:
+    persistent: T plus certificate O(|T| + m); temporary: iterate buffers.
+  [closest_prior_art]: Equilibrium propagation (Scellier & Bengio, 2017) [citation confidence: high]; Deep equilibrium
+       models (Bai, Kolter & Koltun, 2019) [citation confidence: high]
+  [potential_distinction]:
+    Equilibrium-based methods solve fixed points of a given energy during training; here the
+    acquired knowledge is the operator itself with a measured contraction certificate, and
+    examples are absorbed by iteration rather than fitted by gradients.
+  [failure_modes]:
+    Contraction certified on training examples may not extend beyond them, leaving a narrow
+    basin; slow contraction forces impractical iteration depths; multiple fixed points make
+    absorption ambiguous.
+  [cheapest_falsification_test]:
+    On a toy denoising task, verify the committed operator absorbs 95 percent of stored examples
+    within the depth bound and that held-out corrupted inputs converge at the certificate rate;
+    basin failure on held-out data falsifies generalization-by-contraction.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Bullet (v) idea one: single operator with explicit convergence certificate.
+====================================================================================================
+IDX 136 | SUR-0016 | source=surplus | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-38
+  [name]: Bootstrapped Operator Fixed-Point Hierarchy
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["operator-hierarchy", "idempotence", "stack-fixed-point"]
+  [core_insight]:
+    Acquire a stack of improvement operators, each certified on the composed output of levels
+    below; knowledge is the stack when composition is idempotent on absorbed examples, making
+    absorption a stack-wide fixed point rather than a single-operator contraction.
+  [assumption_challenged]: Challenges single-operator self-improvement by requiring idempotence across a composed
+       hierarchy, making absorption a stack-wide fixed-point condition.
+  [knowledge_acquisition]:
+    Operators are fitted bottom-up: level one reduces raw-example violation potential; level two
+    is fitted to make level-one outputs stable on composed iterates; each level commits when its
+    own potential contraction certificate passes. An example is absorbed when the composed stack
+    maps it within tolerance of itself. Re-audits can re-open a level, invalidating levels above
+    within an audit budget.
+  [representation]: Stack of parametric operators with per-level contraction certificates; violation potentials per
+       level; an absorbed-example registry with checksums to detect silent drift.
+  [adaptation]:
+    Level commits are discrete; committed levels freeze; upper levels adapt to frozen lower
+    outputs; re-opening a level is budgeted and propagates invalidation upward.
+  [retention]:
+    Per-level certificates make retention auditable; the checksum registry detects silent drift;
+    the stack is compact relative to example storage.
+  [generalization]:
+    Generalization comes from the composition basin structure: unseen inputs are pulled toward
+    stable absorbed configurations, and absorption depth measures knowledge coverage for the new
+    input.
+  [mathematical_sketch]:
+    Z = T_L ∘ … ∘ T_1; absorbed(x) iff ‖Z(x) − x‖ < δ; level ℓ certificate: V_ℓ(T_ℓ(y)) ≤
+    (1−λ_ℓ)·V_ℓ(y), y = T_{ℓ−1} ∘ … ∘ T_1(x).
+  [training_process]:
+    Bottom-up fitting: fit level one on raw examples; fit each next level on composed iterates;
+    verify stack idempotence on held-out samples; re-open the lowest violating level when audits
+    fail.
+  [inference_process]:
+    Run the composition on the query; if not absorbed, iterate the composition a bounded number
+    of times; output the nearest absorbed configuration.
+  [computational_hypothesis]:
+    Fitting level ℓ O(n·|T_ℓ|); stack pass O(Σ|T_ℓ|); absorption iterations bounded K; no end-
+    to-end backpropagation.
+  [memory_hypothesis]:
+    persistent: operator stack plus certificates O(Σ|T_ℓ| + L); temporary: per-level iterate
+    buffers.
+  [closest_prior_art]: Deep equilibrium models (Bai, Kolter & Koltun, 2019) [citation confidence: high]; Greedy layer-
+       wise training of deep networks (Bengio et al., 2007) [citation confidence: high]
+  [potential_distinction]:
+    Deep equilibrium models fix one implicit layer solved at inference and greedy layer-wise
+    training fits reconstructions; here each level is an explicit improvement operator certified
+    by its own potential, and absorption is defined by stack-wide idempotence.
+  [failure_modes]:
+    Level-wise fitting cascades early errors upward and the stack diverges instead of
+    converging; loose idempotence tolerance absorbs garbage configurations; re-opening levels
+    invalidates expensive upper-level fits.
+  [cheapest_falsification_test]:
+    On a small symbolic-cleanup task, verify stack absorption on at least 90 percent of held-out
+    inputs and that absorbed outputs respect task rules; divergence or garbage absorption
+    falsifies the hierarchy.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Bullet (v) idea two: stack-wide idempotent fixed point; distinct from TEAM02B-37 single-operator
+       contraction. Near-duplicate risk flagged in report.

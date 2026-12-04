@@ -1,0 +1,1101 @@
+====================================================================================================
+IDX 61 | IDEA-0061 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-12
+  [name]: Inverse-Resolution Update Foundation
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["symbolic", "ilp", "logic-native-loss"]
+  [core_insight]:
+    Treat inverse resolution - deriving the most general clauses that, with background
+    knowledge, entail observed facts while excluding negatives - as the primitive update
+    operation of a streaming learner: each example triggers one bounded clause operation, and
+    the native loss is logical inconsistency count, never a scalar error surface.
+  [assumption_challenged]: It assumes learning signals are numeric error magnitudes; here the signal is logical -
+       entailment, inconsistency, and the generality ordering over clauses - and updates are
+       chosen by coverage deltas.
+  [knowledge_acquisition]:
+    A positive example not entailed by current clauses plus background triggers inverse
+    entailment: construct the bottom clause for that example, sample a generalization from it
+    under mode constraints, and accept it if it covers the positive without covering sampled
+    negatives; a negative example covered by some clause forces specialization of that clause
+    (literal adjustment).
+  [representation]: Knowledge is a logic program (Horn clauses) plus background predicates and per-clause coverage
+       tables; the program is directly executable at inference by resolution.
+  [adaptation]:
+    What changes: clause addition, literal-level specialization and generalization, clause
+    deletion on contradiction; mode declarations make structural priors explicit and inspectable
+    rather than hidden in architectures.
+  [retention]:
+    Clauses persist exactly with no numeric drift, so old knowledge is never silently corrupted;
+    corruption is detectable as contradiction; shared background predicates persist across
+    tasks.
+  [generalization]:
+    Variables in clauses give universal instantiation to unseen ground cases; predicate
+    invention (introducing helper literals) builds deeper abstractions; entailment applies
+    wherever the background language reaches.
+  [mathematical_sketch]:
+    C <- C union {c : c in Generalizations(B, e_plus, C), C union {c} consistent, {e_plus}
+    subset of Covers(c)}; loss: Inc(C) = |{e_plus not entailed}| + |{e_minus entailed}|;
+    minimize Inc by clause operations.
+  [training_process]:
+    Process examples incrementally with a bounded search budget per bottom clause; after each
+    operation, run a sampled consistency check; when coverage plateaus, trigger bounded
+    predicate invention; keep a mode-biased language to stay tractable.
+  [inference_process]:
+    SLD resolution query answering on the learned program; an optional clause-weight layer
+    supplies graded uncertainty.
+  [computational_hypothesis]:
+    Per update: bottom-clause construction O(|e| * |B|) plus bounded search O(k * ops); per
+    inference: resolution cost O(program size * depth); no MACs.
+  [memory_hypothesis]:
+    persistent: clause set and background O(program); temporary: bottom clauses and coverage
+    samples.
+  [closest_prior_art]: Inductive Logic Programming (Muggleton, 1991) [citation confidence: high]; FOIL (Quinlan, 1990)
+       [citation confidence: high]; Meta-Interpretive Learning (Muggleton et al., approx
+       2014-2015) [citation confidence: medium-high]
+  [potential_distinction]:
+    ILP is a mature batch rule-mining field; the specific claim here is narrower - inverse
+    resolution as the atomic update operation of a streaming learner, one clause per example
+    with incremental consistency, that is, ILP as a learning foundation rather than a mining
+    tool.
+  [failure_modes]:
+    Bottom-clause search explodes with rich background knowledge; a single mislabeled example
+    forces damaging specialization; the choice of predicates and arities dominates all outcomes.
+  [cheapest_falsification_test]:
+    Stream 10k examples of a small relational task; if per-example incremental clause updates
+    cannot reach the accuracy of batch ILP on the same data, the incremental-as-foundation claim
+    fails.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Explicitly the ILP-as-learning-foundation slot per assignment; TEAM-09 overlap flagged for merge
+       dedup.
+====================================================================================================
+IDX 62 | IDEA-0062 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-13
+  [name]: Trace-Guided Program Surgery
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["symbolic", "program-editing", "mcmc"]
+  [core_insight]:
+    A single probabilistic program is the entire learned model; learning is Metropolis-style
+    surgery on its abstract syntax tree, where the proposal distribution over edits is trained
+    from execution traces - the system learns how to edit itself from the way its own
+    computations actually went.
+  [assumption_challenged]: It assumes parameters must be continuous tensors tuned by gradients; here the only plastic
+       objects are a discrete program and a small edit-proposal policy, and the acceptance rule
+       is Bayesian marginal likelihood.
+  [knowledge_acquisition]:
+    Run the program on an example and record its trace (branch outcomes, sampled values,
+    residuals); a trace-conditioned proposal network emits an AST edit (replace subtree, wrap in
+    loop, change a distribution call); the edit is accepted with the Metropolis probability on
+    marginal likelihood and proposal ratios; the proposal network is updated from accept and
+    reject outcomes.
+  [representation]: Knowledge is the program (AST with stochastic choices) plus the edit policy; a library of
+       reusable subtrees can be distilled from accepted structures over time.
+  [adaptation]:
+    What changes: the program's structure and symbolic constants via accepted edits, and the
+    proposal policy weights; nothing numeric-gradient-like exists anywhere in the loop.
+  [retention]:
+    The program persists verbatim; an accepted-edit changelog enables rollback; distilled
+    library subtrees persist as compressed, reusable skills.
+  [generalization]:
+    Programs generalize by construction through loops, recursion and abstraction; learned edit
+    policies transfer across tasks sharing the same DSL family.
+  [mathematical_sketch]:
+    acceptance: A(P -> P') = min(1, [p(D | P') * q(P' -> P)] / [p(D | P) * q(P -> P')]);
+    proposal: delta ~ q_phi(. | trace(P, D)); policy update: phi <- phi + eta * (A - 0.5) *
+    grad_phi log q_phi(delta | trace).
+  [training_process]:
+    Maintain a small population of program states evolving under trace-guided surgery
+    (sequential Monte Carlo flavor); estimate marginal likelihood by importance sampling over
+    the program's stochastic choices; run library distillation periodically.
+  [inference_process]:
+    Run the program with amortized inference for its latent choices; predictions come from the
+    program's return value.
+  [computational_hypothesis]:
+    Per update: one trace O(run) plus proposal-network pass O(q) plus likelihood estimation O(s
+    samples); per inference: O(run(P)) with amortized latents.
+  [memory_hypothesis]:
+    persistent: program, policy, library; temporary: traces and likelihood samples.
+  [closest_prior_art]: DreamCoder (Ellis et al., approx 2021) [citation confidence: high]; Bayesian program learning
+       (Lake, Salakhutdinov & Tenenbaum, 2015) [citation confidence: high]; library learning /
+       program abstraction family [citation confidence: medium]
+  [potential_distinction]:
+    DreamCoder alternates neural-guided synthesis from scratch with library abstraction; here a
+    single program is incrementally and surgically edited via a learned trace-conditioned
+    proposal under an MCMC acceptance scheme - no synthesis phases and no large recognition
+    network over programs, only a small edit policy.
+  [failure_modes]:
+    Marginal likelihood estimation for rich programs is noisy and poisons acceptance; helpful
+    edits are rare in enormous AST spaces (needle-in-haystack proposals); trace features may
+    miss what the next edit needs, blinding the proposal policy.
+  [cheapest_falsification_test]:
+    On list-manipulation DSL tasks with about 200 examples, check whether trace-guided surgery
+    reaches the accuracy of plain enumeration synthesis at equal compute; if not, learned-
+    proposal editing adds nothing over brute search.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Adjacent to TEAM02A-26 (mixture over many programs) - this edits one program; both flagged for
+       reviewer attention.
+====================================================================================================
+IDX 63 | IDEA-0063 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-14
+  [name]: Parse-Failure Grammar Growth
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["symbolic", "grammar-induction", "parse-driven"]
+  [core_insight]:
+    The learned model is a grammar, and learning is driven exclusively by parser-internal
+    structural events: parse failures force rule creation at the failure site, parse ambiguity
+    (many derivations of one string) forces nonterminal merging - knowledge acquisition is
+    grammatical accommodation, with no numeric loss anywhere.
+  [assumption_challenged]: It assumes a learner needs numeric targets or rewards; here the signals are the parser's own
+       failure and redundancy events, mapped deterministically to rule insertion and rule merge
+       operators.
+  [knowledge_acquisition]:
+    When a string fails to parse at substring u, introduce a rule covering u in the failing
+    context (reusing an existing nonterminal at a boundary when possible); when a string parses
+    with too many derivations, merge the nonterminal pair with the most similar distributional
+    contexts; both operators keep the grammar in normal form.
+  [representation]: Knowledge is a context-free grammar with per-rule usage statistics and distributional profiles
+       (context embeddings) for each nonterminal; the grammar is a readable conditional model.
+  [adaptation]:
+    What changes: the rule set, the nonterminal inventory (birth by failure, death by merge),
+    rule weights, and the nonterminal context profiles, which adapt continuously.
+  [retention]:
+    The grammar persists exactly; usage statistics decay only to nominate pruning candidates;
+    merged nonterminals keep the union of their profiles, so no evidence is discarded.
+  [generalization]:
+    Recursion in rules yields unbounded generalization; distributional similarity lets known
+    structure apply to novel strings; ambiguity control keeps the grammar compact and
+    predictive.
+  [mathematical_sketch]:
+    on failure: P <- P union {A -> u}, A = new or context-matched nonterminal; on ambiguity:
+    merge N_i, N_j if d(profile(N_i), profile(N_j)) < epsilon; monitor: L(G) = |P| - sum_s log
+    p_G(s) (tracked, not numerically optimized).
+  [training_process]:
+    Stream strings; parse each; apply failure or redundancy operators; periodically re-
+    normalize, prune near-zero-usage rules, and check grammar size as a sanity signal; no
+    optimizer is ever run.
+  [inference_process]:
+    Parse the input; predictions are the derivation structure plus the grammar's next-symbol
+    distribution - a generative predictor by parsing.
+  [computational_hypothesis]:
+    Per update: parsing O(|s|^3) worst case (CYK) or O(|s| * |G|) incremental; operator
+    application O(local); per inference: O(parse).
+  [memory_hypothesis]:
+    persistent: grammar O(|P| * rule size) plus profiles O(|N| * dim); temporary: parse charts
+    O(|s|^2).
+  [closest_prior_art]: Grammar induction from structured examples / ECGI (Sakakibara, approx 1992) [citation
+       confidence: medium]; k-reversible language inference (Angluin, 1982) [citation
+       confidence: medium-high]; RPNI (Oncina & Garcia, approx 1992) [citation confidence: high]
+  [potential_distinction]:
+    Classical grammar induction learns from labeled positive and negative examples, often with
+    an oracle; here both learning signals are generated internally by the parser itself (failure
+    and ambiguity), making it an unsupervised, streaming, self-driven foundation.
+  [failure_modes]:
+    Failure-driven rules can degenerate into string memorization if merge pressure is mistuned;
+    over-eager merging destroys real distinctions; context-free grammars may be the wrong
+    expressive class for the data.
+  [cheapest_falsification_test]:
+    Stream synthetic context-free languages (a^n b^n, palindromes over a small alphabet) online;
+    if the learned grammar's test perplexity does not beat an n-gram model on the same stream,
+    failure-driven growth underperforms trivial baselines.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Kept distinct from TEAM02A-24: operators fire on local parse events there vs global description-
+       length event selection here and there; differentiation stated in both entries.
+====================================================================================================
+IDX 64 | IDEA-0064 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-15
+  [name]: Self-Query Automata Induction
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["symbolic", "automata-induction", "self-oracle"]
+  [core_insight]:
+    Active automata learning without a teacher: the learner interrogates its own accumulated
+    experience as both membership and equivalence oracle - L*-style observation tables are
+    filled by replaying stored interaction traces, and equivalence checks are predictive-
+    disagreement tests on fresh experience.
+  [assumption_challenged]: It assumes model induction needs a teacher oracle or labeled counterexamples; here the
+       environment's own past behavior is the oracle, and learning is structuring one's
+       experience into a minimal state machine.
+  [knowledge_acquisition]:
+    Maintain an observation table over prefixes and suffixes; table entries are filled by
+    replaying stored traces (self-membership queries); closedness and consistency violations
+    promote rows to states or split states; a candidate automaton is hypothesized, then compared
+    against newly collected experience, and every predictive disagreement becomes a
+    counterexample that refines the machine.
+  [representation]: Knowledge is a DFA or Mealy machine with state equivalence classes, plus the observation table
+       retained as the machine's evidence memory.
+  [adaptation]:
+    What changes: the state set, transition function, and the evidence table; every change is
+    driven by replayed or freshly generated experience, not by loss derivatives.
+  [retention]:
+    The automaton is a compressed, durable retelling of experience; the table can be pruned once
+    the machine stabilizes; new-domain data resumes refinement warm-started from the current
+    machine.
+  [generalization]:
+    A minimal automaton generalizes to all input strings by construction; unexplored states
+    yield explicit abstention rather than confident guesses.
+  [mathematical_sketch]:
+    hypothesis: states = distinct rows of table T, delta([s], a) = [s . a]; on disagreement set
+    D: while exists (s, a) in D with output mismatch, S <- S union {s . a'} (counterexample-
+    driven splitting); M <- quotient(M) after stabilization.
+  [training_process]:
+    Interleave behavior collection (the agent's normal operation generates new evidence), table
+    filling by replay, hypothesis construction, fresh-experience testing, and disagreement-
+    driven refinement; loop indefinitely.
+  [inference_process]:
+    Run the automaton on the input and emit the transition-labeled response; abstain when the
+    current state lacks confirming evidence.
+  [computational_hypothesis]:
+    Per update: table operations O(|S| * |E|) plus replay O(len); per inference: O(|input|)
+    transitions, extremely cheap.
+  [memory_hypothesis]:
+    persistent: automaton O(|Q| * |alphabet|) plus evidence table O(|S| * |E|); temporary:
+    replay buffers.
+  [closest_prior_art]: L* (Angluin, 1987) [citation confidence: high]; RPNI (Oncina & Garcia, approx 1992) [citation
+       confidence: high]; active automata learning for protocol inference [citation confidence:
+       medium]
+  [potential_distinction]:
+    L* and RPNI assume an external teacher or oracle for equivalence queries; this replaces the
+    teacher with self-experience replay plus predictive-disagreement tests, making active
+    learning fully self-contained - the scientific bet is whether self-generated counterexamples
+    suffice.
+  [failure_modes]:
+    Experience coverage bias: states never visited are never learned, with no exploration
+    pressure beyond current behavior; noise in replayed traces corrupts table entries and needs
+    consensus smoothing; tables grow quadratically with alphabet richness.
+  [cheapest_falsification_test]:
+    In a gridworld with stochastic but stationary dynamics, self-learn the transition machine
+    from own experience; if induced-machine one-step prediction accuracy is below an RNN
+    baseline trained on the same data, the self-oracle claim loses.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: TEAM-09 adjacency noted; distinct from TEAM02A-34, which quotient-merges an existing continuous
+       model rather than inducing from raw experience.
+====================================================================================================
+IDX 65 | IDEA-0065 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-16
+  [name]: Version-Space Constraint Shrinking
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["constraint-satisfaction", "version-space", "interval-arithmetic"]
+  [core_insight]:
+    Learning is monotone shrinkage of the feasible hypothesis SET under example-implied
+    constraints, maintained with interval arithmetic so membership stays cheaply decidable; the
+    feasible region itself, not a point inside it, is the learned knowledge, and prediction can
+    be set-valued.
+  [assumption_challenged]: It assumes learning must collapse to a single point hypothesis via scalar-loss descent; here
+       examples only ever remove possibilities, no numeric loss is ever formed, and uncertainty
+       is read directly off the remaining set.
+  [knowledge_acquisition]:
+    Each labeled example contributes a constraint (output must lie in a tolerance interval at
+    that input); constraint propagation tightens per-parameter interval boxes by intersection;
+    contradictions (empty box) trigger witness diagnosis, where stored example-ids per bound
+    identify the conflicting evidence for repair.
+  [representation]: Knowledge is interval boxes per parameter plus a dependency graph of which constraints touched
+       which bounds; optional lazy SMT-style propagators handle nonlinear couplings.
+  [adaptation]:
+    What changes: box bounds (monotone shrinkage only) and the witness-provenance graph; nothing
+    is fitted - consistency is the sole target.
+  [retention]:
+    Boxes persist exactly; witness ids per bound give interpretable provenance and safe rollback
+    when noise is diagnosed; shrinking never discards information that was consistent with the
+    data.
+  [generalization]:
+    Prediction is the set of outputs consistent with all constraints (interval forward
+    evaluation); boxes narrow over time so predictions sharpen; the dependency graph supports
+    analogy by showing which constraints bind which parameters.
+  [mathematical_sketch]:
+    H_{t+1} = H_t intersect {h : h satisfies c_e}, maintained componentwise: [l, u] <- [l, u]
+    intersect Sat(c_e); prediction: y_hat in Eval(Box, x) via interval forward evaluation.
+  [training_process]:
+    Stream examples; propagate constraints; on emptiness, run witness diagnosis and mark or
+    down-weight the offending data; optionally query actively for examples that split the
+    remaining boxes the most.
+  [inference_process]:
+    Interval forward pass returns output lower and upper bounds; point prediction is the
+    interval center; abstain when the interval is too wide.
+  [computational_hypothesis]:
+    Per update: O(d) box updates plus propagation O(graph); per inference: about 2x a standard
+    forward pass (interval arithmetic).
+  [memory_hypothesis]:
+    persistent: boxes O(d) plus witness ids per shrink; temporary: propagation stack.
+  [closest_prior_art]: Version spaces (Mitchell, 1982) [citation confidence: high]; interval constraint propagation /
+       abstract interpretation (Cousot & Cousot, 1977) [citation confidence: high]; SMT-based
+       verification family [citation confidence: medium]
+  [potential_distinction]:
+    Mitchell's version spaces maintain symbolic concept lattices; this maintains continuous
+    feasible regions with interval propagation and witness provenance, treating the feasible set
+    itself as persistent knowledge rather than a transient filter.
+  [failure_modes]:
+    Componentwise boxes lose cross-parameter dependencies, so shrinkage becomes too
+    conservative; noise breaks monotonicity and demands costly repair; the feasible set may stay
+    huge, producing vacuous predictions.
+  [cheapest_falsification_test]:
+    Train linear regression by box shrinking with tolerance epsilon; if the final box volume is
+    not within about two orders of magnitude of the plausible region around the least-squares
+    solution after the same examples, propagation is too weak to matter.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: The SMT-flavored sibling is TEAM02A-17 (lemma learning); this entry is pure monotone shrinkage,
+       deliberately separated.
+====================================================================================================
+IDX 66 | IDEA-0066 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-17
+  [name]: Conflict-Driven Lemma Learning
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["constraint-satisfaction", "cdcl", "negative-knowledge"]
+  [core_insight]:
+    Import CDCL - the engine of modern SAT solvers - as a learning foundation: examples assert
+    constraints, unit propagation spreads them, contradictions are analyzed into lemmas
+    (negations of conflict causes), and learning is precisely the growth of a permanent lemma
+    database of what the world cannot be.
+  [assumption_challenged]: It assumes learning accumulates positive knowledge about the target function; here competence
+       comes from accumulated negative, universally-valid knowledge, and the lemma database, not
+       a fitted function, is the model.
+  [knowledge_acquisition]:
+    Encode the hypothesis space as Boolean or theory variables; each example asserts its
+    constraints as clauses; unit propagation runs incrementally; on conflict, conflict analysis
+    over the implication graph yields a learned lemma excluding the conflict cause; backjump and
+    continue; lemma activity scores manage retention and deletion.
+  [representation]: Knowledge is the clause database (units, example clauses, lemmas) plus learned variable
+       activities; hypothesis selection is any satisfying model of the database, found by search
+       when needed.
+  [adaptation]:
+    What changes: the clause database grows; variable activities and restart policies adapt from
+    conflict statistics; the learned emphasis is on which variables matter, a form of learned
+    attention.
+  [retention]:
+    Lemmas persist subject to activity-based deletion for bounded memory; across tasks, shared-
+    vocabulary lemmas can be kept, giving a natural continual-learning mechanism through
+    negative knowledge.
+  [generalization]:
+    Lemmas are universally valid over the encoding, so they apply to any future example
+    triggering the same conflict pattern; theory lemmas extend coverage to arithmetic and other
+    theories via SMT.
+  [mathematical_sketch]:
+    conflict C: lemma l = not(l_1 or ... or l_k) from the first-UIP cut of the implication
+    graph; Sigma <- Sigma union {l}; activity: act(v) <- act(v) * decay + 1 on use in
+    propagation or conflicts.
+  [training_process]:
+    Stream examples as assumption-scoped constraint batches through an incremental SAT/SMT
+    solver; run propagation and conflict analysis continuously; extract models only when
+    prediction is required; maintain deletion policies for bounded memory.
+  [inference_process]:
+    Prediction: solve the database plus query constraints for a satisfying assignment and read
+    the label variable; cache models per query region to amortize.
+  [computational_hypothesis]:
+    Per update: propagation O(cascade) plus conflict analysis O(lemma size), usually tiny;
+    occasional expensive SAT search; per inference: solver time (amortized by caching and warm
+    starts).
+  [memory_hypothesis]:
+    persistent: clause database O(#clauses * len); temporary: implication graph and assumption
+    stacks.
+  [closest_prior_art]: CDCL / GRASP (Marques-Silva & Sakallah, 1996) [citation confidence: high]; DPLL(T) (Nieuwenhuis,
+       Oliveras & Tinelli, approx 2006) [citation confidence: high]; SAT restart and heuristic
+       learning literature [citation confidence: medium]
+  [potential_distinction]:
+    SAT/SMT solvers answer given problem instances; the reframing treats lemma acquisition
+    itself as the learning mechanism of a streaming learner whose knowledge is negative and
+    universal, with continual learning via persistent lemma bases - an inversion of the usual ML
+    objective.
+  [failure_modes]:
+    Encoding real-valued tasks into SAT/SMT is lossy and size-exploding; lemma databases explode
+    and deletion trades memory against knowledge; inference requires search with exponential
+    worst case, acceptable only with caching.
+  [cheapest_falsification_test]:
+    Encode a small digit-classification task as bit-vector constraints and stream 1k examples
+    through an incremental CDCL loop; if accuracy does not beat a naive Bayes baseline on the
+    same CPU budget, negative-knowledge accumulation is not competitive even at toy scale.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Distinct from TEAM02A-19 (e-graphs merge equivalent terms; CDCL learns conflict lemmas) and from
+       TEAM02A-18 (MaxSAT optimization variant); all three deliberately separate.
+====================================================================================================
+IDX 67 | IDEA-0067 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-18
+  [name]: Weighted-MaxSAT Native Loss
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["constraint-satisfaction", "maxsat", "discrete-native"]
+  [core_insight]:
+    Take weighted partial MaxSAT literally as the loss: each training example is a hard clause
+    (input encoding) plus a soft clause (desired output), and training is local search over
+    discrete hypothesis assignments minimizing total falsified clause weight - no differentiable
+    surrogate ever enters the loop.
+  [assumption_challenged]: It assumes continuous surrogates like cross-entropy are necessary to get usable optimization
+       signals; here the loss is exactly constraint-violation weight and the optimizer is
+       combinatorial local search over a discrete hypothesis space.
+  [knowledge_acquisition]:
+    Each example is compiled to clauses; the search state is a variable assignment updated by
+    WalkSAT-style moves (pick a falsified soft clause, flip the variable minimizing weight-
+    weighted break cost, with noise escapes); clause weights adapt from realized mistake
+    frequency, so hard examples gain influence over time.
+  [representation]: Knowledge is the current best assignment plus adaptive clause weights; the clause database is
+       the task encoding and the weights are the learned emphasis layer.
+  [adaptation]:
+    What changes: the assignment (flips), clause weights (from violations), and optionally the
+    clause set, when frequent co-violation patterns are promoted into derived soft clauses.
+  [retention]:
+    The best assignment persists with its violation profile; weight adaptations persist; derived
+    soft clauses persist as compressed experience of co-occurring errors.
+  [generalization]:
+    Discrete hypothesis variables (presence of features or rules) support combinatorial
+    generalization; weight adaptation provides instance-difficulty-aware fitting without
+    changing the model class.
+  [mathematical_sketch]:
+    L(x) = sum_{hard e} M * 1{x does not satisfy C_e} + sum_{soft e} w_e * 1{x does not satisfy
+    C_e}; move: flip v* = argmin_v [Break(v) - Make(v)]; weights: w_e <- gamma * w_e +
+    1{violated at t}.
+  [training_process]:
+    Initialize from a boxed or random assignment; run local search with adaptive noise on the
+    streaming clause database; snapshot the best assignment; periodically rebuild derived
+    clauses from violation co-occurrence statistics.
+  [inference_process]:
+    Assert the input clauses (clamping), re-run a bounded local search warm-started from the
+    stored best assignment, and read the output variables.
+  [computational_hypothesis]:
+    Per update: O(clauses touched per flip), roughly local; per inference: bounded search (worst
+    case exponential, amortized by warm start and caching).
+  [memory_hypothesis]:
+    persistent: assignment O(V) plus weights O(#clauses); temporary: violation lists.
+  [closest_prior_art]: WalkSAT (Selman, Kautz & Cohen, approx 1993-1994) [citation confidence: high]; MaxSAT local
+       search family [citation confidence: high]; adaptive clause weighting in SAT competition
+       solvers [citation confidence: medium]
+  [potential_distinction]:
+    WalkSAT and MaxSAT solvers optimize formulas given to them; here the training set itself is
+    the formula, clause weights are the learned parameters, and the mechanism is proposed as a
+    foundation for learning discrete world models natively, without surrogates.
+  [failure_modes]:
+    Local search gets trapped without gradient-shaped escape routes; scaling to millions of
+    clauses is doubtful; weight adaptation can oscillate on noisy data.
+  [cheapest_falsification_test]:
+    Learn a 20-variable Boolean function from 2k noisy examples as weighted MaxSAT with adaptive
+    weights; if test accuracy is below a decision-tree baseline at equal compute, discrete-
+    native optimization underperforms.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Sibling of TEAM02A-17 (propagation and lemmas); this is the optimization-flavored variant, kept
+       separate by design.
+====================================================================================================
+IDX 68 | IDEA-0068 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-19
+  [name]: E-Graph Saturation Learning
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["symbolic", "e-graph", "equivalence-accumulation"]
+  [core_insight]:
+    Persistent memory is an e-graph (congruence-closed equivalence classes of terms); learning
+    happens as data-driven merging of e-classes - when two internal terms agree on observed data
+    they are unified - and rewrite saturation grows class contents; the deployed model is
+    extracted as the minimum-cost consistent term.
+  [assumption_challenged]: It assumes learning must select and refine one hypothesis; here all syntactically distinct
+       candidate hypotheses coexist as e-classes, and learning is the monotone accumulation of
+       equivalences between them until the structure collapses to the simplest consistent
+       program.
+  [knowledge_acquisition]:
+    Incoming examples trigger evaluation of candidate terms; agreement between candidates and
+    data produces merge operations, each firing congruence closure to propagate equivalence into
+    all contexts; periodic saturation applies the rewrite rule set in both directions to insert
+    derived variants; contradictory classes are quarantined and pruned.
+  [representation]: Knowledge is the e-graph (hash-consed terms, union-find classes, per-class data statistics via
+       e-class analyses) plus the rewrite rule set, which itself can grow from confirmed
+       equivalence patterns.
+  [adaptation]:
+    What changes: the equivalence structure (merges are permanent by design - monotone
+    knowledge), class analyses, and the derived rule set; extraction is recomputed cheaply as
+    the graph evolves.
+  [retention]:
+    Merges are never undone, so knowledge only accumulates; class analyses retain the supporting
+    evidence; hash-consing compresses shared structure so the graph stays small.
+  [generalization]:
+    Congruence closure propagates learned equivalences into all contexts, a free form of
+    structural generalization; the extracted minimal term is the compressed general rule; new
+    inputs reuse saturated classes.
+  [mathematical_sketch]:
+    merge(a, b) if agreement_rate over data D > 1 - delta; E <- E / congruence-closure(merge);
+    model = argmin_{t in E} cost(t) subject to consistency on D; rule induction: repeated
+    confirmed (a, b) patterns yield rewrite l -> r.
+  [training_process]:
+    Stream examples; evaluate candidate terms from current classes; merge on agreement; saturate
+    under a budget; re-extract the best term; quarantine classes contradicted by data; keep
+    saturation worklists bounded to avoid blowup.
+  [inference_process]:
+    Extract once per data block and run the extracted term, or evaluate the query inside the
+    e-graph and return the class's best representative.
+  [computational_hypothesis]:
+    Per update: evaluation O(candidates) plus merge O(log) amortized plus bounded saturation
+    O(|E| * |R|) per round; per inference: O(extracted term size).
+  [memory_hypothesis]:
+    persistent: e-graph O(#terms) with hash-consing compression; temporary: saturation
+    worklists.
+  [closest_prior_art]: Equality saturation and e-graphs (Tate et al., 2009; egg, Willsey et al., 2021) [citation
+       confidence: high]; congruence closure (Downey, Sethi & Tarjan, approx 1978-1980)
+       [citation confidence: high]
+  [potential_distinction]:
+    E-graphs are program-optimization infrastructure; the reframing is learning: data-driven
+    equivalence accumulation is the knowledge-acquisition event, the e-graph is the lifetime
+    memory, and extraction is model selection - a monotone, auditable learning substrate.
+  [failure_modes]:
+    Saturation blowup is the known e-graph failure mode; noisy data produces false merges that
+    are irreversible by design, so quarantine buffers are mandatory; candidate generation needs
+    a decent seed language to have anything to merge.
+  [cheapest_falsification_test]:
+    On noisy symbolic-regression points, run data-driven merges plus extraction; if extracted
+    expressions are not more noise-robust than greedy symbolic regression at equal compute,
+    equivalence merging adds no value.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Distinct from TEAM02A-17 (negative lemmas) and TEAM02A-11 (rules as the learned object; here
+       rules are bookkeeping over an equivalence memory).
+====================================================================================================
+IDX 69 | IDEA-0069 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-20
+  [name]: Hypothesis Market Wealth Dynamics
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["economic", "prediction-market", "wealth-dynamics"]
+  [core_insight]:
+    An internal market of hypothesis-traders: each holds a persistent wealth (credibility
+    budget), buys shares in outcome predictions at market prices, and learning is wealth
+    redistribution by a proper scoring rule - competence accumulates as capital, forgetting is
+    bankruptcy, and attention is wealth-weighted influence, with no global optimizer existing at
+    all.
+  [assumption_challenged]: It assumes a single learning signal should update one model; here many partial hypotheses self-
+       organize through an economic mechanism whose only force is budget redistribution,
+       including birth, mutation spending and bankruptcy.
+  [knowledge_acquisition]:
+    On each datum, traders quote predictive prices and buy shares through a market maker; after
+    the outcome is revealed, wealth transfers by realized scoring; wealthy traders may spend
+    capital to spawn mutated variants; all traders pay an upkeep cost proportional to their
+    complexity, so complexity must earn its keep.
+  [representation]: Knowledge is the population of traders with wealths plus the market-maker state; prediction is
+       the wealth-weighted aggregate quote; traders can be tiny models, rules, or templates.
+  [adaptation]:
+    What changes: the wealth vector (primary learning variable), trader parameters (via paid
+    mutations), and population composition (births and bankruptcies); prices aggregate the
+    crowd's current belief.
+  [retention]:
+    Wealth is persistent and conserved modulo upkeep - no decay-based forgetting; bankrupt
+    traders' logs are archived; long-lived traders anchor stability.
+  [generalization]:
+    Aggregation over wealth-ranked diverse traders is robust (crowd wisdom); when the regime
+    shifts, wealth flows to previously poor traders whose hypotheses fit, giving automatic model
+    switching.
+  [mathematical_sketch]:
+    clearing: p_bar = sum_i W_i p_i / sum_i W_i; wealth: W_i^{t+1} = W_i^t + s_i * (y - p_i^t) -
+    upkeep_i; birth: spawn h' ~ mutate(h_i) iff W_i > kappa.
+  [training_process]:
+    Stream data; the market clears per datum; upkeep, subsidy and birth parameters are tuned by
+    a slow outer loop against long-run aggregate accuracy; a diversity floor subsidizes small
+    traders to prevent plutocracy.
+  [inference_process]:
+    Query the market: traders quote, the market maker aggregates the wealth-weighted median or
+    mean; abstain when quote entropy is high.
+  [computational_hypothesis]:
+    Per update: O(P) quotes plus O(P) wealth updates; per inference: O(P) quotes; no gradients
+    anywhere.
+  [memory_hypothesis]:
+    persistent: trader states O(P * d) plus wealth O(P); temporary: clearing buffers.
+  [closest_prior_art]: Prediction markets / LMSR market maker (Hanson, 2003) [citation confidence: high]; Hedge /
+       multiplicative weights and AdaBoost (Freund & Schapire, approx 1995-1997) [citation
+       confidence: high]; Bayesian model averaging equivalence results [citation confidence:
+       medium]
+  [potential_distinction]:
+    Hedging algorithms update weights from realized losses; the market formulation adds budgets,
+    mutation spending, complexity upkeep and birth-bankruptcy dynamics - economic self-
+    organization rather than a weight-update rule; Hedge is the zero-budget degenerate case of
+    this mechanism.
+  [failure_modes]:
+    Wealth concentration collapses the effective population to one trader (plutocracy); the
+    market-maker subsidy design dominates outcomes and is finicky; mutation spending is blind
+    without gradient guidance and can be wasted.
+  [cheapest_falsification_test]:
+    Run 200 tiny linear-model traders on a streaming regression benchmark; if the wealth-
+    weighted aggregate is not better than uniform averaging of the same traders, the economic
+    layer adds no signal.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Hedge/AdaBoost adjacency flagged; distinct from TEAM02A-23 (cooperative Shapley) and TEAM02A-21
+       (best-response equilibrium).
+====================================================================================================
+IDX 70 | IDEA-0070 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-21
+  [name]: Fictitious-Play Module Equilibrium
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["game-theoretic", "equilibrium-seeking", "best-response"]
+  [core_insight]:
+    The system is a population of specialist modules playing a repeated game whose payoffs are
+    prediction residuals on shared data; learning is iterated best response (fictitious play):
+    each module adjusts its strategy against the empirical mixture of the others, and knowledge
+    is the convergent mixed-strategy profile rather than any single optimized model.
+  [assumption_challenged]: It assumes a learner must hold one globally optimized parameter set coordinated by a shared
+       loss; here coordination emerges from local best responses with no global objective ever
+       evaluated.
+  [knowledge_acquisition]:
+    Each round, every module observes the empirical strategy profile (what the other modules
+    currently predict on the data) plus its own local payoff (residual where it alone is
+    responsible). It computes a best response to the empirical mixture - which local parameters
+    would have maximized its own payoff against those others - and moves partially toward it.
+    The profile history, not a gradient, is the learning signal.
+  [representation]: Knowledge is a mixed-strategy profile: each module stores its parameter vector plus an
+       accumulated histogram of co-play situations (which inputs the other modules claimed).
+       Beliefs about teammates are empirical frequency tables over that histogram.
+  [adaptation]:
+    Module parameters move toward their best response to the averaged historical profile; the
+    mixture weights over modules update by realized payoffs; a module's situation histogram
+    grows with each round. Structure changes only via payoff-triggered module retirement.
+  [retention]:
+    Parameter vectors and co-play histograms persist verbatim between rounds; convergence is
+    monotone in the belief tables, so learned coordination survives; a dormant module keeps its
+    histogram and can re-enter with its old beliefs.
+  [generalization]:
+    Best responses are computed per situation from the histogram, so a novel input retrieves the
+    nearest co-play situation class and the corresponding local response; the equilibrium
+    profile defines behavior in uncovered regions through the modules' smooth local models.
+  [mathematical_sketch]:
+    sigma_i^{t+1} = (1 - alpha_t) sigma_i^t + alpha_t BR_i(sigma_{-i}^t), BR_i(s) = argmax_{a in
+    A_i} u_i(a, s); belief: mu_{-i}^t = (1/t) sum_{k<=t} sigma_{-i}^k; payoff: u_i =
+    -residual_i(D) under responsibility mask m_i(x) in {0,1}.
+  [training_process]:
+    Initialize modules with random specializations; iterate: all modules observe the current
+    profile, freeze it, compute best responses (local optimization allowed per module), then
+    update mixture weights by realized payoffs; decrease step size alpha_t ~ 1/t per fictitious-
+    play theory; stop when profile change per round falls below threshold.
+  [inference_process]:
+    Given input x, each module outputs its prediction and the mixture combines by current
+    profile weights; responsibility masks route residuals so no module is penalized for
+    another's territory.
+  [computational_hypothesis]:
+    Per round: each module one local optimization on its own parameters (cost of a small ridge-
+    type solve, O(d_i^3) or cheaper if cached) plus O(N_mod * d) for profile averaging; no
+    global backprop and no joint loss surface.
+  [memory_hypothesis]:
+    Persistent: module parameters plus co-play histograms (O(N_mod * S * d) bytes for S
+    situation classes); temporary: one frozen profile copy per round.
+  [closest_prior_art]: Fictitious play (Brown, 1951) [citation confidence: high]; learning in repeated games (Fudenberg
+       & Levine, approx 1995-1998) [citation confidence: medium]; mixture of experts with EM
+       routing (Jacobs et al., 1991) [citation confidence: high]
+  [potential_distinction]:
+    Mixture-of-experts fits routing by gradient or EM on a global likelihood; here each module
+    optimizes only against the frozen empirical profile of the others (game payoff, not joint
+    loss), and convergence to the equilibrium profile - not a likelihood maximum - is the
+    terminal state.
+  [failure_modes]:
+    Best-response cycling in non-weakly-acyclic games (no convergence); responsibility-mask
+    degeneracy where one module claims everything; histogram discretization error making beliefs
+    stale under distribution shift.
+  [cheapest_falsification_test]:
+    Two modules on 1D piecewise regression with a known split: if iterated best response does
+    not drive the boundary to the true split within about 50 rounds (measured boundary error),
+    the mechanism fails.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Sub-theme (e) equilibrium-seeking slot; honors forward reference from TEAM02A-20 notes ('best-
+       response equilibria'). Distinct from TEAM02A-20 (price/wealth clearing) and TEAM02A-23
+       (cooperative marginal-contribution credit). TEAM02B-24 (contract-bidding specialists)
+       flagged as cross-team economic-family adjacency for reviewers.
+====================================================================================================
+IDX 71 | IDEA-0071 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-22
+  [name]: Worst-Case Memory Corruption Game
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["adversarial", "memory-consolidation", "minimax"]
+  [core_insight]:
+    Learning is a two-player minimax game between a learner and an internal adversary whose only
+    power is corrupting or erasing the learner's stored traces; the equilibrium is knowledge
+    that provably survives worst-case memory damage, so robustness to forgetting is co-adapted
+    rather than regularized in.
+  [assumption_challenged]: It assumes retention is an auxiliary objective bolted on by regularization; here preserving
+       knowledge under an adversarial forgetting process is the central co-adaptation pressure
+       itself.
+  [knowledge_acquisition]:
+    The learner writes experience traces to memory. The adversary then chooses a corruption
+    (erase fraction, bit flips, trace substitutions) maximizing the learner's loss after
+    recovery from the corrupted set. The learner's update uses only the post-corruption residual
+    traces, so acquisition is shaped every round by the worst damage actually inflicted.
+  [representation]: Learner: parameterized mapping plus a redundant trace store with content-addressed redundancy
+       codes; adversary: a policy over corruption operators with a budget (max bits erased per
+       round). Both are plain parametric objects.
+  [adaptation]:
+    Learner parameters step to minimize loss on corrupted data; redundancy codes and write
+    placement adapt (which coordinates are duplicated) under the same pressure; adversary policy
+    improves by its realized damage. Alternating updates toward a saddle point.
+  [retention]:
+    Survival under sustained worst-case erasure is the retention guarantee: consolidation means
+    a trace's function can be reconstructed from surviving redundancy, and the equilibrium store
+    maintains function even as the adversary keeps erasing at its budget.
+  [generalization]:
+    The learner is optimized against a worst-case corruption family, not the observed
+    distribution, so it generalizes to corruptions never realized during training; the
+    adversary's policy class defines the generalization envelope explicitly.
+  [mathematical_sketch]:
+    theta_{k+1} = argmin_theta E_{c ~ pi_phi} L(f_theta, corrupt_c(M_k)); phi_{k+1} = argmax_phi
+    E_theta L(f_theta, corrupt_{pi_phi}(M_k)) s.t. bits(pi_phi) <= B; equilibrium value: V* =
+    min_theta max_{pi: bits<=B} E[L]; write policy: duplicate x iff sensitivity(x) > tau.
+  [training_process]:
+    Alternate: (1) learner trains K steps on the corrupted store; (2) adversary updates its
+    corruption policy by policy gradient on realized damage within bit budget B; anneal B
+    upward; stop when learner loss under the budget stops rising (saddle reached).
+  [inference_process]:
+    Ordinary forward pass of the learner; the adversary may be kept as a self-test that
+    regenerates worst-case corruptions to certify current function before deployment.
+  [computational_hypothesis]:
+    Per round: learner K local updates O(K * n * d MACs), adversary policy-gradient over
+    corruption operators O(C * n) with cheap corruption application O(n); no second-order terms;
+    total roughly 2-3x standard training cost.
+  [memory_hypothesis]:
+    Persistent: learner parameters, redundancy map (O(n) bytes), adversary policy (small net);
+    temporary: one corrupted copy of the store per round (transient O(n)).
+  [closest_prior_art]: Generative Adversarial Networks (Goodfellow et al., 2014) [citation confidence: high];
+       adversarial training with projected gradient attacks (Madry et al., approx 2017)
+       [citation confidence: high]; generative replay for continual learning (Shin et al.,
+       approx 2017) [citation confidence: medium]
+  [potential_distinction]:
+    GANs match distributions and adversarial training perturbs inputs; here the adversarial
+    dimension is internal memory itself, and the saddle point is a consolidation guarantee
+    (function survives erasure), not a sample-quality or input-robustness criterion.
+  [failure_modes]:
+    Adversary policy collapse to one trivial corruption family (learner overfits it);
+    instability of alternating dynamics; redundancy overhead grows until the store is mostly
+    duplicates.
+  [cheapest_falsification_test]:
+    MNIST-scale store of 1000 traces, adversary erases 30 percent each round: if reconstructed-
+    function accuracy after 50 rounds is not above the same learner trained without the game by
+    a consistent margin, the co-adaptation adds nothing.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Sub-theme (e) adversarial co-adaptation slot; GANs named as prior art per instructions. Related
+       to generative replay (named) but the pressure here is worst-case destruction, not sample
+       generation.
+====================================================================================================
+IDX 72 | IDEA-0072 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[{"flag": "RD_PROBABLE", "note": "structural events admitted by description-length accounting (REVIEW-A cluster 5)"}]
+  [prov_id]: TEAM02A-24
+  [name]: MDL Event-Gated Structure Growth
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["compression", "mdl", "structure-events"]
+  [core_insight]:
+    Structure changes are gated by exact two-part description length: every candidate structural
+    event (split, merge, add rule, delete component) is scored by the code length it induces for
+    model plus residual, and only strictly shortening events commit; learning is a discrete
+    event stream driven by global codelength, not a loss descent.
+  [assumption_challenged]: It assumes learning must move continuously in parameter space under a scalar surrogate loss;
+       here the plastic events are structural and the only arbiter is a bit count.
+  [knowledge_acquisition]:
+    The system maintains a model with a real-valued residual coder. Periodically a proposal
+    generator emits structural events; each event's exact code-length delta (model cost change
+    plus residual cost change after refitting the affected part) is computed; the best
+    shortening event commits, then the coder is updated. Data enters only through measured
+    residual code lengths.
+  [representation]: Knowledge is model structure plus a codebook: parameters are literal codebook entries with
+       assigned code lengths (shorter codes for frequently used components), so the
+       representation and its own compression are the same object.
+  [adaptation]:
+    What changes: the event log - structure edits with Jacobian-free refitting of affected
+    components, and codebook reassignment (frequent components get shorter codes). No gradients;
+    only exact length arithmetic and local refits.
+  [retention]:
+    Committed structure and codebook persist unchanged unless a shortening event replaces them;
+    monotone decrease of total length means nothing accepted can degrade past knowledge, giving
+    retention by construction.
+  [generalization]:
+    Shorter total codes correlate with predictive structure, so accepted events are precisely
+    those that compress data with fewer effective symbols; prediction uses the refit model whose
+    complexity was paid for honestly in bits.
+  [mathematical_sketch]:
+    Commit event e iff: L(M (+) e) + L(D | M (+) e) < L(M) + L(D | M) - gamma, gamma = refit
+    noise margin; L(M) = sum_c l(c) over codebook entries with l(c) = -log2 p(c); residual cost
+    L(D|M) from a real-valued coder with learned precision.
+  [training_process]:
+    Stream data; between batches, enumerate candidate events near high-residual regions, compute
+    deltas by refitting only touched components, commit the best negative-delta event, reassign
+    code lengths; continue until no event shortens (local MDL optimum).
+  [inference_process]:
+    Standard forward evaluation of the committed model; code lengths play no role at inference.
+  [computational_hypothesis]:
+    Per event: refit of affected component O(k * d_local^2) plus residual recoding of touched
+    data O(n_local); no full-model backprop; event evaluation parallelizable across candidates.
+  [memory_hypothesis]:
+    Persistent: structure + codebook + code lengths (O(P + |D|) bits); temporary: per-event
+    delta caches for touched regions only.
+  [closest_prior_art]: Minimum description length principle (Rissanen, 1978) [citation confidence: high]; MDL-based
+       Bayesian network structure learning (Lam & Bacchus, approx 1994) [citation confidence:
+       medium]; prequential MDL model selection (Grünwald, approx 2005-2007) [citation
+       confidence: medium]
+  [potential_distinction]:
+    MDL is normally a model-selection criterion among trained candidates; here it is the online
+    update rule itself - a stream of accepted structural events with codebook learning, with no
+    fitting-then-selecting separation.
+  [failure_modes]:
+    Greedy one-event commits stall in local codelength optima (no escape moves); exact refit
+    cost is high for global events; codebook reassignment can oscillate between two equal-length
+    models.
+  [cheapest_falsification_test]:
+    Polynomial-degree growth task: starting from a degree-1 model on noisy cubic data, does the
+    event stream reach degree 3 via accepted split events (checking the committed-degree
+    trajectory) without ever exceeding degree 4? Any stuck or runaway behavior falsifies the
+    gate.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Sub-theme (f) MDL slot; MDL named per instructions. Honors forward references from TEAM02A-02,
+       TEAM02A-08 and TEAM02A-14 notes ('global description-length event selection'). Distinct
+       from TEAM02A-09 (posterior over structures via RJMCMC) and TEAM02A-14 (local parse
+       events): here a global bit-count arbitrates discrete commits; also distinct from
+       TEAM02A-27, which schedules effort by the rate of length change rather than accepting
+       structure.
+====================================================================================================
+IDX 73 | IDEA-0073 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-25
+  [name]: Universal-Prior Program Mixture
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["compression", "solomonoff", "program-mixture"]
+  [core_insight]:
+    A bounded enumeration of short programs forms a Solomonoff-style mixture: each program is
+    weighted by its prefix-code prior 2^-length times the data likelihood it achieves, and
+    prediction is the prior-weighted mixture of program outputs - learning is reweighting and
+    extending the enumerable set, never gradient descent.
+  [assumption_challenged]: It assumes the hypothesis class must be a smooth parameterized family; here the class is an
+       enumerable space of explicit programs with complexity priors, and inference is
+       enumeration-weighted averaging in the Solomonoff sense.
+  [knowledge_acquisition]:
+    The enumerator generates programs in length order; each executes on accumulated data and
+    receives a likelihood through a tolerance kernel on outputs. Program weights multiply by
+    likelihood each datum; repeatedly failing programs are pruned from the live set; the live
+    frontier expands as compute allows, so data reshapes a prior-weighted ensemble of complete
+    models.
+  [representation]: Knowledge is the weighted set of surviving programs plus the enumeration state; each program is
+       explicit source with an assigned prefix code, making the ensemble literally a compressed
+       library of complete behaviors.
+  [adaptation]:
+    What changes: weights (multiplicative Bayesian update), the live set (prune, add from the
+    enumeration frontier), and occasionally the tolerance kernel scale. No parameters inside any
+    program are adjusted.
+  [retention]:
+    Programs are stored verbatim with weights; pruned programs can be regenerated
+    deterministically from the enumerator, so nothing is ever truly lost - retention is
+    reproducible by construction.
+  [generalization]:
+    Short consistent programs generalize broadly by the prior's simplicity bias; the mixture
+    hedges among all short explanations consistent with data, giving sensible behavior in
+    regions where no single program is certain.
+  [mathematical_sketch]:
+    w_i <- w_i * p(D_t | P_i), normalized; prior p(P_i) = 2^{-l(P_i)} (prefix code); prediction:
+    p(y | x) = sum_i w_i p(y | f_{P_i}(x), tau); frontier: extend live set S while compute
+    budget B remains, always by next-shortest program.
+  [training_process]:
+    Initialize enumerator and empty live set; each round: expand frontier by budget, execute
+    live programs on the new datum, multiply weights, prune below a weight floor; occasionally
+    refit the tolerance scale tau by marginal-likelihood grid. Training is enumeration plus
+    reweighting.
+  [inference_process]:
+    Run all live programs on the input (amortizable by caching per-program outputs on repeated
+    inputs) and mix outputs by weights.
+  [computational_hypothesis]:
+    Per datum: O(|S|) executions of small programs (each O(p_i) steps) plus O(|S|) weight
+    updates; dominated by execution; inference same as training, no separate phase.
+  [memory_hypothesis]:
+    Persistent: live program sources + weights + enumeration cursor (O(sum l(P_i)) bytes);
+    temporary: per-program output cache for the current batch.
+  [closest_prior_art]: Solomonoff induction / algorithmic probability (Solomonoff, 1964) [citation confidence: high];
+       Levin search (Hutter, approx 2000-2002) [citation confidence: medium]; program
+       enumeration in genetic programming and inductive synthesis (approx 1970s-2000s family)
+       [citation confidence: medium]
+  [potential_distinction]:
+    Solomonoff induction is a theoretical gold standard and Levin search a resource-bounded
+    variant; the proposal treats the bounded program mixture as a complete practical training
+    system - weight updates and frontier management as the whole of learning - with amortized
+    caching for repeated inputs.
+  [failure_modes]:
+    Live set too small (mixture under-covers); long programs needed for realistic data blow up
+    compute; the tolerance kernel scale quietly controls everything (mis-specification ruins the
+    likelihoods).
+  [cheapest_falsification_test]:
+    Sequence extrapolation on a sine with drifting amplitude: does the growing mixture beat a
+    length-matched LSTM trained normally on next-step error within equal wall-clock? If not,
+    enumeration weighting has no practical edge.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Sub-theme (f) algorithmic-probability slot. Adjacent to TEAM02A-13 (MCMC surgery on ONE program)
+       and TEAM02A-24 (structural events under a codelength gate): here the object is a prior-
+       weighted MIXTURE over enumerated complete programs with Bayesian reweighting; all three
+       flagged for reviewer attention.
+====================================================================================================
+IDX 74 | IDEA-0074 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-26
+  [name]: Execution-Scored Grammar of Programs
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["symbolic", "pcfg", "program-structure"]
+  [core_insight]:
+    The learned model is a probabilistic context-free grammar over program fragments; learning
+    re-estimates production probabilities from execution traces of sampled programs (inside-
+    outside over successful derivations) and splits high-entropy nonterminals, so program
+    structure grows where execution outcomes demand it.
+  [assumption_challenged]: It assumes program knowledge must live in one edited program or a library of named functions;
+       here the lasting knowledge is a distribution over derivations whose probabilities are the
+       plastic object.
+  [knowledge_acquisition]:
+    Sample programs from the grammar, execute them on tasks, score outcomes; an inside-outside
+    count over derivations, weighted by outcome, redistributes production probabilities toward
+    fragments that appear in successful executions; failures contribute negatively through the
+    same expectation. A nonterminal whose posterior entropy stays high is split by the context
+    event that distinguishes its usages.
+  [representation]: Knowledge is a PCFG: nonterminals, productions, probabilities, plus per-production success
+       statistics retained from all executions; derivations are the memory of what worked.
+  [adaptation]:
+    Probability vectors over productions are re-estimated each round (EM-style maximization of
+    outcome-weighted derivation likelihood); structure changes are discrete: nonterminal splits
+    when conditional usage profiles diverge, production deletion when success mass decays.
+  [retention]:
+    Production probabilities persist and move only under outcome-weighted counts; deleted
+    productions are archived with their statistics, so reversibility is cheap and prior
+    competence is not destroyed by one bad round.
+  [generalization]:
+    New tasks are served by sampling and executing programs from the current distribution;
+    because probabilities concentrate on fragments that generalized across past executions, the
+    sampler proposes compositions of proven parts rather than monolithic guesses.
+  [mathematical_sketch]:
+    theta_{A -> beta} <- (N(success, A -> beta) + alpha) / (sum_{beta'} N(success, A -> beta') +
+    alpha * |beta|), where N are outcome-weighted inside-outside expectations; split A iff
+    H(theta_A) > H_0 and context usage profiles diverge; delete A -> beta iff its success mass <
+    eps.
+  [training_process]:
+    Each round: sample a batch of programs from the grammar, execute on tasks, record outcomes;
+    run one inside-outside pass over recorded derivations weighted by outcome; apply split and
+    deletion rules; repeat. No numeric loss on program outputs is ever formed - only derivation
+    statistics.
+  [inference_process]:
+    Sample (or take the max-derivation) program for the task from the grammar and execute it;
+    multiple samples with voting when cheap.
+  [computational_hypothesis]:
+    Per round: sampling O(B * depth), execution O(B * p) dominating, inside-outside linear in
+    recorded derivation nodes; no gradients anywhere.
+  [memory_hypothesis]:
+    Persistent: grammar (productions + probabilities, tens of KB) plus success statistics
+    O(|productions|); temporary: derivation records for the current batch.
+  [closest_prior_art]: Probabilistic context-free grammar estimation / inside-outside algorithm (Baker, 1979) [citation
+       confidence: medium]; DreamCoder library learning (Ellis et al., approx 2021) [citation
+       confidence: high]; genetic programming with learned generators (GP family) [citation
+       confidence: medium]
+  [potential_distinction]:
+    DreamCoder grows a library of concrete abstractions; here the persistent learned object is
+    the grammar's probability structure itself, updated by outcome-weighted expectation over
+    executions - distributional knowledge, not named reusable functions.
+  [failure_modes]:
+    Grammar collapses to one near-deterministic derivation prematurely (low exploration);
+    recording all derivations for deep programs blows memory; split criteria churn nonterminals
+    without task improvement.
+  [cheapest_falsification_test]:
+    List-processing toy tasks (reverse, sort small lists): do production probabilities
+    concentrate on map, filter and fold fragments that solve held-out variants faster than a
+    uniform-sampling baseline within about 200 rounds? If no concentration, distributional
+    learning is not happening.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Sub-theme (c) probabilistic program structure learning slot; honors forward reference from
+       TEAM02A-13 notes ('mixture over many programs' - realized here as a distribution over
+       derivations). Distinct from TEAM02A-14: that grows grammar structure from parse failures
+       on data strings; this re-estimates derivation probabilities from execution outcomes on
+       tasks. TEAM02B-10 (weighted-grammar rule assimilation) flagged as cross-team adjacency
+       for reviewers.
+====================================================================================================
+IDX 75 | IDEA-0075 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-27
+  [name]: Compression-Progress Update Scheduler
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["compression-progress", "curiosity", "allocation"]
+  [core_insight]:
+    The learning signal is compression progress itself: an incremental compressor continuously
+    codes the experience stream, and the rate at which its code length drops on each region of
+    experience decides where the learner spends its update budget - improvement in description
+    length, not gradient magnitude, allocates learning.
+  [assumption_challenged]: It assumes the value of a training example is fixed by its loss; here value is dynamic - the
+       marginal code-length reduction an example still affords - so the same datum changes worth
+       as the model learns.
+  [knowledge_acquisition]:
+    Experience is partitioned into regions (clusters by input statistics). An incremental
+    compressor maintains per-region codebooks; after each learner update on a region, the
+    compressor re-codes that region's buffer and records the length drop. Regions with high
+    recent progress receive the next update slots; saturated regions (progress near zero) are
+    frozen, and learner parameters change only through this allocation.
+  [representation]: Two coupled stores: the learner's model, and the compressor's per-region codebooks with progress
+       histories; progress curves are retained as the learner's self-model of what it still does
+       not know.
+  [adaptation]:
+    What changes: (1) learner parameters, on regions chosen by progress ranking; (2) compressor
+    codebooks, by continuous coding; (3) the allocation policy weights, by reinforcement on
+    realized progress. No direct loss gradient ties the stores - only the measured progress
+    signal.
+  [retention]:
+    Frozen saturated regions keep their codebooks and the learner's corresponding competence
+    unchanged (no further updates scheduled), which is a retention mechanism: forgetting
+    pressure only exists where progress invites edits.
+  [generalization]:
+    Progress-seeking pushes updates toward novel-but-compressible regions, the frontier between
+    known and unknown; cross-region transfer happens when compressor codebooks share structure,
+    and shared structure is rewarded by length drops in multiple regions at once.
+  [mathematical_sketch]:
+    progress_r(t) = L_r(t - T) - L_r(t) (code-length drop over window T); allocation: E[updates
+    on r] proportional to max(0, progress_r(t)) / visits_r; freeze r if progress_r < epsilon for
+    W consecutive windows; policy: pi(t) ~ softmax(beta * progress_hat_r).
+  [training_process]:
+    Stream experience into regions; loop: measure per-region code lengths, compute progress,
+    allocate the update budget by softmax over progress, apply learner updates there, re-code
+    updated regions, update the policy by realized progress. End-to-end training is this
+    scheduling loop; nothing else is optimized.
+  [inference_process]:
+    Normal forward pass of the learner; the compressor and scheduler are training-time organs.
+  [computational_hypothesis]:
+    Per window: incremental coding O(n_r log n_r) per region (dictionary or arithmetic coder
+    over codebooks), allocation O(R), learner updates O(budget * d) confined to chosen regions;
+    overhead roughly one extra pass over updated buffers.
+  [memory_hypothesis]:
+    Persistent: model, per-region codebooks and progress histories O(R * n_r + |theta|);
+    temporary: current window's recode buffers.
+  [closest_prior_art]: Compression progress and artificial curiosity (Schmidhuber, approx 1991-2008) [citation
+       confidence: medium]; POWERPLAY (Schmidhuber, approx 2013) [citation confidence: medium];
+       prediction-gain curiosity (Pathak et al., 2017) [citation confidence: high]
+  [potential_distinction]:
+    Curiosity methods use prediction error or learned-model surprise to generate training
+    signals; here an actual incremental compressor's realized bit-rate drop is the scheduling
+    signal over stored regions, and freezing saturated regions doubles as the retention
+    mechanism.
+  [failure_modes]:
+    Compressor cost dominates (measuring progress costs more than learning); progress gaming -
+    the learner could deliberately produce harder-to-compress states; region partition staleness
+    under drifting data.
+  [cheapest_falsification_test]:
+    Two-region synthetic stream where region A saturates early: if update allocation does not
+    measurably migrate to region B within the first few windows (tracked visits per region)
+    while A's competence stays intact, the progress signal carries no information.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Sub-theme (f) compression-progress slot; Schmidhuber named per instructions. Distinct from
+       TEAM02A-24 (events accepted by absolute codelength) and TEAM02A-02 (erasure priced in
+       bits): here the RATE of codelength change allocates update effort and freezing is the
+       retention device. TEAM02B-26 (LZ-style experience dictionary) flagged as cross-team
+       compression-family adjacency for reviewers.

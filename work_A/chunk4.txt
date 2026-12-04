@@ -1,0 +1,1016 @@
+====================================================================================================
+IDX 46 | IDEA-0046 | source=registry | domain=1 Alternative credit assignment | idea_type=B | prior_flags=[]
+  [prov_id]: TEAM01A-14
+  [name]: Critic Disagreement Credit Scaling
+  [idea_type]: B
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "layer-critics", "uncertainty-scaling"]
+  [core_insight]:
+    Each layer runs a small ensemble of critics; the disagreement among their loss predictions
+    becomes a per-layer learning-rate scaler, so credit magnitude automatically adapts to how
+    well the layer's impact on the outcome is understood.
+  [assumption_challenged]: Learning rates for applying credit must be global hyperparameters rather than estimated online
+       from signal reliability.
+  [knowledge_acquisition]:
+    An ensemble of K critics V_l^k reads layer summaries; disagreement D_l = std_k(V_l^k). Any
+    local credit direction d_l is applied scaled: w_l <- w_l - (alpha_0 / (1 + D_l/sigma_0)) *
+    d_l. Critics refit on realized loss; the scaler map adapts to keep effective steps stable.
+  [representation]: K small critics per layer; scaler map; weights.
+  [adaptation]:
+    Weights move with reliability-scaled magnitude; the critic ensemble refits online; scaler
+    parameters adjust to stabilize step sizes.
+  [retention]:
+    The ensemble persists as a per-layer reliability map, reusable across tasks; weights persist
+    as usual.
+  [generalization]:
+    Reliability estimates are functions of summaries and transfer across inputs; under
+    distribution shift disagreement rises and updates automatically become cautious.
+  [mathematical_sketch]:
+    D_l = std_{k=1..K}(V_l^k(s_l)); w_l <- w_l - (alpha_0 / (1 + D_l/sigma_0)) * d_l
+  [training_process]:
+    Standard loop; critics refit at each outcome; local directions come from any chosen rule;
+    scaled application follows.
+  [inference_process]:
+    Standard forward pass.
+  [computational_hypothesis]:
+    K*d per layer per step for the ensemble; no backward pass; overhead about K times critic
+    cost.
+  [memory_hypothesis]:
+    Persistent: weights plus ensemble; temporary: summary buffers.
+  [closest_prior_art]: Deep ensembles for uncertainty (Lakshminarayanan et al., 2017) [citation confidence: high];
+       synthetic gradients (Jaderberg et al., 2017) [citation confidence: high]
+  [potential_distinction]:
+    Deep ensembles estimate predictive uncertainty for outputs; here ensemble disagreement
+    explicitly modulates credit magnitude layer by layer during training, coupling uncertainty
+    estimation directly into the update rule.
+  [failure_modes]:
+    Disagreement may reflect critic capacity differences rather than credit reliability;
+    persistent critic diversity can freeze learning; ensemble cost multiplies critic overhead.
+  [cheapest_falsification_test]:
+    3-layer MLP with label noise; compare loss variance over the last 10 epochs against a fixed
+    learning rate control; if disagreement scaling does not cut variance by 20% without hurting
+    final accuracy, the reliability-scaling claim fails.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Type B (reliability component). Companion to TEAM01A-13 (direction) with a distinct mechanism
+       (magnitude).
+====================================================================================================
+IDX 47 | IDEA-0047 | source=registry | domain=1 Alternative credit assignment | idea_type=B | prior_flags=[]
+  [prov_id]: TEAM01A-25
+  [name]: Learned-Threshold Bit Credit Transport
+  [idea_type]: B
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "quantized-transport", "error-feedback"]
+  [core_insight]:
+    The backward signal travels as one bit per unit with error-feedback accumulators on both
+    sender and receiver, and the quantization threshold and scale are learned per neuron from
+    rare full-precision audits, so the compression channel adapts to each neuron's credit
+    statistics.
+  [assumption_challenged]: Quantized gradient transport must use a fixed sign operator with fixed error compensation.
+  [knowledge_acquisition]:
+    The sender quantizes s_i to bit b_i = 1[s_i + r_i > tau_i] and keeps residual r_i in error
+    feedback; the receiver reconstructs s_hat_i = b_i * scale_i. Rare audits compare s with
+    s_hat and refit tau_i, scale_i by minimizing reconstruction error per neuron. Weights update
+    w_i <- w_i - eta * s_hat_i * x_i, so learning proceeds over an adaptive 1-bit channel.
+  [representation]: 1-bit channel per unit; sender and receiver accumulators; learned per-neuron thresholds and
+       scales; weights.
+  [adaptation]:
+    Weights update from reconstructed signals; channel parameters adapt on audits; accumulators
+    enforce long-run signal conservation so nothing is silently dropped.
+  [retention]:
+    Weights persist; channel parameters persist as standing per-neuron compression models;
+    accumulators persist across steps.
+  [generalization]:
+    Channel parameters are per-neuron functions of signal statistics, so they transfer within a
+    regime and adapt under shift via audits.
+  [mathematical_sketch]:
+    b_i = 1[s_i + r_i > tau_i]; r_i <- r_i + s_i - b_i * scale_i; s_hat_i = b_i * scale_i;
+    (tau_i, scale_i) <- argmin E[(s_i - s_hat_i)^2] on audits
+  [training_process]:
+    Standard loop over a quantized backward channel; audits at rate 1/A refit channel
+    parameters; error feedback maintains conservation between audits.
+  [inference_process]:
+    Standard forward pass; the channel is unused.
+  [computational_hypothesis]:
+    Backward transport O(n) bits instead of O(n) floats (32x reduction); audits cost one full
+    backward per audit step; reconstruction O(n).
+  [memory_hypothesis]:
+    Persistent: weights plus channel parameters O(2n); temporary: accumulators O(n) at sender
+    and receiver.
+  [closest_prior_art]: 1-bit SGD (Seide et al., 2014) [citation confidence: high]; error feedback fixes signSGD
+       (Karimireddy et al., 2019) [citation confidence: medium]
+  [potential_distinction]:
+    1-bit SGD and signSGD-with-EF fix the quantizer (sign with fixed scale); here thresholds and
+    scales are learned per neuron from audit statistics, adapting channel fidelity to per-neuron
+    credit importance.
+  [failure_modes]:
+    Audits too rare fail to track nonstationary credit statistics; learned thresholds may
+    squeeze out small but important signals; the 1-bit bottleneck stays hard for very deep nets.
+  [cheapest_falsification_test]:
+    4-layer MLP on CIFAR-10 with a 1-bit credit channel and audits every 500 steps; if the
+    accuracy gap to full-precision backprop exceeds 3%, learned-threshold adaptation does not
+    close the quantization gap.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Type B (transport substrate); 1-bit SGD and error feedback named honestly as the base prior art.
+====================================================================================================
+IDX 48 | IDEA-0048 | source=registry | domain=1 Alternative credit assignment | idea_type=B | prior_flags=[]
+  [prov_id]: TEAM01A-26
+  [name]: Staleness-Priced Credit Decay
+  [idea_type]: B
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "asynchronous", "staleness-as-signal"]
+  [core_insight]:
+    In lock-free asynchronous training, each credit signal is scaled by a learned per-unit
+    staleness curve fitted from observed correlations between signal age and realized outcome
+    improvement, turning system latency from a nuisance into a calibrated reliability feature.
+  [assumption_challenged]: Staleness in asynchronous training is pure noise to tolerate, not information to exploit.
+  [knowledge_acquisition]:
+    Unit i stores its last-write timestamp. A credit signal of magnitude m arriving with age
+    delta applies w_i <- w_i + eta * m * f_i(delta) * a_i, where f_i is a small parametric decay
+    (logistic in log-age). Curve parameters fit by regression on logged (age, outcome
+    improvement) pairs; updates stay lock-free with no synchronization barriers.
+  [representation]: Per-unit timestamps and decay curves; accumulators; weights.
+  [adaptation]:
+    Weights move with staleness-scaled credit; decay curves refit online from age-outcome
+    statistics, learning a per-unit reliability prior.
+  [retention]:
+    Weights persist; decay curves persist as standing reliability models that transfer when
+    system load changes.
+  [generalization]:
+    Curves depend on age statistics, not input content, so they generalize across inputs and
+    adapt to new latency regimes online.
+  [mathematical_sketch]:
+    age_i = t - t_i; w_i <- w_i + eta * m * f_i(age_i) * a_i; f_i(age) = sigma(alpha_i - beta_i
+    log(1 + age)); (alpha_i, beta_i) fit to E[(Delta L_i - f_i(age_i) m_i)^2]
+  [training_process]:
+    Asynchronous workers push credit signals lock-free; a central accumulator applies staleness-
+    scaled updates; periodic curve refits use logged age-outcome pairs.
+  [inference_process]:
+    Standard forward pass.
+  [computational_hypothesis]:
+    Update O(1) per signal (lookup and scale); curve refit O(n) per refit; no synchronization
+    barriers; throughput bound by contention, not algorithm.
+  [memory_hypothesis]:
+    Persistent: weights plus curves O(2n); temporary: bounded age-outcome logs.
+  [closest_prior_art]: Hogwild! lock-free SGD (Niu et al., 2011) [citation confidence: high]; asynchronous parallel SGD
+       analysis (Recht et al., 2011) [citation confidence: medium]
+  [potential_distinction]:
+    Hogwild! tolerates staleness by design and bounds it; here staleness is modeled and
+    exploited: per-unit learned decay curves convert delay into calibrated credit magnitude, an
+    explicit informational use of latency.
+  [failure_modes]:
+    Age-outcome attribution is confounded by concurrent updates from other units; curves may
+    learn spurious worker-scheduling correlations; unsynchronized races can still corrupt
+    updates.
+  [cheapest_falsification_test]:
+    8-worker asynchronous training of a 3-layer MLP on MNIST; compare staleness-priced updates
+    against plain Hogwild! on identical hardware; if accuracy does not improve by 1.5% or
+    variance does not shrink, staleness is not informative.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Type B (asynchronous substrate); staleness-as-information is the claimed novelty.
+====================================================================================================
+IDX 49 | IDEA-0049 | source=registry | domain=1 Alternative credit assignment | idea_type=B | prior_flags=[]
+  [prov_id]: TEAM01A-29
+  [name]: Breadcrumb Tag Credit Store
+  [idea_type]: B
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "tag-store", "training-time-memory"]
+  [core_insight]:
+    During the forward pass each layer writes compact learned tags (low-rank projections of its
+    activations) into a small differentiable store; at outcome the credit vector is multiplied
+    by the stored tags to reconstruct per-unit credit per layer, so credit routing reads back
+    through a tag memory instead of flowing backward through weights.
+  [assumption_challenged]: Reconstructing per-unit credit requires differentiating each layer's contribution; a compact
+       write-then-read memory cannot substitute.
+  [knowledge_acquisition]:
+    Layer l writes T_l = g_l * (A_l P_l) with learned projection P_l and write gate g_l. At
+    outcome, reconstructed credit c_l = T_l^T beta_out (beta_out derived from the outcome)
+    drives w_i <- w_i + eta * c_{l,i} * a_{l,i}. Projections and gates are trained on rare
+    audits to maximize the correlation between reconstructed credit and true gradients.
+  [representation]: Tag store of per-layer low-rank tag matrices of bounded size; projection matrices and gates;
+       weights.
+  [adaptation]:
+    Weights update from reconstructed credit; projections and gates refit toward audit-measured
+    alignment; the store resets each batch.
+  [retention]:
+    The store is training-time only; projections persist as standing credit-routing knowledge;
+    weights persist as usual.
+  [generalization]:
+    Projections are input-independent, so routing generalizes; audit-driven refitting adapts
+    them under regime shift.
+  [mathematical_sketch]:
+    T_l = g_l * (A_l P_l); c_l = T_l^T beta_out; w_i <- w_i + eta * c_{l,i} * a_{l,i}; P_l
+    trained by max cos(c_l, g_l_true) on audits
+  [training_process]:
+    Forward pass writes tags; outcome computes credit readback; units update; audits at rate 1/A
+    supervise projection learning; the store resets each batch.
+  [inference_process]:
+    Standard forward pass; the store is unused.
+  [computational_hypothesis]:
+    Write O(d*k) per layer with k much smaller than d; readback O(d*k); audits one backward per
+    audit batch; no dense backward tensor in normal steps.
+  [memory_hypothesis]:
+    Persistent: weights plus projections O(d*k) per layer; temporary: tag store O(sum_l d_l * k)
+    per batch, the honestly dominant cost.
+  [closest_prior_art]: Neural Turing machines / external memory (Graves, Wayne & Danihelka, 2014) [citation confidence:
+       high]; eligibility traces from stored activations, e-prop (Bellec et al., 2020) [citation
+       confidence: high]
+  [potential_distinction]:
+    NTM memory stores content for inference; this store exists only during training to route
+    credit, holds low-rank tags rather than content-addressable memories, and plays no inference
+    role, so it is not a fast-weight associative memory; TEAM01B-13 checkpoints full
+    sensitivities for temporal credit, while this store holds batch-scoped low-rank activation
+    tags.
+  [failure_modes]:
+    Low-rank tags cannot reconstruct full per-unit credit (information bottleneck); store size
+    scales with layers times d times k (memory blowup); audit-trained projections lag weight
+    drift.
+  [cheapest_falsification_test]:
+    4-layer MLP on MNIST with k=16 tags; if the Spearman correlation between reconstructed
+    credit and true gradients on audits stays below 0.3 after training, tags do not carry enough
+    credit information.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Type B (training-time memory substrate); boundaries flagged vs TEAM-03 fast weights and vs the
+       lookup-based exclusion (store has no inference role); cross-team family note vs
+       TEAM01B-13 in report.
+====================================================================================================
+IDX 50 | IDEA-0050 | source=registry | domain=1 Alternative credit assignment | idea_type=B | prior_flags=[]
+  [prov_id]: TEAM01B-10
+  [name]: Shared Backward Subspace Bank
+  [idea_type]: B
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "low-rank-transpose", "shared-memory", "backward-maps"]
+  [core_insight]:
+    All layers share one small bank of backward basis atoms; each layer's backward map is a
+    learned sparse combination of bank atoms, and the bank is updated from the union of local
+    reconstruction residuals across layers, making backward-credit memory a single shared
+    structure instead of per-layer transposes.
+  [assumption_challenged]: It questions the assumption that each layer needs its own backward weights; useful backward
+       directions may be largely shared across depth and thus storeable once.
+  [knowledge_acquisition]:
+    Each layer's reconstruction residual contributes to updating the shared bank: atoms that
+    repeatedly help many layers reconstruct get reinforced, atoms that help none decay. Layers
+    learn their mixing coefficients over atoms by local least squares. Knowledge about backward
+    directions accumulates globally while coefficients remain strictly local.
+  [representation]: Persistent: the atom bank D (m x max_d) plus per-layer sparse coefficient matrices; transient:
+       local reconstruction targets.
+  [adaptation]:
+    Bank atoms adapt by aggregated local residual updates (gradient-free, correlation-based);
+    coefficients adapt by per-layer ridge solves; both changes are cheap and local.
+  [retention]:
+    The bank is a persistent cross-layer memory; when a new layer is added or a task changes, it
+    reuses existing atoms, retaining backward-channel competence without relearning from
+    scratch.
+  [generalization]:
+    Because atoms summarize recurring input-space directions across the whole network, they
+    support reconstruction in regimes individual layers rarely see; new layers inherit useful
+    credit directions immediately.
+  [mathematical_sketch]:
+    B_k = C_k D; x~_{k-1} = B_k y_k; C_k = argmin_C ||X_{k-1} - C (D Y_k)||_F^2 + lambda||C||_1;
+    D <- D - eta sum_k g_k resid_k y_k^T
+  [training_process]:
+    Alternate per batch: each layer solves its sparse coefficients and emits its residual
+    update; bank aggregates updates with normalization; local target-chasing proceeds through
+    bank-based backward maps as the only depth-credit channel.
+  [inference_process]:
+    Plain forward pass; the bank exists only during training.
+  [computational_hypothesis]:
+    Per layer per batch: coefficient solve O(d_k * m * batch) with m much smaller than d; bank
+    update O(m * max_d); total backward memory O(m * max_d) instead of sum_k d_k^2.
+  [memory_hypothesis]:
+    Persistent: shared atom bank O(m * max_d) plus per-layer sparse coefficients O(d_k * s);
+    temporary: residual buffers O(batch * max_d).
+  [closest_prior_art]: Sparse dictionary learning (Olshausen and Field, 1997) [citation confidence: high]; feedback
+       alignment (Lillicrap et al., 2016) [citation confidence: high]
+  [potential_distinction]:
+    Dictionary learning builds shared bases for one signal source; here a single dictionary is
+    shared as the backward-credit substrate across all layers of a network, with per-layer
+    sparse mixing and cross-layer residual aggregation, which is a different memory architecture
+    for credit assignment.
+  [failure_modes]:
+    Layers with idiosyncratic backward needs (input and output layers) may be poorly served by
+    shared atoms; bank updates from heterogeneous residuals can average into mush; sparsity
+    levels per layer need tuning or credit degrades.
+  [cheapest_falsification_test]:
+    5-layer MLP: shared 64-atom bank versus per-layer learned backward maps with equal total
+    backward memory; observable: per-layer reconstruction fidelity and downstream loss at equal
+    steps.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Type B (memory substrate for credit). Pair with TEAM01B-09's adaptive-rank mechanism; both aim
+       at cheap backward channels without weight transport.
+====================================================================================================
+IDX 51 | IDEA-0051 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-01
+  [name]: Fluctuation-Dissipation Gradient-Free Updates
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["thermodynamic", "no-backprop", "physics-computed-update"]
+  [core_insight]:
+    At thermal equilibrium, the fluctuation-dissipation theorem ties a system's spontaneous
+    fluctuations to its response functions, so the functional derivative of loss with respect to
+    any parameter can be read from measured covariance between parameter fluctuations and output
+    fluctuations, eliminating the backward pass entirely.
+  [assumption_challenged]: It assumes learning signals must be synthesized by explicit algorithmic transport (backprop or
+       forward-mode probing) rather than extracted from a physical system's own equilibrium
+       statistics.
+  [knowledge_acquisition]:
+    Parameters sit in a thermal or simulated Langevin bath. For each batch the system is clamped
+    to the data and settles to equilibrium; time series of parameter fluctuations and output
+    fluctuations are recorded over a window; the response tensor is estimated from their
+    covariance and combined with observed output error to produce the update; a small step is
+    applied and the next batch re-equilibrates.
+  [representation]: Knowledge is the equilibrium parameter state plus a persistent response tensor (covariance
+       estimates) that accumulates slowly across batches; that tensor is the learner's stored
+       sensitivity map.
+  [adaptation]:
+    Parameter means shift by the estimated functional derivatives; the covariance estimates
+    themselves are updated online (exponential moving average), yielding second-order
+    information as a by-product without extra computation.
+  [retention]:
+    Parameters persist between batches and warm-start re-equilibration; the response tensor
+    persists, so learned sensitivities survive across batches; temperature can be re-raised to
+    re-explore without destroying the stored tensor.
+  [generalization]:
+    Updates move along true stationary response directions, and residual thermal noise acts as
+    implicit regularization of the equilibrium distribution; generalization follows from
+    temperature-controlled smoothing rather than explicit weight decay.
+  [mathematical_sketch]:
+    response: chi_ji = d<y_j>/d(theta_i) approx beta * Cov(delta y_j, delta theta_i) (classical
+    FDT); update: theta_i <- theta_i - eta * sum_j e_j * chi_ji, with e_j = y_j - t_j.
+  [training_process]:
+    Loop over minibatches: clamp inputs, let the network settle under noise, record fluctuation
+    series, estimate covariances, apply the FDT update; anneal temperature downward over
+    training; reuse covariance estimates across batches with a slow EMA.
+  [inference_process]:
+    Standard deterministic forward evaluation of the trained network at low temperature (noise
+    switched off); no change versus ordinary inference.
+  [computational_hypothesis]:
+    Per update: O(W) fluctuation sampling (W parameters) plus O(N*M) covariance accumulation (M
+    outputs); no backward pass and no forward-mode probes; per inference: standard O(W) forward.
+  [memory_hypothesis]:
+    persistent: parameter vector O(W) plus response/covariance estimate O(N*M) or a low-rank
+    O(W) version; temporary: fluctuation buffers O(tau*(W+N)) for the sampling window.
+  [closest_prior_art]: Equilibrium Propagation (Scellier & Bengio, 2017) [citation confidence: high]; fluctuation-
+       dissipation theorem (Kubo, 1957) [citation confidence: high]; SGLD (Welling & Teh, 2011)
+       [citation confidence: high]
+  [potential_distinction]:
+    Equilibrium propagation computes gradients from the difference between a free and a nudged
+    equilibrium; this idea needs no nudged phase at all, because the response tensor is read
+    from spontaneous fluctuations via FDT, removing nudging circuitry and roughly half the
+    equilibration cost.
+  [failure_modes]:
+    FDT holds only near equilibrium in the linear-response regime, so far-from-equilibrium
+    training phases break the estimator; covariance estimates are high-variance and slow to
+    converge; per-batch sampling time may exceed the backprop cost it was meant to replace.
+  [cheapest_falsification_test]:
+    Train a 2-layer MLP on MNIST where every gradient is computed only as beta*Cov(delta y,
+    delta theta) from Langevin simulation of the free equilibrium; if held-out accuracy after 10
+    epochs stays near chance while an identical backprop-trained network learns, the estimator
+    is useless.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Physical-basis slot for sub-theme (a); kept distinct from TEAM02A-28, where no gradient is ever
+       formed at all.
+====================================================================================================
+IDX 52 | IDEA-0052 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-02
+  [name]: Landauer-Bounded Erasure Learning
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["thermodynamic", "memory-budget", "priced-forgetting"]
+  [core_insight]:
+    Treat memory as a physical resource whose erasure has a real (Landauer) cost: learning
+    becomes reallocating a fixed bit budget where admitting new information requires erasing or
+    compressing existing content, so the true objective couples task loss with the entropy of
+    erased bits, and forgetting is a priced optimization variable.
+  [assumption_challenged]: It assumes training cost is only compute and time, and that memory can grow freely or shrink for
+       free; here erased bits are a first-class term inside the objective.
+  [knowledge_acquisition]:
+    Each batch proposes a memory delta (new statistics, parameters, exemplar codes). The system
+    computes the information content H of the contents that must be overwritten or compressed to
+    make room; an acceptance rule trades predicted task gain against the erased-information
+    cost; accept commits the delta, reject forces harder compression or discards the delta.
+  [representation]: Persistent memory is a budgeted store of slots (parameter residuals, sufficient statistics,
+       exemplar codes), each tagged with its bit cost as measured by an arithmetic coder; a
+       garbage-collector selects eviction victims by cost-per-benefit.
+  [adaptation]:
+    Both structure and contents change: slots are created, compressed (partial erasure), or
+    deleted; precision reduction is literally partial erasure with reduced cost, so quantization
+    becomes part of the update rule.
+  [retention]:
+    Retained items survive because their eviction was priced out against task gain; the
+    retention policy is an optimization over the erasure budget, yielding principled, non-
+    catastrophic forgetting with auditable provenance.
+  [generalization]:
+    Pressure to keep only minimal sufficient statistics under a hard bit budget is itself a
+    generalization mechanism (MDL-flavored), favoring reusable abstractions over memorized
+    noise.
+  [mathematical_sketch]:
+    accept action a iff: L_task(D_t, M_t (+) Delta_a) + lambda * H_erased(a) < L_task(D_t, M_t),
+    where H_erased(a) = H(contents overwritten by a) measured in bits by coding.
+  [training_process]:
+    Stream data under a fixed budget B bits; per example: propose delta, measure H_erased by
+    arithmetic-coding the victim contents (real bit counts), estimate task gain by local probes,
+    accept or reject by the inequality; anneal lambda; log all evictions.
+  [inference_process]:
+    Read out the current store (parameters plus statistics) and run the standard forward model;
+    the budget machinery is dormant at inference.
+  [computational_hypothesis]:
+    Per update: O(encoding) for arithmetic-coding victims plus O(task-eval) for gain estimates;
+    no global backward pass needed if gains are probed; per inference: standard O(store access).
+  [memory_hypothesis]:
+    persistent: hard-capped store of B bits total (e.g., 4 GB forces B explicit); temporary:
+    coding buffers O(n).
+  [closest_prior_art]: Thermodynamics of prediction (Still, Sivak, Bell & Crooks, 2012) [citation confidence: high];
+       Landauer principle (Landauer, 1961) [citation confidence: high]; reversible computing
+       (Bennett, 1973) [citation confidence: high]
+  [potential_distinction]:
+    Prior work uses Landauer bounds to analyze the cost of computation; here the bound is moved
+    inside the objective as the mechanism that decides what is learned versus forgotten - the
+    erasure cost is a component of the learning signal itself.
+  [failure_modes]:
+    H_erased of learned representations is only approximately computable, so budget accounting
+    becomes partly fictional; aggressive erasure discards rare-but-important examples; greedy
+    accept/reject is myopic about long-horizon gains.
+  [cheapest_falsification_test]:
+    Run a streaming classification task under a fixed bit budget; if accuracy with Landauer-
+    priced eviction is consistently below a random-eviction baseline using the identical budget,
+    priced forgetting adds no value.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Adjacent to TEAM02A-24 (MDL structure events) but mechanism differs: budget accounting plus
+       eviction pricing versus structure-event selection; noted for merge review.
+====================================================================================================
+IDX 53 | IDEA-0053 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-03
+  [name]: Learned-Annealing Schedule Sampling
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["sampling-based", "learned-schedule", "annealing"]
+  [core_insight]:
+    Replace gradient descent entirely by annealed sampling from a temperature-controlled
+    parameter distribution, and make the annealing schedule itself the learned object: a small
+    controller maps thermodynamic observables (acceptance rate, energy variance) to temperature,
+    trained by reinforcement across episodes, so the learning dynamics are learned, not hand-
+    designed.
+  [assumption_challenged]: It assumes the update direction and magnitude must be computed per step from loss derivatives;
+       here they come from a physically motivated sampling distribution, and the only learned
+       component is the cooling policy.
+  [knowledge_acquisition]:
+    Candidate perturbations are drawn at the current temperature and accepted or rejected by the
+    Metropolis rule on energy change; the controller observes acceptance rate, energy variance
+    and current loss, and emits the next temperature; across many annealing episodes the
+    controller parameters are updated by policy gradient against final task loss.
+  [representation]: Knowledge is a parameter sample drawn from the Boltzmann-like distribution at the final low
+       temperature, plus the reusable learned controller; optionally an ensemble of cold
+       samples.
+  [adaptation]:
+    The parameter sample moves by accepted perturbations whose size couples to temperature; the
+    controller also adapts, so what is learned includes how to cool, not only where to go.
+  [retention]:
+    The low-temperature sample persists and freezes; the controller persists as a transferable
+    meta-skill for future tasks on the same architecture family.
+  [generalization]:
+    Sampling at moderate temperature explores basins proportional to their width (volume), not
+    just depth, giving an inductive bias different from local descent; a trained controller
+    transfers across tasks in the same family.
+  [mathematical_sketch]:
+    theta_{t+1} = theta_t + Delta, Delta ~ N(0, sigma^2 T_t I); accept w.p. min(1, exp(-Delta E
+    / T_t)); T_{t+1} = g_phi(A_t, V_t, L_t); phi <- phi + eta_phi * grad_phi E_phi[-L_final].
+  [training_process]:
+    Outer loop runs many full annealing episodes per task and updates the controller by
+    REINFORCE-style policy gradient; the inner loop contains no gradients at all, only forward
+    energy evaluations and accept/reject decisions.
+  [inference_process]:
+    Use the frozen low-temperature sample, optionally averaged over several cold samples from
+    repeated anneals.
+  [computational_hypothesis]:
+    Per update: O(W) per energy evaluation (forward only, no backward); an anneal is N steps
+    times O(W); controller overhead negligible; per inference: O(W).
+  [memory_hypothesis]:
+    persistent: parameter sample O(W) and controller O(small); temporary: episode buffers for
+    policy-gradient returns.
+  [closest_prior_art]: Simulated annealing (Kirkpatrick, Gelatt & Vecchi, 1983) [citation confidence: high]; evolution
+       strategies / CMA-ES (Hansen & Ostermeier, 2001) [citation confidence: high]; SGLD
+       (Welling & Teh, 2011) [citation confidence: high]; learned optimizers (Andrychowicz et
+       al., 2016) [citation confidence: high]
+  [potential_distinction]:
+    Annealing schedules are normally hand-set heuristics and SGLD uses fixed noise scaling; here
+    the schedule is an explicitly learned controller driven by thermodynamic observables,
+    trained across episodes - a meta-learning layer absent from all four prior families.
+  [failure_modes]:
+    Sampling-based search scales poorly to very high-dimensional parameter spaces because
+    acceptance rates collapse; REINFORCE over full episodes has extreme variance; the controller
+    may overfit to the training task family.
+  [cheapest_falsification_test]:
+    On logistic regression and one small MLP, compare the learned schedule against a fixed
+    exponential schedule with matched compute; if the learned schedule is not better on final
+    loss, or fails to transfer to a second task, the meta-learning claim is dead.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: SGLD and ES marked per instructions; distinct from TEAM02A-05 which is the hardware substrate
+       version (Type B) of the same physics at a different layer.
+====================================================================================================
+IDX 54 | IDEA-0054 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[{"flag": "MATH_CANNOT_LEARN", "note": "Maxwell Demon Information Ratchet: sign-gated random search with decorative bookkeeping (REVIEW-C)"}]
+  [prov_id]: TEAM02A-04
+  [name]: Maxwell Demon Information Ratchet
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["thermodynamic", "information-currency", "feedback-rectification"]
+  [core_insight]:
+    Learning as an information-driven engine: a feedback controller measures fine-grained
+    microstates of stochastic computations and rectifies favorable fluctuations into directed
+    parameter motion, under strict bookkeeping where every bit of extracted order must be paid
+    for from measured information - information itself becomes the currency of change.
+  [assumption_challenged]: It assumes parameter updates must be driven by a globally evaluated scalar loss; here updates
+       are driven by measurement-selection (choosing which stochastic outcomes persist) with
+       magnitude bounded by extracted information.
+  [knowledge_acquisition]:
+    Each stochastic forward computation produces microstates; the demon measures a one-bit
+    statistic (for example, whether a sampled perturbation direction locally decreased error);
+    only fluctuations consistent with the measurement are allowed to persist, producing a gated
+    parameter shift; repeated measurement-selection accumulates directed motion while the ledger
+    enforces conservation.
+  [representation]: Knowledge accumulates as a persistent ledger (bits banked plus parameter offsets); the ledger is
+       an explicit, auditable record of how much information was extracted and spent.
+  [adaptation]:
+    Parameters move along stochastically sampled directions gated by measurements; the
+    measurement policy (which microstatistics to test) is itself optimized by bandit-style
+    updates.
+  [retention]:
+    Parameters and the ledger persist; because motion is gated and budgeted, random-walk
+    cancellation is suppressed, retaining net direction without storing any gradient.
+  [generalization]:
+    The rectification loop is task-agnostic; what transfers across tasks is the learned
+    measurement policy - which microstatistics predict improvement - so later tasks learn faster
+    under the same ledger rules.
+  [mathematical_sketch]:
+    m_t = 1{E(x_t; theta_t + u_t) < E(x_t; theta_t)} (one-bit measurement); Delta theta_t =
+    alpha * m_t * u_t; design constraint: sum_t ||Delta theta_t||^2 / (2 alpha) <= k_B * T * ln2
+    * sum_t m_t.
+  [training_process]:
+    Iterate: sample a fluctuation, measure one bit about its local effect, gate or discard it,
+    update the ledger; anneal alpha downward as the ledger saturates; train the measurement
+    policy by bandit methods on measurement usefulness.
+  [inference_process]:
+    Standard forward pass with stochasticity switched off.
+  [computational_hypothesis]:
+    Per update: 2 forward evaluations (candidate plus reference) plus O(W) perturbation
+    sampling; no backward pass; per inference: O(W) forward.
+  [memory_hypothesis]:
+    persistent: parameters O(W) plus scalar ledger; temporary: one perturbation sample O(W).
+  [closest_prior_art]: Experimental information-to-energy conversion (Toyabe et al., 2010, Nature) [citation
+       confidence: high]; information ratchets (Mandal & Jarzynski, approx 2012) [citation
+       confidence: medium]; multi-armed bandit measurement policies (family) [citation
+       confidence: high]
+  [potential_distinction]:
+    Information ratchets extract work from thermodynamic systems; here the same measure-rectify-
+    bookkeep loop is proposed as the learning mechanism for parameterized models, with the
+    information ledger replacing the gradient as the driver of change.
+  [failure_modes]:
+    Information-to-parameter-motion transfer is physically very inefficient, so updates may be
+    vanishingly small; one-bit measurements give extremely noisy direction and poor sample
+    complexity; ledger accounting may not map cleanly onto non-physical algorithmic systems.
+  [cheapest_falsification_test]:
+    On logistic regression, run the gated-ratchet update with one-bit measurements for 10^6
+    steps; if net parameter movement is not systematically better than an unmotivated random
+    walk of matched magnitude, rectification fails.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Speculative physical-currency framing, kept deliberately as a breadth slot for sub-theme (a);
+       honesty over appeal.
+====================================================================================================
+IDX 55 | IDEA-0055 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-06
+  [name]: Peer-Comparison Posterior Particles
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["population", "bayesian", "ordinal-only"]
+  [core_insight]:
+    A population of hypothesis particles approximates the posterior without ever evaluating
+    absolute likelihoods: particles interact through pairwise outcome comparisons (who predicted
+    this datum better), and the loser drifts toward the winner on the components that differed -
+    learning as comparative evolution, requiring only ordinal signal.
+  [assumption_challenged]: It assumes Bayesian-style learning requires computing (and differentiating) a scalar likelihood
+       per datum; here only the ordering of two hypotheses' predictive quality is needed, which
+       can come from cheap comparisons or even human preference feedback.
+  [knowledge_acquisition]:
+    On datum (x, y), sample two particles and compare their predictive scores; the loser moves
+    toward the winner on distinguishing coordinates with a diversity-scaled step size; no
+    absolute likelihood, no gradient, no calibrated probabilities anywhere; population diversity
+    is actively maintained by respawning from winners' neighborhoods.
+  [representation]: Knowledge is the particle population with survival-based weights; the population is the
+       posterior approximation; particle contents can be numeric parameters, symbolic rules, or
+       hybrids - the mechanism is substrate-neutral.
+  [adaptation]:
+    Only comparative moves occur; population diversity is a controlled variable that modulates
+    step size; elite particles can be pinned to prevent drift of the best knowledge.
+  [retention]:
+    Particles persist; successful lineages dominate by survival; pinned elite particles are
+    immune to drift, providing an explicit retention mechanism without decay-based forgetting.
+  [generalization]:
+    Ensemble prediction over a diverse posterior-like population gives calibrated uncertainty;
+    ordinal-only pressure makes the method usable where likelihoods are uncalibrated or only
+    preference data exists.
+  [mathematical_sketch]:
+    move probability: p(h_j -> h_k side) = sigmoid(beta * (s_k(x,y) - s_j(x,y))) using score
+    differences only; move: h_j' = h_j + eps * 1{diff coords}(h_k - h_j); prediction: y_hat =
+    sum_i w_i h_i(x) / sum_i w_i.
+  [training_process]:
+    Stream data; per datum compare a random pair (or small tournament), apply the comparative
+    move; occasionally respawn dead particles from elite neighborhoods; schedule beta and
+    epsilon; track population diversity as a health metric.
+  [inference_process]:
+    Weighted vote or mean over particles; abstain when vote entropy is high.
+  [computational_hypothesis]:
+    Per update: 2 predictive evaluations plus O(d_diff) move cost; no gradients and no
+    likelihood calibration; per inference: O(P) particle evaluations, or O(1) after distilling
+    to one model.
+  [memory_hypothesis]:
+    persistent: P particle states O(P*d); temporary: comparison scratch O(1).
+  [closest_prior_art]: SGLD (Welling & Teh, 2011) [citation confidence: high]; approximate Bayesian computation /
+       population Monte Carlo (Beaumont, approx 2002-2009) [citation confidence: medium];
+       pairwise-comparison preference learning (Bradley-Terry / Thurstone tradition) [citation
+       confidence: high]
+  [potential_distinction]:
+    SGLD needs gradients and absolute likelihoods; ABC needs likelihood simulation; this
+    mechanism needs only pairwise score orderings, so it runs where likelihoods are
+    uncalibrated, simulated, or supplied by humans as preferences.
+  [failure_modes]:
+    Rank-only signal may be too weak to fit fine numeric structure, imposing only ordinal
+    pressure; population can collapse to a few lineages, losing posterior diversity; comparison
+    noise from label noise compounds across moves.
+  [cheapest_falsification_test]:
+    Fit logistic regression using only the label of which of two particles scored higher on each
+    datum (never the loss value); if test accuracy is far below SGD at matched compute, ordinal-
+    only learning fails on its friendliest benchmark.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Distinct from TEAM02A-07: SMC there uses absolute likelihood weights; here only pairwise
+       orderings exist. Self-dedup note recorded.
+====================================================================================================
+IDX 56 | IDEA-0056 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-07
+  [name]: Structure-Carrying Particle Filter
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["population", "bayesian", "structure-search"]
+  [core_insight]:
+    Model structure (architecture, depth, factorization) is a random variable inferred by
+    sequential Monte Carlo: a swarm of whole models is reweighted by data, resampled, and
+    structurally mutated; training is particle filtering over joint structure-plus-parameter
+    space with no parameter gradients anywhere.
+  [assumption_challenged]: It assumes learning means optimizing one growing parameter vector under a loss; here learning
+       means evolving a distribution over discrete-plus-continuous hypotheses, driven only by
+       reweighting, resampling and mutation kernels.
+  [knowledge_acquisition]:
+    Each datum multiplies particle weights by predictive likelihood; when effective sample size
+    drops below a threshold, particles are resampled proportionally to weights; each resampled
+    particle is perturbed by a structure-mutation kernel (split a layer, add a factor, rewire a
+    connection) plus small parameter jitter; a coalescent lineage tree records ancestry.
+  [representation]: Knowledge is the weighted particle set, where each particle bundles topology and parameters; the
+       lineage tree persists as memory of which structural edits historically paid off.
+  [adaptation]:
+    What changes is the population composition: weights, which topologies survive, and their
+    parameters; structure changes are explicit first-class events rather than emergent drift.
+  [retention]:
+    Elite particles are archived; lineage records allow resurrecting ancestors when a mutation
+    degrades performance; across tasks, particles are warm-reweighted rather than restarted.
+  [generalization]:
+    Prediction is a weighted ensemble over surviving structures; structural diversity hedges
+    against model misspecification and supports abstention where structures disagree.
+  [mathematical_sketch]:
+    w_i^(t) proportional to w_i^(t-1) * p(y_t | x_t, h_i); resample if ESS = 1 / sum_i w_i^2 <
+    N/2; mutation: h_i' ~ M_phi(. | h_i); prediction: p(y|x) = sum_i w_i p(y | x, h_i).
+  [training_process]:
+    Initialize diverse particles; stream data; alternate reweight, resample, mutate; the
+    mutation kernel is itself learned as a bandit over operator types scored by descendant
+    survival; periodically distill the best particle for deployment.
+  [inference_process]:
+    Ensemble average over surviving particles; optionally distill the argmax-weight particle
+    into a single model for cheap serving.
+  [computational_hypothesis]:
+    Per update: O(N) forward evaluations per batch (no backward); resampling O(N); per
+    inference: O(N) forwards, or O(1) after distillation.
+  [memory_hypothesis]:
+    persistent: N model states O(N * W_model), the dominant cost; temporary: lineage bookkeeping
+    O(N).
+  [closest_prior_art]: Sequential Monte Carlo (Gordon, Salmond & Smith, 1993) [citation confidence: high]; SMC samplers
+       (Del Moral, Doucet & Jasra, 2006) [citation confidence: medium-high]; Population Based
+       Training of Neural Networks (Jaderberg et al., 2017) [citation confidence: high]
+  [potential_distinction]:
+    PBT mutates hyperparameters of independent runs and SMC filters latent states; here SMC
+    machinery is elevated to the entire learning mechanism over joint structure-plus-parameter
+    space, with a learned mutation kernel and lineage memory as the novel elements.
+  [failure_modes]:
+    Memory cost of N full models is severe at scale; weight degeneracy in high dimensions
+    concentrates all mass on one particle; designing mutation kernels over discrete-continuous
+    joint space is genuinely hard.
+  [cheapest_falsification_test]:
+    Filter over decision-tree structures on a tabular benchmark with N=50 particles; if the
+    final ensemble does not beat a single greedily grown CART tree at equal compute, particle-
+    based structure learning adds nothing here.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-high
+  [status]: candidate
+  [notes]: Honesty note: the calculus is classical SMC; the claimed value is the repositioning as a
+       complete training mechanism with learned mutations, not a new estimator.
+====================================================================================================
+IDX 57 | IDEA-0057 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-08
+  [name]: Propose-Verify Self-Modification Loop
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["self-modification", "learned-verifier", "propose-commit"]
+  [core_insight]:
+    The system contains two coupled models: a proposer that generates candidate self-
+    modifications (parameter edits, module insertions) and a learned verifier that predicts each
+    edit's loss consequence before it is applied; learning proceeds only through verified
+    commits, and the verifier is trained by the realized outcomes of past commits.
+  [assumption_challenged]: It assumes each update must be computed from a derivative of the loss at the current point; here
+       updates are proposed edits accepted on the basis of a learned forward model of their
+       consequences, replacing derivative-based credit with learned consequence prediction.
+  [knowledge_acquisition]:
+    The proposer sees current state (activations, loss history) and emits an edit; the verifier
+    predicts the resulting loss change; commits happen only when the predicted improvement
+    clears a threshold; after commit, the realized loss change trains both the verifier
+    (prediction error) and the proposer (commit success as reward).
+  [representation]: Knowledge lives in three persistent stores: main parameters (edits applied), proposer weights,
+       and verifier weights; the verifier is an explicit, inspectable model of what my edits do.
+  [adaptation]:
+    Main parameters change only by committed edits; proposer and verifier weights change by
+    feedback; the edit vocabulary is fixed but its usage is entirely learned, so the system
+    learns which kinds of self-modifications help it.
+  [retention]:
+    Parameters persist; proposer and verifier persist across tasks, enabling faster later self-
+    modification; a log of rejected and failed edits is retained as explicit negative memory for
+    verifier training.
+  [generalization]:
+    The verifier learns transferable regularities of the edit-to-consequence mapping (for
+    example, gain increases help when a feature is rare), which apply to novel modules of the
+    same family; the proposer transfers its edit distribution.
+  [mathematical_sketch]:
+    commit delta iff v_omega(s, delta) < -tau; verifier: omega <- omega - eta_w * grad_omega
+    (v_omega(s_t, delta_t) - Delta L_t)^2; proposer: psi <- psi + eta_p * r_t * grad_psi log
+    pi_psi(delta_t | s_t), r_t = 1{commit helped}.
+  [training_process]:
+    Stream task data through the propose-verify-commit cycle; pre-train the verifier on a
+    synthetic corpus of edit outcomes to bootstrap; train the proposer by policy gradient on
+    realized outcomes; periodically re-baseline the verifier to prevent drift.
+  [inference_process]:
+    Plain forward pass of the main parameters; the propose-verify machinery is dormant at
+    inference, or optionally active for test-time self-modification.
+  [computational_hypothesis]:
+    Per accepted edit: one proposer pass O(P) plus one verifier pass O(V) plus commit
+    application; realized-loss evaluation is one forward pass O(W); no backprop through the main
+    network.
+  [memory_hypothesis]:
+    persistent: theta, psi, omega; temporary: edit queue and outcome log O(cache).
+  [closest_prior_art]: Self-referential weight matrix (Schmidhuber, approx 1992-1993) [citation confidence: high that
+       it exists]; learned optimizers (Andrychowicz et al., 2016; Metz et al.) [citation
+       confidence: high]; Bootstrapped DQN ensembles (Osband et al., 2016) [citation confidence:
+       high]
+  [potential_distinction]:
+    Learned optimizers propose updates but are trained through unrolled optimization;
+    Bootstrapped DQN uses ensembles for exploration, not editing; here a decoupled verifier
+    gates the COMMIT of structural or parameter edits and is trained on realized outcomes,
+    making the loop closed, auditable and collusion-detectable.
+  [failure_modes]:
+    A systematically optimistic verifier causes destructive cascades of bad commits; proposer
+    and verifier can collude into exploiting the verifier's blind spots; if the edit language is
+    too coarse, progress stalls regardless of verifier quality.
+  [cheapest_falsification_test]:
+    On a small classifier, run 10^4 proposals; if the committed-edit success rate (realized loss
+    decrease) does not significantly exceed a random-proposal baseline under the same threshold,
+    the verifier adds no signal.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Sibling of TEAM02A-24 and TEAM02A-13 (all make discrete structure changes) but acceptance is by
+       learned consequence prediction rather than description length or marginal likelihood.
+====================================================================================================
+IDX 58 | IDEA-0058 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-09
+  [name]: Reversible-Jump Structure Learning
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["bayesian", "trans-dimensional", "mcmc"]
+  [core_insight]:
+    Adopt reversible-jump MCMC as the native learning mechanism: the learner's state is
+    (structure, parameters) with dimension that changes over time, and birth, death, split,
+    merge and diffusion moves with Jacobian-corrected acceptance are the entire update rule; the
+    objective is a posterior over variable-dimensional objects, not a scalar loss on a fixed
+    vector space.
+  [assumption_challenged]: It assumes learning operates on a fixed-dimensional parameter manifold with a differentiable
+       loss; here dimension itself is a sampled variable and moves between dimensions are valid,
+       detailed-balance-correct learning steps.
+  [knowledge_acquisition]:
+    Data updates the likelihood of the current model; a move type is sampled (birth of a latent
+    factor, death, split, merge, or parameter diffusion); acceptance is computed from likelihood
+    ratio times prior ratio times proposal Jacobian; rejections also teach, by pruning the
+    adaptive proposal distribution.
+  [representation]: Knowledge is the current (structure, parameters) state plus running visit counts over
+       structures, which serve as the structure-belief summary used for prediction by model
+       averaging.
+  [adaptation]:
+    What changes: dimension and parameters, in validated jumps; nothing else; move-type
+    probabilities adapt with a diminishing-adaptation schedule so the chain remains valid.
+  [retention]:
+    The model is one persistent state; structure-belief counts persist for averaging; a cold-
+    posterior temperature can be scheduled to control confidence without discarding the state.
+  [generalization]:
+    Bayesian model averaging over visited structures is robust to single-structure overfitting,
+    and the Occam factor in the posterior penalizes over-structure automatically, giving built-
+    in complexity control.
+  [mathematical_sketch]:
+    acceptance: A = min(1, [p(D | S', theta') p(S', theta') q(S -> S') J(S -> S')] / [p(D | S,
+    theta) p(S, theta) q(S' -> S)]), with J the Jacobian of the dimension-matching transform.
+  [training_process]:
+    Run a long adaptive MCMC chain over (structure, parameters) with trans-dimensional moves and
+    adapted proposal distributions; use parallel chains to estimate structure-belief; optionally
+    use short tempering ladders to improve between-dimension mixing.
+  [inference_process]:
+    Predict by averaging over sampled structures, or deploy the maximum-a-posteriori structure
+    if averaging is too costly.
+  [computational_hypothesis]:
+    Per update: 1-2 likelihood evaluations (forward cost) plus move proposal; no gradients; per
+    inference: O(K) model evaluations for averaging (K retained structures).
+  [memory_hypothesis]:
+    persistent: current state O(W_current) plus structure-count table; temporary: proposal
+    scratch and Jacobian bookkeeping.
+  [closest_prior_art]: Reversible-jump MCMC (Green, 1995) [citation confidence: high]; trans-dimensional MCMC reviews
+       (Sisson, 2005) [citation confidence: medium]; Bayesian nonparametrics / Indian Buffet
+       Process (Griffiths & Ghahramani, approx 2005-2011) [citation confidence: medium]
+  [potential_distinction]:
+    RJ-MCMC is standard statistical tooling; the reframing treats it as the complete training
+    algorithm for neural-scale learners with architecture as the structure variable, learned
+    move proposals, and neural likelihoods - an underexplored combination rather than a new
+    calculus.
+  [failure_modes]:
+    Mixing between dimensions is notoriously slow for high-dimensional neural structures;
+    likelihood evaluations per move are expensive; the prior over structures strongly shapes
+    results and is poorly understood for neural architectures.
+  [cheapest_falsification_test]:
+    Run RJ-MCMC over shallow MLP widths and depths on a small tabular task; if posterior-
+    averaged prediction does not beat a fixed architecture trained by SGD at equal compute, the
+    trans-dimensional mechanism is not competitive even at toy scale.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-high
+  [status]: candidate
+  [notes]: Honesty: the calculus is Green's; the idea is the repositioning as a learning foundation plus
+       learned proposals.
+====================================================================================================
+IDX 59 | IDEA-0059 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-10
+  [name]: Measure-Transport Parameter Learning
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["bayesian", "measure-transport", "flow"]
+  [core_insight]:
+    Learning is recast as constructing a transport map that pushes a simple prior over parameter
+    space onto the data-conditioned posterior: the learned object is a vector field (flow) over
+    weight space trained to minimize a divergence between the pushed-forward prior and the
+    target posterior, so the system learns where its knowledge should live rather than point
+    values.
+  [assumption_challenged]: It assumes the outcome of training is a single parameter point minimizing a loss; here the
+       outcome is a transport map, and knowledge acquisition is movement of probability mass,
+       not descent of a scalar.
+  [knowledge_acquisition]:
+    The current data posterior is approximated by a score network (denoising score matching over
+    perturbed parameters, or SGLD samples); the flow is trained so the pushed-forward prior
+    matches that posterior; new data shifts the target and the map is updated compositionally,
+    T_new after T_old, giving streaming updates that preserve earlier mass movement.
+  [representation]: Knowledge is the transport map plus the base prior; posterior samples are generated on demand by
+       pushing prior samples through the composed map.
+  [adaptation]:
+    What changes is the vector field (map parameters); because flows are approximately
+    invertible, earlier knowledge remains regenerable, and updates are additive composition
+    rather than destructive re-fitting.
+  [retention]:
+    The composed map approximately retains the full learning trajectory: earlier posteriors can
+    be regenerated by inverting or sampling the earlier maps, giving a geometric form of
+    episodic retention.
+  [generalization]:
+    Ensembling posterior samples pushed through the map gives uncertainty-aware prediction; the
+    flow can be conditioned at new data through the score network, extending the map's reach to
+    novel inputs.
+  [mathematical_sketch]:
+    phi* = argmin_phi E_{z ~ rho_0} [ score-matching residual between grad_theta log p(T_phi(z)
+    | D) and the flow-induced Jacobian term ]; predict: p(y|x) = E_{z ~ rho_0} p(y | x;
+    T_phi(z)).
+  [training_process]:
+    Alternate: (1) estimate the current posterior score from data; (2) update the flow by the
+    divergence estimated through the score; repeat per data block; temperature controls
+    smoothing of the score target.
+  [inference_process]:
+    Draw prior samples, push through the composed map, forward pass each, and ensemble; a small
+    ensemble already captures uncertainty.
+  [computational_hypothesis]:
+    Per update: score-network training O(batch * net) plus flow update O(batch * flow); per
+    inference: K forwards plus O(flow) per sample.
+  [memory_hypothesis]:
+    persistent: flow parameters O(F) plus score network O(S); temporary: SGLD or score-matching
+    sample buffers.
+  [closest_prior_art]: Normalizing flows / neural transport (Rezende & Mohamed, 2015) [citation confidence: high];
+       Stein variational gradient descent (Liu & Wang, 2016) [citation confidence: high]; SGLD
+       (Welling & Teh, 2011) [citation confidence: high]
+  [potential_distinction]:
+    SVGD and flows approximate posteriors for ensembling; here the transport map is the
+    persistent learning artifact with compositional streaming updates (T_new after T_old), and
+    the learning trajectory itself is stored geometrically inside the flow.
+  [failure_modes]:
+    Score estimation in million-dimensional weight spaces is extremely expensive; composing many
+    flows accumulates error and cost; invertibility constraints restrict map expressiveness.
+  [cheapest_falsification_test]:
+    On Bayesian logistic regression, compare compositional streaming transport over 10 data
+    blocks against a joint re-fit; if the composed map's KL to the exact posterior exceeds 5
+    times the re-fit's, streaming composition fails.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Bridges sub-themes (b) and (h); filed under (b) because the driver of change is the posterior-
+       shifted measure.
+====================================================================================================
+IDX 60 | IDEA-0060 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-11
+  [name]: Induced Term-Rewriting Learner
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["symbolic", "rewrite-rules", "program-as-model"]
+  [core_insight]:
+    The learned model is a set of rewrite rules over an expression language; learning is the
+    induction, specialization, generalization and deletion of rules from input-output examples,
+    with correctness maintained by oriented (terminating) rewriting - the computational process
+    itself is the plastic object that examples change.
+  [assumption_challenged]: It assumes learned knowledge must be numeric parameters blended into a fixed computation graph;
+       here the program that computes is exactly what training edits.
+  [knowledge_acquisition]:
+    Each example is replayed through the rule set; if replay fails to transform input to output,
+    the failure trace (mismatched subterm positions) guides creation of a new rule by anti-
+    unifying the demanded transformation; if an existing rule fires wrongly, it is specialized
+    by adding guard context; successful rule statistics tune firing priorities.
+  [representation]: Knowledge is an oriented rewrite system with guards and learned firing priorities, plus a
+       strategy (innermost or outermost); rule usage statistics are retained for pruning.
+  [adaptation]:
+    What changes: rule addition, specialization (context strengthening), generalization
+    (variable abstraction), deletion (bad firing records), and priority weights - a discrete
+    event loop, not a gradient step.
+  [retention]:
+    Rules persist verbatim with no decay; retention problems are coverage problems (over-
+    specific rules), managed by periodic generalization pressure; usage statistics give a
+    principled pruning criterion.
+  [generalization]:
+    Rules with variables apply to any matching subterm, so generalization is intrinsic to
+    symbolic matching; learned abstractions compose through rewriting itself, at no extra
+    machinery.
+  [mathematical_sketch]:
+    R* = argmin_R [ lambda * |R| + sum_i 1{eval_R(e_i) != o_i} ]; new rule: l -> r with l =
+    antiunify(s, s') over failure subterms and r the demanded normal form; R <- R union {l -> r}
+    iff eval improves.
+  [training_process]:
+    Stream examples; after each rule addition, run a bounded termination check (reduction
+    ordering on terms); validate the rule set on held-out replay each epoch; tune rule
+    priorities from firing-success statistics.
+  [inference_process]:
+    Rewrite the input to its normal form under the rule strategy; output the normal form or its
+    interpretation.
+  [computational_hypothesis]:
+    Per update: matching O(|e| * |R|) worst case, reduced by discrimination-net indexing; rule
+    induction cost bounded by the failure trace; per inference: O(rewrite steps * matching).
+  [memory_hypothesis]:
+    persistent: rule set O(|R| * avg rule size); temporary: failure traces and matching indices
+    O(buffer).
+  [closest_prior_art]: Knuth-Bendix completion (Knuth & Bendix, 1970) [citation confidence: high]; inductive logic
+       programming family (Muggleton, 1991) [citation confidence: high]; term-rewriting in
+       program synthesis attempts [citation confidence: medium]
+  [potential_distinction]:
+    Knuth-Bendix completes an equational theory from axioms; here rules are induced from input-
+    output examples with learned guards and priorities - data-driven rule acquisition rather
+    than axiom-driven completion.
+  [failure_modes]:
+    Termination is undecidable in general, so learned rules can loop; rule sets can explode
+    combinatorially into special cases; sparse examples underdetermine intended semantics,
+    yielding overgeneral rules.
+  [cheapest_falsification_test]:
+    Learn 100 string-transformation examples by rule induction; if held-out accuracy does not
+    beat an n-gram baseline on the same data, example-driven rewrite induction is too weak even
+    in its friendliest domain.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: TEAM-09 owns concept-rule growth; here the emphasis is the learning mechanism (induction and
+       specialization operators as the update rule). Dedup note for merge review.

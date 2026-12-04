@@ -1,0 +1,1116 @@
+====================================================================================================
+IDX 76 | IDEA-0076 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-28
+  [name]: Nonequilibrium Work Free-Energy Updates
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["thermodynamic", "jarzynski", "work-relations"]
+  [core_insight]:
+    Parameter changes are physical protocols, and their cost is a free-energy difference
+    estimated from nonequilibrium work statistics via Jarzynski and Crooks relations; the
+    learner accepts or ranks candidate protocols by measured work, so learning runs on work - no
+    gradient, no equilibrium restoration, no surrogate loss ever formed.
+  [assumption_challenged]: It assumes evaluating an update requires computing or probing a derivative of a loss; here the
+       value of a candidate parameter state is a free-energy difference read off work
+       measurements, a fundamentally different estimator.
+  [knowledge_acquisition]:
+    For a batch, the learner simulates (or physically realizes) K short protocols that drive
+    parameters from the current state toward candidate states under data-clamped conditions,
+    recording work W_k along each. Jarzynski averaging over the K trajectories yields the free-
+    energy difference to each candidate; the best candidate state is adopted, or a Boltzmann-
+    weighted draw among candidates is taken. Data enters only through clamping forces during the
+    protocols.
+  [representation]: Knowledge is the current parameter state plus an ensemble of nearby candidate states with their
+       running work statistics; the work log is the learner's record of the energetic landscape
+       it has probed.
+  [adaptation]:
+    What changes: adoption of the minimal-free-energy candidate as the new state (or a
+    posterior-weighted draw); work statistics accumulate to sharpen future estimates; protocol
+    shapes (driving speed, interpolation path) adapt by reinforcement on realized dissipation.
+  [retention]:
+    The adopted state persists; rejected candidates keep their work records so re-evaluation is
+    cheap; because adoption is gated by a state function (free energy), accepted changes cannot
+    silently destroy previously learned behavior - reversibility is checkable by running the
+    protocol backward.
+  [generalization]:
+    Free energy ranks states by data-clamped performance plus the entropy of nearby competent
+    states, favoring robust basins over narrow minima; candidates found cheap for one batch
+    transfer as warm starts for related batches through the persistent ensemble.
+  [mathematical_sketch]:
+    Delta F_{A->B} = -(1/beta) ln E[exp(-beta W_{A->B})] (Jarzynski); adopt B* = argmin_B Delta
+    F_B if Delta F_{B*} < 0, else stay; candidate mix: P(B) proportional to exp(-beta Delta
+    F_B); protocol refinement target: W_bar - Delta F <= kappa.
+  [training_process]:
+    Per batch: propose K candidate protocols (parameter interpolations driven by data-clamped
+    forces), integrate each for a short nonequilibrium window, compute work, apply the Jarzynski
+    estimator, adopt or hold by the rule, update the proposal policy from dissipation
+    statistics; no backward pass exists anywhere in the loop.
+  [inference_process]:
+    Ordinary forward evaluation of the adopted parameter state.
+  [computational_hypothesis]:
+    Per batch: K protocol integrations O(K * s * d) for s steps (forward only), plus exponential
+    averaging O(K); no backprop, no equilibrium relaxation; cost linear in K candidates,
+    embarrassingly parallel.
+  [memory_hypothesis]:
+    Persistent: adopted parameters + candidate work table O(K) + protocol policy (small);
+    temporary: one trajectory buffer per protocol.
+  [closest_prior_art]: Jarzynski equality (Jarzynski, 1997) [citation confidence: high]; Crooks fluctuation theorem
+       (Crooks, 1999) [citation confidence: high]; annealed importance sampling (Neal, 2001)
+       [citation confidence: medium-high]; free-energy principle (Friston, approx 2005-2010
+       family) [citation confidence: medium]
+  [potential_distinction]:
+    The free-energy principle optimizes a variational bound by gradients; annealed importance
+    sampling estimates normalizers but is not an update rule; here work-based free-energy
+    differences are the acceptance criterion for parameter protocols - learning as
+    nonequilibrium thermodynamic decision, with no gradient estimate of any kind.
+  [failure_modes]:
+    Estimator variance of exp(-beta W) explodes for large free-energy gaps (needs many
+    trajectories); small K gives systematically biased adoption; protocol simulation cost may
+    exceed just computing a gradient - the honesty test every reviewer will run.
+  [cheapest_falsification_test]:
+    2D quadratic loss with known free energy, K = 16 short protocols: check whether adopted-
+    state loss tracks the Jarzynski-predicted free-energy ordering better than random candidate
+    choice over 100 batches; if variance swamps the estimate at this scale, the mechanism is
+    computationally hopeless.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Sub-theme (a) slot; honors forward reference from TEAM02A-01 notes ('no gradient is ever formed
+       at all'). Distinct from TEAM02A-01 (equilibrium covariance forms a response estimate),
+       TEAM02A-03 (annealed sampling of parameters) and TEAM02A-05 (hardware Gibbs substrate):
+       here the estimator is nonequilibrium work and the decision variable is a protocol.
+====================================================================================================
+IDX 77 | IDEA-0077 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[{"flag": "MATH_INCOHERENT", "note": "Joule-Heat Conductance Learning: interior-edge error undefined; credit problem assumed away; cost understated ~100x (REVIEW-C)"}]
+  [prov_id]: TEAM02A-29
+  [name]: Joule-Heat Conductance Learning
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["analog-computing", "electrical-relaxation", "local-physics"]
+  [core_insight]:
+    The network is a resistive circuit: data enters as voltage and current sources, inference is
+    DC relaxation, and learning is the local physics of conductances drifting with dissipated
+    Joule heat - components that burn power on error-carrying paths change most, so no
+    algorithmic update rule exists at all.
+  [assumption_challenged]: It assumes learning needs an externally computed update (gradient, nudging contrast, resonance);
+       here the update is a physical law acting locally - heat is the only signal, and it does
+       not travel.
+  [knowledge_acquisition]:
+    Each example sets source voltages encoding the input and a target-driven current sink
+    encoding the desired output. The circuit relaxes; the residual appears as circulating error
+    currents. Under repeated presentation, each conductance drifts according to its own
+    dissipated power and the local voltage error at its terminals - a strictly two-terminal law
+    implementable in memristive devices.
+  [representation]: Knowledge is the steady-state conductance matrix G; no separate memory of examples is kept
+       beyond slow conductance drift, making memory, computation and learning one physical
+       substrate.
+  [adaptation]:
+    Conductances g_ij move by a local drift law (power-weighted, sign-corrected by terminal
+    voltage-error polarity); drift saturates at device bounds; topology is fixed (a variant
+    could grow links where sustained heating concentrates).
+  [retention]:
+    Conductance states are nonvolatile (memristive retention); without power nothing decays; the
+    only drift is the driven one, so learned circuits hold their function between tasks.
+  [generalization]:
+    The relaxed circuit computes a physical least-squares-type response for any input pattern;
+    because drift shaped G toward the low-dissipation solution manifold, unseen inputs near the
+    training manifold relax to correct outputs by the same energy minimization.
+  [mathematical_sketch]:
+    Relaxation: v = G^+ i_src (least-squares DC solution); drift: dg_ij/dt = -eta * P_ij *
+    sign(v_i - v_j) * e_local, with P_ij = g_ij (v_i - v_j)^2 (Joule power) and e_local the
+    terminal error at clamped outputs; fixed point when error currents vanish.
+  [training_process]:
+    Present examples cyclically with clamped target terminals; between presentations, device
+    physics applies the drift law (in simulation: explicit Euler on the drift ODE with per-step
+    relaxation solve); anneal drift rate eta; stop when error currents under all training clamps
+    fall below tolerance.
+  [inference_process]:
+    Clamp input sources, read output-terminal node voltages after relaxation - one physical
+    settling, no iterative software inference.
+  [computational_hypothesis]:
+    Per update step: one relaxation solve (sparse, near-linear in edges with good conditioning;
+    continuous-time in hardware); per presentation, drift is local O(edges) with no global
+    computation; zero classical MACs.
+  [memory_hypothesis]:
+    Persistent: conductance matrix G (d^2 device states, nonvolatile); temporary: node voltage
+    vector during relaxation only; no example storage.
+  [closest_prior_art]: Graded-response analog electrical networks (Hopfield, 1984) [citation confidence: high];
+       equilibrium propagation (Scellier & Bengio, 2017) [citation confidence: high]; self-
+       organizing nanowire / atomic switch networks (approx 2013-2019 experimental family)
+       [citation confidence: medium]; reservoir computing (mandatory family) [citation
+       confidence: high]
+  [potential_distinction]:
+    Equilibrium propagation needs two nudged equilibria whose contrast forms the gradient; here
+    no contrast is taken - the drift law is a single-phase local physical rule driven by
+    dissipation and terminal error. Reservoir computing trains only a readout while here the
+    substrate conductances themselves are the plastic object.
+  [failure_modes]:
+    The drift law may not minimize any global objective (no convergence guarantee); heat-based
+    signals are slow and noisy in real devices; conductance saturation collapses the solution
+    manifold; simulation fidelity to device physics is a standing doubt.
+  [cheapest_falsification_test]:
+    Simulate a 100-node resistive net on linear regression with the drift law: does training
+    error decrease monotonically (within noise) over 10^4 presentations to below 2x the exact
+    least-squares optimum? If drift stalls or diverges, the local law is insufficient.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Sub-theme (g) electrical-relaxation slot; analog computing named per instructions. Reservoir
+       computing named because a resistive net without readout training is the obvious collision
+       - the distinction is that the substrate conductances themselves adapt. Simulation-first
+       honesty: all claims here are simulable; hardware claims are speculative.
+====================================================================================================
+IDX 78 | IDEA-0078 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-30
+  [name]: Mass-Action Reaction-Rate Learning
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["chemical-reaction-network", "crn", "kinetic-learning"]
+  [core_insight]:
+    Knowledge is a chemical reaction network: species are hypotheses whose concentrations encode
+    belief, data molecules catalyze reactions, and learning is the adaptation of reaction rate
+    constants toward configurations whose catalytic dynamics produce the observed outputs - the
+    ODE flow is both the computation and the thing being trained.
+  [assumption_challenged]: It assumes the training signal must be evaluated by a symbolic algorithm outside the substrate;
+       here rate constants evolve inside a kinetic system where data participation (which
+       reactions fired when the correct product appeared) is itself the credit signal.
+  [knowledge_acquisition]:
+    Encode each input as concentrations of input species; run the mass-action ODE for a fixed
+    settling time; read output species. A local teacher signal (injected molecule type on error,
+    catalytic amplifier on success) marks reactions whose fluxes contributed along the
+    trajectory; rate constants of marked reactions shift up or down by their flux correlation
+    with output correctness, so data literally reroutes the chemistry.
+  [representation]: Knowledge is the rate-constant vector k over the network plus species concentrations at steady
+       state; reaction events along trajectories are recorded transiently, giving an episodic
+       flux memory that decays.
+  [adaptation]:
+    What changes: rate constants (multiplicative drift by marked flux share), reversible-pair
+    asymmetries, and occasionally species addition (new intermediate species spawned when
+    several marked reactions co-fire). The stoichiometric skeleton changes rarely; rates are the
+    fast plastic layer.
+  [retention]:
+    Rate constants are persistent state with no decay; concentration steady states re-derive
+    from k, so preserving k preserves all competence; flux memory is deliberately transient to
+    avoid contaminating rates with stale episodes.
+  [generalization]:
+    Mass-action dynamics interpolate: for inputs between training concentrations the same
+    kinetic network settles to outputs by smooth ODE flow; species that respond to coarse
+    features (concentration ratios rather than exact values) widen the basin of correct outputs.
+  [mathematical_sketch]:
+    dx/dt = S v(x; k), v_j = k_j prod_i x_i^{s_ij} (mass action); mark m_j = Corr(flux_j(t),
+    correct(t)) over the settling window; update: k_j <- k_j * exp(eta * m_j); prediction: y_hat
+    = x_out(T_settle).
+  [training_process]:
+    For each example: clamp inputs, integrate to settling time, compare output species to
+    target, inject teacher molecules, recompute flux correlations, apply multiplicative rate
+    drift; integrate the drift slowly relative to kinetics (two-timescale separation); stop when
+    per-example settling outputs stabilize.
+  [inference_process]:
+    Clamp input concentrations, integrate the ODE to settling time, read output species
+    concentrations (binarize by threshold if discrete outputs are needed).
+  [computational_hypothesis]:
+    Per example: ODE integration O(reactions * species) per step for T steps; flux correlation
+    O(T * reactions); rate drift O(reactions); no backward pass through the integrator -
+    correlation, not differentiation.
+  [memory_hypothesis]:
+    Persistent: rate vector k (O(reactions) floats); transient: trajectory concentrations O(T *
+    species), flux records O(T * reactions); no permanent example store.
+  [closest_prior_art]: Chemical reaction network computation / molecular programming (Soloveichik, Seelig & Winfree,
+       approx 2008-2010) [citation confidence: medium]; DNA strand-displacement circuits (Qian &
+       Winfree, approx 2011) [citation confidence: medium]; chemical perceptron / kinetic
+       adaptation models (approx 1950s-1990s scattered family) [citation confidence: low]
+  [potential_distinction]:
+    Molecular programming compiles a designed network; chemical-perceptron work adjusted
+    parameters outside the chemistry; here rate constants are learned inside the kinetic
+    dynamics by flux-correlation credit, and the training rule itself is implementable as
+    reactions (teacher species catalyze their own rate drift).
+  [failure_modes]:
+    Correlation-based credit confuses catalysts with bystanders (wrong rates rise); ODE
+    stiffness forces tiny integration steps (cost blowup); concentration noise breaks the two-
+    timescale separation; the network may settle to degenerate all-one-rate configurations.
+  [cheapest_falsification_test]:
+    Simulate a 20-reaction network implementing a 3-input logic function: can flux-marked rate
+    drift reach 100 percent settled-output accuracy on all 8 input combinations within 500
+    examples, beating random rate search of equal compute? If not, kinetic credit is blind.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Sub-theme (g) CRN slot; chemical reaction networks named per instructions. Speculative but
+       concrete: every claim is a simulable ODE experiment. Distinct from TEAM02A-29 (electrical
+       drift is a fixed physical law; here rates adapt by a correlation rule that itself has a
+       chemical implementation).
+====================================================================================================
+IDX 79 | IDEA-0079 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-31
+  [name]: Stress-Relaxation Mesh Learning
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["elastic-nets", "mechanical-equilibrium", "topology-adaptation"]
+  [core_insight]:
+    A spring mesh is the model: data imposes boundary conditions, the mesh relaxes by elastic
+    equilibrium, and learning is material self-organization - springs under sustained stress
+    stiffen, slacken or are cut, so the mesh's topology and stiffness field become the stored
+    solution, computed entirely by force balance.
+  [assumption_challenged]: It assumes model parameters are passive numbers set by an optimizer; here parameters are
+       physical material properties whose update is mechanical relaxation itself - stress, not
+       gradient, is the adaptation signal.
+  [knowledge_acquisition]:
+    Each training pattern pins boundary nodes to data positions; the mesh solves force balance
+    (relaxation). Resting lengths and stiffnesses accumulate drift under repeated loading:
+    springs consistently stretched beyond rest stiffen; springs whose strain stays near zero
+    slacken and are eventually pruned; new springs spawn between nodes with persistently
+    correlated displacements, so the mesh grows exactly where data repeatedly loads it.
+  [representation]: Knowledge is the mesh: node positions, spring topology, stiffness and rest-length fields; per-
+       spring strain history is the only additional memory, and it drives all adaptation.
+  [adaptation]:
+    What changes: rest lengths l_ij, stiffnesses k_ij (local drift rules from accumulated
+    strain), topology events (cut slack springs, link consistently co-moving nodes). Node
+    positions are recomputed each inference by relaxation and are not persistent knowledge.
+  [retention]:
+    Stiffness and rest-length fields are persistent and change only under loading; between tasks
+    the mesh holds its material state exactly; pruning is conservative (only zero-information
+    springs go), so retained topology encodes the data's structural regularities.
+  [generalization]:
+    For new boundary conditions the mesh relaxes by the same energy minimization, so behavior on
+    unseen loads follows from learned material anisotropy: stiffened paths carry information
+    learned from training loads to structurally similar new loads.
+  [mathematical_sketch]:
+    Equilibrium: sum_j k_ij (|x_i - x_j| - l_ij) * (x_i - x_j)/|x_i - x_j| + f_ext = 0; drift:
+    k_ij <- k_ij * exp(eta * mean_strain_ij), l_ij <- l_ij + mu * (mean_len_ij - l_ij); cut
+    spring iff |strain_ij| < eps and strain variance < sigma_0 over W loads.
+  [training_process]:
+    Cycle training loads; after each relaxation accumulate per-spring strain statistics; apply
+    drift rules every W loads; perform topology events on schedule; anneal drift rates; stop
+    when relaxation residual and topology event rate both fall below thresholds.
+  [inference_process]:
+    Pin data nodes, relax to force balance, read free-node positions - pure statics, no learned
+    forward function is evaluated.
+  [computational_hypothesis]:
+    Per load: one equilibrium solve (sparse, O(E^{1.5}) worst case, much less with good
+    conditioning); per W loads: O(E) drift and topology checks; no differentiation of any
+    objective.
+  [memory_hypothesis]:
+    Persistent: stiffness, rest-length and topology fields, O(E) values; transient: per-load
+    displacement solutions and per-spring strain accumulators O(E); no example store.
+  [closest_prior_art]: Elastic nets (Durbin & Willshaw, 1987) [citation confidence: high]; growing neural gas topology
+       adaptation (Fritzke, 1995) [citation confidence: high]; form-finding and tensegrity
+       structures in structural engineering (family) [citation confidence: medium]
+  [potential_distinction]:
+    Elastic nets fit point embeddings with fixed topology and externally optimized parameters;
+    here topology and material properties are the learned object, updated by mechanical stress
+    accumulation with no objective function ever written down - form-finding as training.
+  [failure_modes]:
+    Drift rules may oscillate (stiffen-then-cut loops); equilibrium solves get stiff as
+    stiffness contrast grows; topology churn under noisy loads destroys accumulated structure;
+    learned structure is limited by mesh granularity.
+  [cheapest_falsification_test]:
+    Learn a 2D deformation field from 50 boundary-condition examples: does the drifted mesh
+    reproduce held-out boundary deformations with lower free-node error than the initial uniform
+    mesh by a clear margin? If material drift never beats uniform stiffness, learning is absent.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Sub-theme (g) elastic/mechanical slot; elastic nets named per instructions. Family-adjacent to
+       TEAM02A-29 (both physical-substrate self-organization) - differentiator: discrete
+       topology adaptation from strain statistics here, continuous conductance drift from
+       dissipated power there.
+====================================================================================================
+IDX 80 | IDEA-0080 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-32
+  [name]: Entanglement-Guided Bond Surgery
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["tensor-networks", "structure-learning", "contraction"]
+  [core_insight]:
+    The model is a tensor network whose bond structure is the plastic object: singular-value
+    spectra across candidate cuts decide where bonds grow, split or merge, so training
+    alternates local tensor updates with entanglement-driven bond surgery - the network's
+    geometry learns, not just its tensors.
+  [assumption_challenged]: It assumes network architecture is fixed while weights train; here connectivity and channel
+       dimensions (bonds) are exactly what the data reshapes, through spectral diagnostics
+       computed during normal operation.
+  [knowledge_acquisition]:
+    Train tensor entries briefly on a batch (any local update); then compute reduced-density
+    spectra across candidate cuts; cuts with slow-decaying spectra (high entanglement) receive
+    bond growth (dimension increase or insertion of a new tensor along that cut); cuts with
+    fast-decaying spectra shrink; refit affected tensors and repeat, so data reshapes the
+    contraction geometry that best expresses its correlations.
+  [representation]: Knowledge is the network: a graph of tensors with bond dimensions plus the tensors themselves;
+       per-cut spectral summaries are retained as the geometry's justification and next-move
+       hints.
+  [adaptation]:
+    What changes: bond dimensions (grow or shrink), tensor insertion and deletion (surgery on
+    the graph), and tensor entries (alternating least-squares refits on data); two-timescale:
+    entries move every batch, geometry moves only on spectral evidence.
+  [retention]:
+    Trained tensors persist; geometry changes are conservative (spectra must justify them), so a
+    grown bond cannot silently destroy stored structure; old networks are archived as
+    checkpoints of the geometry lineage.
+  [generalization]:
+    Low-entanglement representations generalize along the correlation structure they captured;
+    bond surgery driven by data spectra places capacity along physically meaningful cuts, so new
+    inputs sharing that correlation structure contract efficiently to correct outputs.
+  [mathematical_sketch]:
+    Growth rule: bond b grows iff S_b(eps) = min{chi : sum_{i>chi} sigma_i^2 < eps * sum_i
+    sigma_i^2} > chi_b + margin; local refit: min_T || prediction - y ||^2 over tensors touching
+    cut b; merge a cut iff S_b <= 1 (near-product state).
+  [training_process]:
+    Loop: (1) sweep local tensor updates on the current batch; (2) compute spectra at candidate
+    cuts; (3) apply at most one geometry event (grow, shrink, insert) per sweep by spectral
+    margin; (4) refit touched tensors; anneal the geometry-event rate; stop when spectra
+    stabilize and training error plateaus.
+  [inference_process]:
+    Exact or truncated contraction of the network on the input (matrix-product-state sweep or
+    contraction-tree schedule chosen by a cost model); output read from the boundary tensor.
+  [computational_hypothesis]:
+    Per batch: local sweeps O(N_tensors * chi^3 * d) for bond dimension chi; spectra O(chi^2 *
+    d) per candidate cut; geometry events amortized rare; inference contraction O(N * chi^3)
+    worst case.
+  [memory_hypothesis]:
+    Persistent: tensor entries O(N * chi * d) + geometry graph O(N + E) + spectral summaries;
+    temporary: one environment cache per sweep.
+  [closest_prior_art]: Tensor-network supervised learning with matrix product states (Stoudenmire & Schwab, 2016)
+       [citation confidence: high]; tensorizing neural networks / TT-layers (Novikov et al.,
+       2015) [citation confidence: high]; tensor-network generative models (Born machines
+       family) [citation confidence: medium]
+  [potential_distinction]:
+    Existing tensor-network ML fixes a geometry (usually a chain) and trains bond tensors with
+    rank chosen by hand; here the plastic object includes the geometry - growth, shrinkage and
+    insertion decided by measured spectra during training, not chosen up front.
+  [failure_modes]:
+    Spectral estimates on small data are noisy (bad surgery); contraction cost explodes if
+    growth is applied greedily in 2D geometries; local refits after surgery can lose accuracy
+    faster than growth gains it.
+  [cheapest_falsification_test]:
+    On a dataset with planted low-rank correlation structure, does spectral-driven surgery
+    recover bond placement matching the planted structure (measured overlap) better than a
+    fixed-chain baseline of equal parameter count? If not, spectra carry no usable geometry
+    signal.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Sub-theme (h) tensor-network slot; tensor networks named per instructions. The learning
+       mechanism is spectral structure surgery plus local refits - deliberately not gradient
+       training of a fixed MPS, which would be pure renaming.
+====================================================================================================
+IDX 81 | IDEA-0081 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[{"flag": "RD_CONFIRMED", "note": "online behavioral-equivalence quotienting of a transition model as the learning event (REVIEW-A cluster 1)"}, {"flag": "BEHAVIORAL_EQUIVALENCE_FAMILY", "note": "bisimulation/coalgebra/epsilon-machine family - at most 3 distinct mechanisms at mechanism granularity (REVIEW-A cluster 40)"}]
+  [prov_id]: TEAM02A-34
+  [name]: Behavioral-Equivalence State Quotienting
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["coalgebra", "bisimulation", "state-minimization"]
+  [core_insight]:
+    An over-sized learned model's state space is compressed by behavioral equivalence: any two
+    states whose observable response distributions match under all experiments are merged (a
+    coalgebraic quotient), and periodic quotienting is the learning mechanism - knowledge
+    shrinks to its minimal behaviorally-equivalent form while predictions stay identical.
+  [assumption_challenged]: It assumes learning only adds or adjusts parameters; here a major learning event is subtraction
+       - discovering which internal distinctions make no observable difference and deleting
+       them, the coinductive dual of fitting.
+  [knowledge_acquisition]:
+    The learner maintains a state-transition model with observation distributions. Experiments
+    (test sequences, real or replayed) compare state pairs; pairs whose response distributions
+    stay within a behavioral metric are merged, quotienting the model; disagreement discovered
+    later splits states back. Data changes the model by refining which equivalences survive - a
+    coinductive fitting process on the transition structure itself.
+  [representation]: Knowledge is a labeled transition system (continuous states, probabilistic observations) plus
+       the current partition; behavioral-distance estimates between state pairs are retained as
+       the quotient's evidence log.
+  [adaptation]:
+    What changes: the state partition (merge on sustained equivalence, split on a discovered
+    distinguishing experiment) and, after each merge, transition parameters re-estimated on the
+    merged classes; the underlying continuous dynamics stay frozen during quotienting.
+  [retention]:
+    Quotienting provably preserves observable behavior (that is its definition), so retained
+    function is guaranteed within the metric tolerance; merges are logged and reversible when
+    later evidence splits a class.
+  [generalization]:
+    The minimal quotient is the canonical form of behavior: it exposes which state distinctions
+    matter, and unobserved inputs hitting merged states inherit the class's aggregated response
+    - a built-in Occam transfer, since fewer distinctions means fewer ways to be wrong.
+  [mathematical_sketch]:
+    Merge i, j iff d_B(i, j) = sup_{c in CTXL} | P_i(o | c) - P_j(o | c) | < delta over the
+    context set CTXL; quotient: S' = S / partition with T'([s]) = [T(s)]; split when witness
+    context c* found with |P_i - P_j| > delta + margin.
+  [training_process]:
+    Alternate: (1) fit or verify the transition model on data (any local method); (2) run
+    equivalence experiments, merge all pairs within delta; (3) re-estimate merged transition
+    distributions; (4) on new data test live behavior against predictions; witnessed
+    disagreements trigger splits; delta anneals downward over time.
+  [inference_process]:
+    Run the quotiented transition system: input drives state transitions, output drawn from the
+    current state's observation distribution.
+  [computational_hypothesis]:
+    Per quotient pass: pair screening O(|S|^2) cheap statistics with metric pruning, plus
+    experiment cost O(|CTXL| * |S|) amortized; merge re-estimation O(|S| * params); inference
+    O(1) per step.
+  [memory_hypothesis]:
+    Persistent: quotient model O(|S'| * params) + pruned evidence log; temporary: experiment
+    buffers; memory SHRINKS as learning proceeds.
+  [closest_prior_art]: Coalgebraic behavioral equivalence (Rutten, 1998) [citation confidence: high]; bisimulation
+       metrics for Markov processes (Ferns, Panangaden & Precup, approx 2004) [citation
+       confidence: high]; partition refinement / DFA minimization (Hopcroft, 1971 family)
+       [citation confidence: high]
+  [potential_distinction]:
+    Bisimulation minimization is applied to given finite systems; here quotienting is a
+    recurring learning event over a probabilistic model with continuous states, with metric-
+    tolerance merging, witness-driven splitting and online re-estimation - minimization as a
+    plastic process, not a preprocessing step.
+  [failure_modes]:
+    Metric tolerance delta hides real distinctions (irreversible over-merge if the evidence log
+    is discarded); pair screening scales badly without hashing; quotients of noisy continuous
+    dynamics can churn between merge and split.
+  [cheapest_falsification_test]:
+    Train an over-parameterized 200-state gridworld model, then quotient: does the minimal
+    quotient (checked against brute-force bisimulation on the ground-truth generator) match in
+    state count within tolerance, and does held-out policy behavior stay identical? Mismatch
+    falsifies the equivalence estimator.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Sub-theme (h) coalgebra slot; honors forward reference from TEAM02A-15 notes ('quotient-merges
+       an existing continuous model'). Distinct from TEAM02A-15 (L*-style induction of an
+       automaton from scratch): here an existing probabilistic model is the input and
+       quotienting is the learning event. STRONG cross-team flag: TEAM02B-28 (bisimulation-
+       quotient dynamics knowledge) and TEAM02B-27 are close family - reviewers must dedup
+       across teams here.
+====================================================================================================
+IDX 82 | IDEA-0082 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-36
+  [name]: PSD-Preserving Kernel Flow
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["kernel-methods", "operator-learning", "function-space"]
+  [core_insight]:
+    The learned object is the kernel function itself: a residual-driven flow moves k along the
+    cone of positive-definite functions, so the hypothesis space RKHS(k) co-evolves with the
+    data - learning changes WHAT functions are representable, not just where a fixed space's
+    coefficients sit.
+  [assumption_challenged]: It assumes the hypothesis space is fixed and learning fills it; here the space itself is the
+       plastic object - the kernel's shape flows to absorb the data's covariance structure, and
+       the usual coefficients follow almost incidentally.
+  [knowledge_acquisition]:
+    Fit RKHS coefficients for the current kernel on the batch; the residual r = y - f_k(x)
+    defines a descent direction for k: kernel values increase between points whose residual-
+    feature products are correlated. Each kernel update is projected back onto the positive-
+    semidefinite cone (spectral projection on the Gram matrix), then coefficients refit; data
+    reshapes the geometry of the function space step by step.
+  [representation]: Knowledge is the kernel function, stored nonparametrically as a Gram matrix on observed points
+       plus a small parametric mixture overlay (a few basis kernels) enabling evaluation off-
+       sample; RKHS coefficients are secondary and recomputable.
+  [adaptation]:
+    What changes: kernel entries or mixture weights (flow step plus PSD projection) and RKHS
+    coefficients (refit). The two-timescale loop makes kernel movement slow and deliberate,
+    coefficient refitting fast.
+  [retention]:
+    The Gram matrix and mixture overlay persist; PSD projection prevents degenerate drift; since
+    old coefficients remain near-optimal for slowly moved kernels, competence is continuous in
+    the flow - no catastrophic jumps.
+  [generalization]:
+    A kernel grown from the data's residual correlations encodes the covariance structure of the
+    target function class, so off-sample predictions inherit that structure; PSD projection
+    guarantees the flowed kernel remains a valid similarity, keeping generalization bounds
+    meaningful at every step.
+  [mathematical_sketch]:
+    K <- (1 - eta) K + eta * P_PSD(K + eta_r * r r^T) (residual outer-product flow with spectral
+    projection); refit: alpha = (K + sigma^2 I)^{-1} y; long-run view: d k_t/dt = -P_PSD[
+    E_{(x,y)} r_t(x) r_t(x') D_k log p(y | f_k, x) ].
+  [training_process]:
+    Per batch: refit coefficients, form the residual outer-product update, project to PSD
+    (eigenthresholding the Gram matrix), optionally re-express as mixture-weight movement on
+    basis kernels (cheaper off-sample); anneal step sizes; monitor held-out error or marginal
+    likelihood for stopping.
+  [inference_process]:
+    Standard kernel evaluation and alpha-weighted prediction under the final flowed kernel.
+  [computational_hypothesis]:
+    Per batch: refit O(n^3) naive, O(n^2) with conjugate gradients and low-rank preconditioning;
+    projection O(n^3) exact or O(n^2 * k) approximate with partial eigenspectra; kernel
+    maintenance O(n^2); heavier than fixed-kernel fitting by a constant-to-log factor.
+  [memory_hypothesis]:
+    Persistent: Gram matrix O(n^2) + mixture parameters O(m * d); temporary: residual vectors
+    and eigen-buffers; grows with data unless the mixture overlay subsumes the empirical Gram.
+  [closest_prior_art]: Kernel methods (Schölkopf & Smola family) [citation confidence: high]; deep kernel learning
+       (Wilson et al., approx 2016) [citation confidence: high]; neural tangent kernel dynamics
+       (Jacot et al., 2018) [citation confidence: high]
+  [potential_distinction]:
+    Deep kernel learning tunes kernel parameters by gradient descent on a validation objective
+    with the space fixed during each fit; the NTK freezes the kernel by architecture; here the
+    kernel function is the direct plastic variable under a residual-driven flow with PSD
+    projection - space and solution co-adapt in one loop.
+  [failure_modes]:
+    PSD projection noise accumulates (kernel drifts to degenerate flatness); Gram growth with
+    data (n^2 memory); the residual direction overfits small batches, needing aggressive
+    regularization; the off-sample mixture overlay may misrepresent the flowed kernel.
+  [cheapest_falsification_test]:
+    Synthetic target with two-scale structure (fast plus slow components): does the flowed
+    kernel's spectral profile measurably acquire both scales (tracked by mixture weights or the
+    Gram eigenvalue histogram) better than a fixed tuned kernel at equal compute, on held-out
+    error? No spectral adaptation falsifies the flow.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Sub-theme (i) kernel slot; kernel methods named per instructions. Distinct from TEAM02A-38:
+       there the object is a growing eigenfunction dictionary for dynamics; here the kernel and
+       coefficients co-flow for static regression - different update math, different object.
+====================================================================================================
+IDX 83 | IDEA-0083 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[{"flag": "BORDERLINE_PAIR", "note": "constraint-set growth from solver-world mismatch (cluster 43)"}]
+  [prov_id]: TEAM02A-37
+  [name]: Unsat-Core Assumption Learning
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["smt", "unsat-core", "incremental"]
+  [core_insight]:
+    Training examples are pushed as assumptions into an incremental SMT solver; each
+    misprediction yields an unsatisfiable core over assumptions, and those cores - compact
+    certificates of impossibility - accumulate as the permanent knowledge: learning is the
+    growth of a theory-consistent negative-knowledge base that prunes the hypothesis space
+    incrementally.
+  [assumption_challenged]: It assumes learning stores positive content (parameters approximating the target); here
+       knowledge is almost purely negative - certified impossibilities - and competence emerges
+       from what remains after accumulated cores prune the space.
+  [knowledge_acquisition]:
+    Each example asserts constraints linking its features to candidate labels as assumptions; a
+    model query asks whether the current hypothesis assignment satisfies them; on failure the
+    solver returns an unsat core over the involved assumptions; the core is minimized and
+    generalized, then stored. Subsequent examples are checked against cores first, so
+    acquisition is incremental solving with a growing permanent certificate store - theory
+    lemmas included, unlike purely propositional CDCL.
+  [representation]: Knowledge is the core store: minimized unsat cores tagged by theory and by the assumption
+       signature that produced them, plus the solver's incremental context (push and pop trail);
+       the live hypothesis is whatever assignment survives all cores.
+  [adaptation]:
+    What changes: the core store grows and is compacted by subsumption (a core subsumed by
+    another is dropped); theory-lemma caches and assumption-activity scores update like CDCL
+    activity; occasionally cores are re-minimized as theory modules improve.
+  [retention]:
+    Cores are certificates - once valid under background axioms they never expire, so this
+    memory is monotone (only subsumption compacts it); retention is the strongest in this
+    collection because stored items are proofs, not estimates.
+  [generalization]:
+    Generalized cores cover all assignments sharing the core's assumption pattern, so one
+    misprediction eliminates an entire family of hypotheses; theory propagation spreads core
+    consequences into unexplored regions, giving coverage beyond the examples seen.
+  [mathematical_sketch]:
+    On error: background axioms plus current hypothesis assignment entail contradiction over the
+    assumption set {a_i : i in 1..k}; stored certificate: l = not(wedge_{i=1..k} a_i); prune:
+    H_{t+1} = H_t intersect {h : h |= l}; subsume: drop l' if Var(l') subset Var(l) and l'
+    entails l.
+  [training_process]:
+    Stream examples: push assumptions, query, extract and minimize the core on failure, pop,
+    insert the core with a subsumption check; periodically re-solve from cores only (restart
+    with the negative base) to confirm the live hypothesis is core-consistent; no numeric
+    optimization exists anywhere.
+  [inference_process]:
+    For a query, assume its feature constraints and ask the solver for a satisfying hypothesis
+    assignment consistent with the core store; return its prediction (with the proof object as
+    explanation).
+  [computational_hypothesis]:
+    Per example: one incremental SMT query, cost dominated by theory propagation (near-linear in
+    constraints for cached theories); core minimization O(core^2); no matrix algebra, no epochs;
+    inference cost equals one solver query.
+  [memory_hypothesis]:
+    Persistent: core store O(C * avg_core_size) + solver context; temporary: push-pop trail per
+    query; memory grows sublinearly in examples thanks to subsumption.
+  [closest_prior_art]: DPLL(T) / incremental SMT solving (Nieuwenhuis, Oliveras & Tinelli, approx 2006) [citation
+       confidence: high]; unsat core extraction and minimization (Marques-Silva family, approx
+       2000s-2010s) [citation confidence: high]; CDCL conflict learning (also cited in
+       TEAM02A-17) [citation confidence: high]
+  [potential_distinction]:
+    CDCL (TEAM02A-17) learns conflict lemmas within one propositional search; here the unit of
+    learning is the assumption-keyed unsat core across incremental queries with theory reasoning
+    - cores are cross-query, cross-theory knowledge objects with subsumption-based lifetime, not
+    per-search conflict clauses.
+  [failure_modes]:
+    Core quality depends on assumption granularity (coarse assumptions give huge useless cores);
+    theory solvers may not produce minimal cores (bloat); pure negative knowledge can leave the
+    surviving hypothesis region disconnected from good models (hypothesis starvation).
+  [cheapest_falsification_test]:
+    Small arithmetic-constraint concept class: does the core store, after N errors, shrink the
+    satisfying-hypothesis set to a region containing the true concept faster (measured by
+    remaining-model count) than random exclusion of the same count? If core pruning is no better
+    than random, the certificates carry no structure.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Sub-theme (d) SMT-flavored incremental slot; the last (d) bullet not covered in part 2. Distinct
+       from TEAM02A-16 (interval shrinkage), TEAM02A-17 (propositional CDCL lemmas), TEAM02A-18
+       (MaxSAT optimization): here learning = cross-query unsat cores over theory-consistent
+       assumptions. Not 'hand-rules': cores are solver-certified, never human-written.
+       TEAM02B-06 (counterexample-grown constraint set) flagged as cross-team constraint-family
+       adjacency for reviewers.
+====================================================================================================
+IDX 84 | IDEA-0084 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02A-38
+  [name]: Residual-Grown Koopman Eigenbasis
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["koopman", "operator-learning", "spectral-dictionary"]
+  [core_insight]:
+    Sequence knowledge is a growing dictionary of Koopman eigenfunctions: dynamics are exactly
+    linear in that eigenbasis, and the only learning event is dictionary growth - when the
+    linear evolution's residual projection stays large, a new eigenfunction is carved from the
+    residual - so adaptation is spectral completion, not weight tuning.
+  [assumption_challenged]: It assumes improving a dynamical model means adjusting coupling weights; here prediction quality
+       improves by completing the spectrum - new modes are added until the linear evolution
+       closes on the data, with existing eigenfunctions never touched.
+  [knowledge_acquisition]:
+    Observe trajectory data; fit the linear evolution matrix A on the current dictionary (least
+    squares in eigenfunction coordinates); compute the residual stream; if its projection onto
+    the span stays above tolerance, carve a new candidate eigenfunction from the dominant
+    residual structure (dynamic-mode-decomposition on the residual), verify it reduces out-of-
+    sample residual, and add it; refit A on the enlarged basis; data changes the model only by
+    adding verified modes.
+  [representation]: Knowledge is the ordered dictionary of eigenfunctions (each a small basis-expansion object) plus
+       the linear matrix A; the spectrum is the memory - prediction is matrix multiplication in
+       mode coordinates.
+  [adaptation]:
+    What changes: dictionary membership (add a mode when the residual demands it, occasionally
+    prune negligible-eigenvalue modes) and A's entries (cheap linear refit). Eigenfunctions,
+    once admitted, are frozen - all plasticity is admission control.
+  [retention]:
+    Admitted eigenfunctions are frozen and A is refit on a superset basis, so old dynamics
+    remain representable exactly (the old basis embeds in the new); retention is monotone by
+    construction, the strongest possible for sequence models.
+  [generalization]:
+    Koopman modes separate timescales: slow modes capture trend, fast modes capture oscillation,
+    so unseen initial conditions are predicted by superposition of learned modes -
+    generalization across states comes from linearity once the spectrum is complete enough.
+  [mathematical_sketch]:
+    Evolution: psi(x_{t+1}) = A psi(x_t), A = argmin_A || Psi_{t+1} - A Psi_t ||_F (ridge);
+    residual: e_t = psi(x_{t+1}) - A psi(x_t); grow iff || P_span e || / || e || < 1 - tau; new
+    mode from randomized DMD on the residual; prediction: x_hat_{t+k} = sum_i a_i lambda_i^k
+    phi_i(x_0).
+  [training_process]:
+    Stream trajectory windows: refit A (ridge), evaluate the residual, carve and verify a new
+    eigenfunction when the growth condition holds (verification: held-out residual must drop by
+    more than its estimation noise), refit A, repeat; anneal the growth threshold; no gradient
+    of any trajectory loss is taken.
+  [inference_process]:
+    Lift the initial state to eigenfunction coordinates, evolve linearly (multiply by
+    eigenvalues), map back - closed-form prediction for any horizon.
+  [computational_hypothesis]:
+    Per window: refit A O(m^2 * T) for m modes (ridge), residual O(m * T), candidate carving O(T
+    * d) via randomized DMD; growth events rare; inference O(m) per step - extremely cheap at
+    deployment.
+  [memory_hypothesis]:
+    Persistent: eigenfunction dictionary O(m * d) + A O(m^2); temporary: residual buffers per
+    window; memory grows only on verified admission events.
+  [closest_prior_art]: Koopman operator theory / dynamic mode decomposition (Koopman, 1931; Schmid, 2010) [citation
+       confidence: high]; extended DMD with learned dictionaries (Williams et al., approx 2015)
+       [citation confidence: medium]; deep Koopman embeddings (Lusch, Kutz & Brunton, approx
+       2018) [citation confidence: medium]; DeepONet (Lu et al., approx 2021) and Fourier Neural
+       Operator (Li et al., approx 2021) [citation confidence: high]
+  [potential_distinction]:
+    Extended and deep DMD fit a dictionary to data by optimization (dictionary weights are the
+    trained object); DeepONet and FNO train network parameterizations of operators end to end;
+    here dictionary entries are frozen on admission and the sole learning mechanism is residual-
+    driven admission control with out-of-sample verification - the plasticity is the spectrum's
+    membership, not its parameters.
+  [failure_modes]:
+    Residual carving on noisy data admits spurious modes (dictionary bloat); admission
+    verification needs honest held-out splits (verification leakage silently corrupts growth);
+    near-degenerate eigenvalues make A ill-conditioned; slow modes require very long windows.
+  [cheapest_falsification_test]:
+    Two-timescale synthetic oscillator: does residual-driven admission add exactly the two true
+    modes (frequency error below 1 percent) and stop, while fixed-size DMD of equal compute fits
+    extra spurious modes? Wrong admission counts falsify the verification rule.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Sub-theme (i) operator slot; Koopman/DMD named per mandatory prior-art list, DeepONet/FNO named
+       per instructions. Distinct from TEAM02A-36 (kernel function flows for static regression;
+       here a frozen-entry eigen-dictionary grows for dynamics) and from TEAM02A-10 (measure
+       transport over parameter posteriors).
+====================================================================================================
+IDX 85 | IDEA-0085 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-01
+  [name]: Learned Operator Composition Algebra
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["operator-library", "learned-composition", "generative-composition"]
+  [core_insight]:
+    Knowledge is a library of reusable operators plus a learned composition law that synthesizes
+    novel composite operators on demand: knowing means being able to construct the required
+    transform, not possessing it as fixed weights.
+  [assumption_challenged]: Questions the assumption that knowledge must be stored as optimized parameters rather than as a
+       generative rule that constructs operators when needed.
+  [knowledge_acquisition]:
+    New experience batches are first fit as candidate operators by local least-squares against
+    the batch. The composition law is a learned function over operator embeddings, updated
+    whenever the predicted composite of two operators mispredicts the executed composite. Failed
+    compositions trigger either operator refinement or a composition-rule update, so library and
+    grammar co-evolve.
+  [representation]: Each operator is a compact parametric code with an embedding vector and a type signature. The
+       composition law is a learned mapping over operator pairs that returns a new composite
+       operator object, never a cached result.
+  [adaptation]:
+    Operator parameters and composition-law parameters both change; new operators are appended
+    as discrete commits; embeddings migrate as the algebra evolves; no global weight matrix
+    exists.
+  [retention]:
+    Operators are committed artifacts with version stamps, and the composition law changes
+    slowly, so previously valid compositions remain executable; the library can be checkpointed
+    symbolically.
+  [generalization]:
+    Novel tasks are attacked by composing known operators into transforms never seen before;
+    generalization is generative because the composition output is a new operator object, not a
+    retrieved entry.
+  [mathematical_sketch]:
+    psi_theta(f,g) = SoftSelect_theta(emb_f ⊗ emb_g); L(theta) = Σ_t ‖Exec(psi_theta(f_t,g_t)) −
+    Exec(f_t ∘ g_t)‖²; theta ← theta − η∇L(theta).
+  [training_process]:
+    Alternate three phases: fit new operators from batches by local least-squares; run
+    composition-prediction episodes where the executed composite is the label for the
+    composition law; prune operators unused across recent episodes.
+  [inference_process]:
+    For a query, the composition law builds a short chain of library operators into a task-
+    specific transform; the chain is executed forward only.
+  [computational_hypothesis]:
+    Operator fitting O(B·k²) per batch (B batch size, k operator dimension); composition
+    prediction O(d²) for embedding dimension d; execution linear in operator size; no backward
+    pass through data.
+  [memory_hypothesis]:
+    persistent: operator library O(m·k) floats for m operators plus composition law O(d²);
+    temporary: composite execution buffers O(k).
+  [closest_prior_art]: DreamCoder library learning (Ellis et al., 2021) [citation confidence: high]; Neural Module
+       Networks (Andreas et al., 2016) [citation confidence: high]
+  [potential_distinction]:
+    DreamCoder composes programs by explicit symbolic search over a hand-designed DSL; here the
+    composition operator itself is learned and statistical, and composites are synthesized
+    objects rather than search results.
+  [failure_modes]:
+    Composition law overgeneralizes and emits invalid operators that corrupt downstream tasks;
+    library bloats with near-duplicate operators; non-differentiable operators fit poorly
+    without gradients.
+  [cheapest_falsification_test]:
+    On a synthetic algebra of 2D affine transforms, test whether the composition law trained on
+    200 executed pairs predicts 50 held-out composites above 0.8 cosine similarity of the
+    resulting maps; below that threshold the learned-composition claim fails.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Composition is learned and generative per assignment bullet (a); deliberately distinct from
+       external retrieval because composites are constructed, not looked up.
+====================================================================================================
+IDX 86 | IDEA-0086 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-02
+  [name]: Adjoint-Complete Operator Library
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["operator-library", "learned-inverse", "credit-assignment"]
+  [core_insight]:
+    Every learned operator is stored together with a learned approximate inverse; credit
+    assignment propagates by composing learned inverses backward through the operator chain,
+    replacing gradient backpropagation entirely with stored adjoints.
+  [assumption_challenged]: Challenges the assumption that learning signals must be computed by differentiating through the
+       actual computational chain at training time.
+  [knowledge_acquisition]:
+    A new experience batch drives fitting of a new forward operator via forward-only local least
+    squares. Simultaneously a pseudoinverse operator is fitted to it by minimizing
+    reconstruction error on inputs sampled from the stored manifold summary. Acquisition of
+    knowledge is acquisition of a forward/inverse pair, committed together.
+  [representation]: Library of paired transforms (T_i, T_i_dagger) with covariance summaries of each operator input
+       manifold used for synthetic sampling; pairs carry consistency certificates.
+  [adaptation]:
+    Forward and inverse parameters change independently at fit time with a coupling consistency
+    term; library grows by appending pairs; nothing else in the system trains.
+  [retention]:
+    Committed pairs are frozen artifacts whose consistency can be re-audited offline; inverses
+    keep stored knowledge reusable for both prediction and credit assignment after long gaps.
+  [generalization]:
+    New compositions inherit approximate inverses through the same pair-acquisition mechanism,
+    enabling credit assignment through novel composite transforms never trained end-to-end.
+  [mathematical_sketch]:
+    T_i^† = argmin_A E_{x~D_i}‖A(T_i(x)) − x‖²; update: Δw_i = −η·T_i^†(e_out)·x_in; accept pair
+    iff ‖T_i^†T_i − I‖ < ε.
+  [training_process]:
+    For each batch: fit forward operator locally; sample inputs from the manifold summary; fit
+    the inverse; store the pair; optionally test compositional consistency against existing
+    library entries before commit.
+  [inference_process]:
+    Forward execution only: compose the relevant operators on the input and return the result;
+    no adaptation happens at inference.
+  [computational_hypothesis]:
+    Forward O(k²) per operator application; inverse fit O(k³) once per operator commit; credit
+    assignment O(chain·k²) with no global backward graph.
+  [memory_hypothesis]:
+    persistent: forward/inverse pairs, 2·O(k²) floats per operator, plus manifold summaries
+    O(k²); temporary: synthetic sampling buffers O(k).
+  [closest_prior_art]: Adjoint-state method in optimal control (classical 1960s family) [citation confidence: high];
+       Invertible Residual Networks (Jacobsen et al., 2018) [citation confidence: medium]
+  [potential_distinction]:
+    Adjoint methods compute exact derivatives of a fixed parametric system; here inverses are
+    learned, approximate, persistently stored artifacts, and the knowledge substrate is the pair
+    library rather than a differentiable program.
+  [failure_modes]:
+    Non-invertible operators make inverse fitting ill-posed and corrupt credit assignment;
+    inverse error compounds across long chains; manifold sampling can miss regions where the
+    inverse is bad.
+  [cheapest_falsification_test]:
+    Fit a 4-level library of learned affine-plus-nonlinear pairs on synthetic regression;
+    compare credit-assignment direction from composed learned inverses versus true gradients;
+    cosine similarity below 0.5 falsifies the mechanism.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Adjacent to fast-weight and TTT families in spirit but the storage unit here is the
+       forward/inverse pair, not a fast-modified weight matrix.
+====================================================================================================
+IDX 87 | IDEA-0087 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-04
+  [name]: Chart-Atlas Manifold Descriptors
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["manifold-learning", "atlas-growth", "non-parametric"]
+  [core_insight]:
+    Concept knowledge is an atlas of local charts (coordinate maps plus transition functions)
+    covering a data manifold; learning adds and refines charts under a coverage criterion
+    instead of optimizing global weights.
+  [assumption_challenged]: Challenges the assumption that a concept is a parameterized decision function rather than a
+       geometric description of where and how its instances live.
+  [knowledge_acquisition]:
+    Streaming points are projected into existing charts; points with reconstruction error above
+    tolerance seed a new chart fitted by local coordinate embedding. Transition maps between
+    overlapping charts are estimated from shared points and refined whenever composition error
+    across chart chains exceeds tolerance. Atlas growth is a discrete commit, not a gradient
+    step.
+  [representation]: Atlas of charts, each with a local basis U_i, origin o_i, validity radius r_i, plus pairwise
+       transition maps T_ij between overlapping charts.
+  [adaptation]:
+    Chart parameters refit locally on their inliers; charts split when local curvature exceeds a
+    budget; the atlas grows structurally by insertion events.
+  [retention]:
+    Charts are small exact linear objects stored with validity radii; old charts persist unless
+    superseded by coverage; transition maps permit re-navigation after long gaps.
+  [generalization]:
+    A new point embeds via its nearest chart and coordinates transport across the atlas through
+    transition-map chains, enabling inference in sparsely sampled regions by chart-to-chart
+    translation.
+  [mathematical_sketch]:
+    New chart iff min_i ‖x − P_i(x)‖ > ε; chart i: z = U_i^T(x − o_i), U_i = top-k eigvecs of
+    local covariance C_i; T_ij fit by ridge regression on the overlap set.
+  [training_process]:
+    Online pass: assign points, refit touched charts, split when needed; periodic pass: re-
+    estimate transitions on overlaps; there is no end-to-end objective anywhere in the loop.
+  [inference_process]:
+    Project the query into its best chart, compute local coordinates, and optionally traverse
+    transitions to reach a chart linked to a task head.
+  [computational_hypothesis]:
+    Assignment O(m) for m charts; chart refit O(n_i·k²) per touched chart; transition refit
+    O(|overlap|·k²); no backpropagation.
+  [memory_hypothesis]:
+    persistent: charts O(m·(k²+k)) floats; temporary: overlap buffers O(n_i·k).
+  [closest_prior_art]: Charting a Manifold (Brand, 2003) [citation confidence: medium]; Isomap (Tenenbaum, de Silva &
+       Langford, 2000) [citation confidence: high]
+  [potential_distinction]:
+    Brand charting is one-shot dimensionality reduction; here the atlas is the persistent
+    knowledge store, growth is a committed structural event with validity radii, and transition
+    maps serve cross-chart reasoning and transport.
+  [failure_modes]:
+    High-curvature data forces chart explosion; transition maps become unreliable at chart
+    boundaries and corrupt transport; the absence of a global objective leaves no automatic
+    trade-off between coverage and parsimony.
+  [cheapest_falsification_test]:
+    On two concentric spirals, verify an atlas with two charts per arm reconstructs held-out
+    points below 5 percent error and that transition chains preserve coordinates to tolerance;
+    otherwise the descriptor claim fails.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Growth criterion is residual-plus-coverage, giving a non-parametric storage substrate with
+       discrete commits.
+====================================================================================================
+IDX 88 | IDEA-0088 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[{"flag": "BORDERLINE_PAIR", "note": "constraint-set growth from solver-world mismatch (cluster 43)"}]
+  [prov_id]: TEAM02B-06
+  [name]: Counterexample-Grown Constraint Set
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["constraints", "solver-interaction", "version-space"]
+  [core_insight]:
+    All knowledge is an exact constraint set over latent variables; a fixed solver does every
+    computation, and learning is exclusively the derivation of new constraints from solver
+    counterexamples — solver and knowledge base interrogate each other.
+  [assumption_challenged]: Replaces the assumption that knowledge is a scoring function with knowledge as hard
+       admissibility information consumed by an invariant solver.
+  [knowledge_acquisition]:
+    The solver proposes candidate latent assignments; each violated real observation yields a
+    minimal separating constraint computed by geometric projection onto the version-space
+    boundary. Constraints that would invalidate any past experience are rejected or narrowed in
+    scope. The interaction loop is fixed: solver proposes, world falsifies, constraint set
+    grows.
+  [representation]: Constraint set mixing linear inequalities, algebraic identities, and conditional implications,
+       each tagged with its generating counterexample and a validity scope.
+  [adaptation]:
+    Only the constraint set changes: additions, scope narrowing, and rare deletions when a
+    constraint is itself falsified; the solver code never changes.
+  [retention]:
+    Constraints are exact symbolic objects; retention is lossless storage with scope tags, and
+    interference is impossible because constraints only exclude regions consistent with all past
+    data.
+  [generalization]:
+    Generalization is exact: any novel query is bounded by every learned admissibility
+    condition, so predictions are consistent with all past experience even in unseen query
+    regions.
+  [mathematical_sketch]:
+    C_{t+1} = C_t ∪ argmin_c vol({x : c(x) ≤ 0}) s.t. x_t violates C_t, D_t feasible; answer(x*)
+    = argmax_{x ∈ feas(C)} score(x).
+  [training_process]:
+    Run the solver, sample predictions, compare with observations, derive separating
+    constraints, and prune redundant constraints by implication checks against a stored feasible
+    witness set.
+  [inference_process]:
+    Solve the constrained problem and return the feasible optimum, or the proof of
+    infeasibility, as the answer.
+  [computational_hypothesis]:
+    Solver call O(poly(|C|)) via LP or SAT-style methods; constraint derivation O(d²) per
+    counterexample; zero gradient computation of any kind.
+  [memory_hypothesis]:
+    persistent: constraint set O(|C|·d) symbolic coefficients plus witness set; temporary:
+    solver workspace O(|C|).
+  [closest_prior_art]: Version spaces (Mitchell, 1982) [citation confidence: high]; CDCL clause learning in SAT solvers
+       (Marques-Silva & Sakallah, 1996) [citation confidence: high]
+  [potential_distinction]:
+    Version spaces track discrete hypothesis sets and CDCL learns boolean clauses; here
+    continuous-algebraic constraints are derived geometrically from solver-versus-world
+    mismatches as the sole knowledge substrate.
+  [failure_modes]:
+    Noisy observations over-tighten constraints and starve the feasible set into knowledge
+    death; constraint count grows super-linearly and slows the fixed solver; continuous
+    constraint derivation is fragile for non-convex constraint classes.
+  [cheapest_falsification_test]:
+    On a synthetic system with ten known linear laws, check that two thousand noisy observations
+    grow a constraint set whose feasible volume shrinks toward the true law set while excluding
+    under 1 percent of true samples; infeasibility collapse falsifies.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Possible overlap with TEAM-02A constraint foundations flagged; my assigned angle is the
+       substrate-plus-solver interaction loop, not constraint-based optimization dynamics.
+====================================================================================================
+IDX 89 | IDEA-0089 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-07
+  [name]: Invariant-Acceptance Projector Knowledge
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["invariants", "projection", "symbolic"]
+  [core_insight]:
+    Knowledge is a set of accepted invariant functions; the only computational machinery is a
+    projector onto their intersection, and acquisition is an acceptance-retraction protocol for
+    candidate invariants rather than any fit of a predictive model.
+  [assumption_challenged]: Challenges the assumption that a learned system must store a forward predictive model, proposing
+       instead to store only what remains constant.
+  [knowledge_acquisition]:
+    Candidate invariant families are generated symbolically from observed state derivatives. A
+    candidate is accepted when its residual stays below tolerance across all recorded
+    trajectories and a scheduled stress-test set; acceptance adds a projector coordinate.
+    Acceptance is reversible: a later stress-test violation retracts the invariant and logs the
+    retraction.
+  [representation]: Invariant list with tolerance bands; the inference operator is the alternating projection onto
+       each accepted level set; no response function is stored.
+  [adaptation]:
+    Only invariant-set membership changes; tolerances tighten with data volume from permissive
+    to strict; no numeric fitting of predictions occurs at any point.
+  [retention]:
+    Invariants are closed-form small expressions retained exactly; retraction events are logged
+    so downstream cached conclusions can be invalidated deliberately.
+  [generalization]:
+    Since invariants hold on all states, any novel state is regularized by projection, and
+    unknowns are answered as the set of states consistent with all invariants rather than a
+    point prediction.
+  [mathematical_sketch]:
+    K = {g_i : sup_t |g_i(x_t)| < ε_i}; inference x' = lim_{n→∞} (P_{g_m} ∘ … ∘ P_{g_1})^n(x);
+    ε_i(t) = ε_0·sqrt(log t / t).
+  [training_process]:
+    Stream trajectories; mine candidate conserved quantities; run the acceptance protocol with
+    held-out stress trajectories; tighten tolerances on schedule; retract on violation.
+  [inference_process]:
+    Project the query state onto the accepted invariant set and report the projected state plus
+    a consistency radius.
+  [computational_hypothesis]:
+    Projection sweep O(m·d) per iteration with few iterations; candidate mining O(d²·primitive
+    library) per new trajectory; no parameter training passes.
+  [memory_hypothesis]:
+    persistent: invariant expressions O(m) symbolic tokens; temporary: projection buffers O(d).
+  [closest_prior_art]: SINDy sparse identification of nonlinear dynamics (Brunton, Proctor & Kutz, 2016) [citation
+       confidence: high]; AI-Descartes combining symbolic regression with logical reasoning
+       (Cornelio et al., 2023) [citation confidence: medium]
+  [potential_distinction]:
+    SINDy fits full sparse dynamical equations; here no dynamics model is stored at all — only
+    invariant membership with an acceptance-retraction protocol, and a universal projector
+    performs all inference.
+  [failure_modes]:
+    False invariants accepted from finite data lock the projector onto wrong manifolds;
+    alternating projections converge slowly when level sets intersect badly; the mining
+    primitive library may miss the true conserved quantities entirely.
+  [cheapest_falsification_test]:
+    On pendulum trajectories, check that the protocol accepts energy conservation and rejects a
+    planted decoy near-invariant that fails on held-out amplitudes; accepting the decoy
+    falsifies the acceptance criterion.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Symbolic flavor overlaps TEAM-02A territory in spirit; my angle is invariant acceptance as the
+       sole acquisition mechanism with a fixed projector substrate.
+====================================================================================================
+IDX 90 | IDEA-0090 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-08
+  [name]: Residual-Mutual-Information Growth Rule
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["structure-growth", "mutual-information", "non-gradient"]
+  [core_insight]:
+    Circuits grow one committed unit at a time under a non-gradient rule: a candidate is frozen
+    in only when its mutual information with the current residual exceeds a per-parameter
+    budget, making acquisition an information bargain between world and circuit.
+  [assumption_challenged]: Challenges the assumption that unit addition should be driven by output-error correlation rather
+       than by information gained about the residual distribution.
+  [knowledge_acquisition]:
+    Candidate units (random projections plus fixed nonlinearities) are scored by estimated
+    mutual information between their output and the residual target. The best candidate above
+    the budget threshold is frozen in permanently; the residual is recomputed and the loop
+    repeats. Frozen units never train again; only the readout adapts by closed-form least
+    squares.
+  [representation]: A DAG of frozen candidate units feeding one adaptable readout; each committed node stores an
+       information certificate recording its MI contribution at commit time.
+  [adaptation]:
+    Structure changes discretely at node commits; readout weights change by fast convex updates;
+    no gradient backpropagation exists anywhere in the process.
+  [retention]:
+    Committed nodes are frozen; retention is structural; information certificates allow later
+    audits of which node earns its parameters, and underperformers can be masked.
+  [generalization]:
+    Deep paths form automatically when early committed features reduce residual information
+    later; generalization comes from broad information coverage of residual directions rather
+    than end-to-end fitting.
+  [mathematical_sketch]:
+    Commit u* iff I(u*; r_t) ≥ γ·params(u*) where I estimated by kNN-MI; r_{t+1} = r_t −
+    W*u*(x), W* = argmin_W ‖r_t − W u*(x)‖².
+  [training_process]:
+    Cycle: sample K candidates cheaply; estimate MI by a binned or kNN estimator on residuals;
+    commit the argmax if above budget; refit the readout in closed form; stop growth when no
+    candidate clears the budget and report insufficient knowledge gain.
+  [inference_process]:
+    Forward pass through the committed DAG plus readout; no adaptation at inference time.
+  [computational_hypothesis]:
+    Candidate scoring O(K·n·d) per commit; readout solve O(n·k); inference O(|committed|·d); no
+    backward pass.
+  [memory_hypothesis]:
+    persistent: committed DAG O(|U|·d); temporary: candidate buffers O(K·n) during scoring.
+  [closest_prior_art]: Cascade-Correlation (Fahlman & Lebiere, 1990) [citation confidence: high]; MINE mutual
+       information neural estimation (Belghazi et al., 2018) [citation confidence: high]
+  [potential_distinction]:
+    Cascade-Correlation maximizes covariance between candidate output and residual error; the
+    novelty here is the information-budget commit rule (MI per parameter with hard freeze and
+    audit certificates), which changes when growth stops and why.
+  [failure_modes]:
+    MI estimation bias on small residuals triggers premature growth stop; candidates with
+    correlated information get committed redundantly in sequence; frozen-first design cannot
+    repair early bad commits.
+  [cheapest_falsification_test]:
+    On a synthetic problem with planted interacting features, compare commit sequences under the
+    MI-budget rule versus the correlation rule; if the MI rule does not select interacting pairs
+    earlier and reach lower held-out residual at equal parameter count, the rule adds nothing.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Cascade-Correlation explicitly marked as prior art; novelty claim restricted to the growth and
+       commit rule per assignment bullet (d).

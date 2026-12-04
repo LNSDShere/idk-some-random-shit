@@ -1,0 +1,974 @@
+====================================================================================================
+IDX 16 | IDEA-0016 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[{"flag": "PRIOR_ART_MISSING_CREDIT", "note": "per-edge learned credit = DNI/synthetic gradients (Jaderberg 2017) - REVIEW-B"}, {"flag": "MATH_CANNOT_LEARN", "note": "Learned Relay Automaton Credit: relay distribution undefined; O(E)-param RL from one scalar outcome (REVIEW-C; also REVIEW-B missing-credit)"}]
+  [prov_id]: TEAM01A-18
+  [name]: Learned Relay Automaton Credit
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "graph-process", "cellular-automaton"]
+  [core_insight]:
+    The backward path is replaced by a cellular automaton on the network graph: each edge hosts
+    a tiny relay cell whose local rule for passing, transforming or retaining credit is itself
+    learned from final outcomes, so the network evolves its own credit-relay physics.
+  [assumption_challenged]: The transformation of credit between layers must be the transpose of the forward transformation,
+       fixed by calculus.
+  [knowledge_acquisition]:
+    Edge (i,j) hosts a relay cell with state s_ij and parameters theta_ij: s_ij' = f_theta(s_ij,
+    credit_in, local activity). Credit injected at the output diffuses through relay cells;
+    retained shares form unit credit c_i and drive w_i <- w_i + eta * c_i * a_i. Relay
+    parameters are reinforced by outcome deltas (settings that improved loss are reinforced),
+    never by gradients.
+  [representation]: Relay cell states and factorized low-dim parameters per edge; unit weights.
+  [adaptation]:
+    Weights learn from relayed credit; relay rules evolve by outcome reinforcement; relay states
+    reset each pass.
+  [retention]:
+    Relay parameters persist as a learned, task-agnostic transport protocol distinct from the
+    weights, reusable when tasks change.
+  [generalization]:
+    Relay rules are local functions of local signals, so the protocol transfers to new tasks;
+    reinforcement adapts it if the regime shifts.
+  [mathematical_sketch]:
+    s_ij' = f_theta_ij(c_in, a_i, a_j); c_i = alpha_ij * c_in; theta <- theta + eta_r * Delta_L
+    * dlog pi(theta); w_i <- w_i + eta * c_i * a_i
+  [training_process]:
+    Forward pass; outcome injects credit; k relay rounds; units update; relay parameters are
+    reinforced from outcome deltas on alternating probe batches.
+  [inference_process]:
+    Standard forward pass; relays idle.
+  [computational_hypothesis]:
+    Relay rounds O(E*k) with tiny cells (E sampled edges); reinforcement updates O(E) on probe
+    steps; no backward pass.
+  [memory_hypothesis]:
+    Persistent: weights plus relay parameters O(E) factorized; temporary: relay states O(E)
+    during relay rounds.
+  [closest_prior_art]: Cellular automata as computational substrate [citation confidence: high, family]; local learning
+       without backprop [citation confidence: medium, family]
+  [potential_distinction]:
+    No prior learning method treats the credit-relay mapping itself as a learned automaton
+    trained by outcome reinforcement; prior local rules fix the relay as identity, transpose, or
+    random.
+  [failure_modes]:
+    Reinforcement over many relay parameters is extremely high-variance; relays may learn to
+    hoard credit and starve upstream; the protocol may overfit early task statistics.
+  [cheapest_falsification_test]:
+    3-layer MLP; compare learned relays against an identity-relay control; if learned relays do
+    not beat identity by 2% accuracy at equal compute, learned relay physics is not
+    contributing.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Highest-variance idea in my set, flagged honestly. Graph-process family (h).
+====================================================================================================
+IDX 17 | IDEA-0017 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01A-19
+  [name]: Phase-Lag Oscillatory Credit
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "timing-based", "oscillatory"]
+  [core_insight]:
+    Forward computation runs on a shared oscillator: each unit's activation is a phase, the
+    outcome error is a phase shift of the output oscillation, and credit for each unit is its
+    local phase difference from the reference, consumed by phase-based local rules with no
+    backward pass.
+  [assumption_challenged]: Error magnitude must be carried as analog values; phase or timing cannot carry the credit
+       signal.
+  [knowledge_acquisition]:
+    Units integrate toward phase crossings; the output phase phi_out is compared with a target
+    phase phi* implied by the label, giving broadcast phase error delta_phi = phi* - phi_out.
+    Unit i updates w_i <- w_i + eta * delta_phi * sin(psi_i - psi_ref_l) * a_i, so leading and
+    lagging units get opposite-signed credit; layer phase references recalibrate slowly.
+  [representation]: Phase variables per unit relative to the shared oscillation; weights; per-layer phase
+       references.
+  [adaptation]:
+    Weights shift to advance or delay downstream phases, reducing global phase error; references
+    adapt slowly per layer.
+  [retention]:
+    Weights persist; phase references persist as standing timing calibration of each layer; both
+    survive task switches.
+  [generalization]:
+    Phase rules depend on relative timing, which is input-invariant machinery; generalization
+    follows the underlying weight features rather than the timing channel.
+  [mathematical_sketch]:
+    delta_phi = phi* - phi_out; w_i <- w_i + eta * delta_phi * sin(psi_i - psi_ref_l) * a_i;
+    dphi_out/dw_i via phase response curve PRC_i
+  [training_process]:
+    Each example processed over T oscillator ticks; at outcome the phase error is broadcast;
+    local phase updates apply; references recalibrate periodically.
+  [inference_process]:
+    Single forward sweep with outputs decoded from rates or final phases.
+  [computational_hypothesis]:
+    T ticks per example (T about 8), O(n) per tick; no backward pass; total O(T*n).
+  [memory_hypothesis]:
+    Persistent: weights plus references; temporary: phase state O(n).
+  [closest_prior_art]: Surrogate-gradient spike learning, SuperSpike (Zenke & Ganguli, 2018) [citation confidence:
+       medium]; STDP (Bi & Poo, 1998) [citation confidence: high]
+  [potential_distinction]:
+    Surrogate-gradient spike methods still compute backward gradients in event time; here credit
+    is carried purely as oscillator phase error consumed by local phase-difference rules, with
+    no gradient or eligibility chain.
+  [failure_modes]:
+    Phase-only credit has very low bandwidth (one scalar per pass), so learning is slow;
+    oscillator drift breaks synchronization; phase coupling may be too weak to move deep layers.
+  [cheapest_falsification_test]:
+    2-layer oscillator net on MNIST with T=8 ticks; if accuracy does not exceed 60% at compute
+    equal to a 97% backprop control, phase-only credit lacks sufficient bandwidth.
+  [exclusion_flags]: ["none"]
+  [confidence]: low
+  [status]: candidate
+  [notes]: Sub-theme (i); distinct from TEAM01A-20 (latency coding); low confidence stated honestly.
+====================================================================================================
+IDX 18 | IDEA-0018 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[{"flag": "BORDERLINE_PAIR", "note": "identical sampled-Shapley estimator, different consumer (cluster 17)"}]
+  [prov_id]: TEAM01A-21
+  [name]: Coalition-Sampled Shapley Credit
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "intervention-based", "causal-attribution"]
+  [core_insight]:
+    Per-unit credit is a sampled Shapley value: each minibatch randomly ablates a small
+    coalition of units, the observed loss change is attributed among members by random insertion
+    order, and units update by their running Shapley estimates, replacing calculus with sampled
+    causal attribution.
+  [assumption_challenged]: Per-unit credit must be computed analytically by the chain rule rather than sampled from
+       interventions.
+  [knowledge_acquisition]:
+    Each probe step picks a random unit subset S in a random layer, masks S, runs a forward
+    pass, and records the loss delta. The delta is attributed across S by random insertion order
+    (permuted marginals), updating running estimates c_i. Weights apply w_i <- w_i + eta * c_i *
+    a_i. The ablation distribution adapts, sampling units with high credit-variance more often.
+  [representation]: Per-unit credit accumulators (EMA); adaptive ablation schedule; weights.
+  [adaptation]:
+    Weights move by sampled causal contributions; the ablation distribution adapts as a
+    variance-reduction loop over credit uncertainty.
+  [retention]:
+    Weights persist; accumulators are training-time only; the adaptive sampling distribution
+    persists as a summary of credit uncertainty.
+  [generalization]:
+    Shapley estimates are distribution-dependent; they generalize within the training
+    distribution and keep adapting online under shift since estimation is ongoing.
+  [mathematical_sketch]:
+    c_i <- (1 - alpha) c_i + alpha * phi_i(S_t), where phi_i is the permuted marginal of unit i
+    in coalition S_t; w_i <- w_i + eta * c_i * a_i
+  [training_process]:
+    Alternate normal forward steps with ablation probe steps (rate about 0.2); maintain EMAs;
+    apply credit each step.
+  [inference_process]:
+    Standard forward pass, no ablations.
+  [computational_hypothesis]:
+    Probe steps cost one extra forward pass each at rate rho; attribution O(|S| log |S|); no
+    backward pass; total near (1 + rho) forward cost.
+  [memory_hypothesis]:
+    Persistent: weights plus sampling statistics; temporary: accumulators O(n), probe buffers.
+  [closest_prior_art]: Shapley values (Shapley, 1953) and Shapley sampling attribution [citation confidence: high];
+       influence functions (Koh & Liang, 2017) [citation confidence: high]
+  [potential_distinction]:
+    Shapley methods explain already-trained models offline; here sampled Shapley estimates over
+    units ARE the online training signal, which attribution literature never does.
+  [failure_modes]:
+    Tiny coalitions give extremely noisy attribution, needing heavy averaging (slow learning);
+    masking changes downstream statistics and biases attribution; probe cost may exceed the
+    saved backward cost.
+  [cheapest_falsification_test]:
+    3-layer MLP on MNIST with probe rate 0.2; compare against a random-credit control with the
+    same budget; if the accuracy gain over random credit is below 2%, sampled causal attribution
+    cannot drive learning.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Sub-theme (j); distinct from TEAM01A-22 (single-block cached counterfactuals) and TEAM01A-30
+       (game-theoretic gains); all three flagged as one probe-based family.
+====================================================================================================
+IDX 19 | IDEA-0019 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[{"flag": "BORDERLINE_PAIR", "note": "same probe machinery, different use (cluster 14)"}]
+  [prov_id]: TEAM01A-22
+  [name]: Cached Counterfactual Re-Routing
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "intervention-based", "counterfactual"]
+  [core_insight]:
+    The forward pass caches activations once per minibatch; counterfactual probes replace one
+    unit block's cached activations with a learned counterfactual value and re-run only the
+    frozen downstream readout, yielding causal credit at readout-only cost with no re-forward
+    and no backward pass.
+  [assumption_challenged]: Estimating a unit's causal effect requires re-executing the whole network or differentiating it.
+  [knowledge_acquisition]:
+    Cache the activations {a_l} per minibatch. A probe picks a unit block B in layer l and sets
+    a_B' to a counterfactual value from a learned generator (layer mean or generated
+    alternative); only layers after l recompute, reading from cache. The loss delta gives block
+    credit c_B, distributed within B by activation magnitude; updates w_i <- w_i + eta * c_B *
+    a_i. The generator is trained to maximize the diagnostic variance of deltas under a probe
+    budget.
+  [representation]: Activation cache per minibatch; counterfactual generator heads; weights.
+  [adaptation]:
+    Weights move by counterfactual deltas; generator heads learn which counterfactual values
+    produce the most informative loss changes.
+  [retention]:
+    Weights persist; generator heads persist as counterfactual models reusable across tasks.
+  [generalization]:
+    Generators produce plausible alternative activations from summaries, keeping probes
+    meaningful on novel inputs; estimation adapts online.
+  [mathematical_sketch]:
+    c_B = L(frozen rest with a_B') - L(original); w_i <- w_i + eta * c_B * a_i for i in B;
+    theta_head <- argmax_theta E|c_B| under budget
+  [training_process]:
+    Forward pass plus cache; alternating readout-only probe steps; apply credit; refit
+    generator; normal steps otherwise.
+  [inference_process]:
+    Standard forward pass; no cache retention.
+  [computational_hypothesis]:
+    Probe cost O(sum_{k>l} n_k * m) partial recomputation on m samples versus full re-forward
+    O(n*m); no backward pass; overhead controlled by probe rate.
+  [memory_hypothesis]:
+    Persistent: weights plus heads; temporary: cache O(m * total activations) per minibatch, the
+    honestly dominant cost.
+  [closest_prior_art]: Ablation and occlusion attribution [citation confidence: medium, family]; influence functions
+       (Koh & Liang, 2017) [citation confidence: high]
+  [potential_distinction]:
+    Ablation studies re-run the full network; a learned counterfactual head plus cached
+    activations makes probes readout-only and cheaper than re-forwarding, and the generator is
+    trained for diagnostic value; TEAM01B-03 perturbs output space for Gauss-Newton targets,
+    while this idea intervenes on internal activations and uses the causal delta directly as
+    credit.
+  [failure_modes]:
+    Cache memory dominates (acknowledged); single-block deltas are coarse, so within-block
+    credit is approximate; counterfactual activations may be off-distribution, making deltas
+    misleading.
+  [cheapest_falsification_test]:
+    4-layer MLP on MNIST, probe rate 0.2, readout-only probes; if per-step wall-clock is not
+    under 60% of a re-forward ablation control at equal accuracy, the caching mechanism fails
+    its efficiency claim.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Sub-theme (j); cross-team near-dup risk with TEAM01B-03 (counterfactual probes) flagged; probe-
+       based family with TEAM01A-21 and TEAM01A-30 acknowledged; memory cost is the honest weak
+       point.
+====================================================================================================
+IDX 20 | IDEA-0020 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01A-23
+  [name]: Block-Local Adjoint Chaining
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "implicit-differentiation", "block-local"]
+  [core_insight]:
+    Each block of layers iterates internally to its own fixed point and obtains credit via a
+    local implicit-function-theorem solve, chained to neighbors only through small interface
+    residuals, so no global adjoint system or full backward tensor is ever formed.
+  [assumption_challenged]: Implicit differentiation of deep fixed points requires one global adjoint system for the whole
+       network.
+  [knowledge_acquisition]:
+    Block B maps z to F_B(z; w_B), iterated to its fixed point z*. During the forward pass the
+    block records its interface residual r_B. At outcome each block solves its own adjoint (I -
+    J_B^T) lambda_B = e_B by a few Neumann iterations with its own Jacobian-vector products,
+    where e_B is the incoming error scaled by the interface residual chain; weights update w_B
+    <- w_B - eta * lambda_B^T (dz*/dw_B).
+  [representation]: Block weights; interface residual bookkeeping; local iterates.
+  [adaptation]:
+    Weights update per block from local adjoint solves; interface scalars recalibrate from
+    observed residual statistics.
+  [retention]:
+    Weights persist; residual calibration persists as interface knowledge; block fixed points
+    are re-derived per input.
+  [generalization]:
+    IFT credit is exact for each block's fixed-point map, so generalization matches the
+    underlying function; interface corrections are input-conditioned summaries.
+  [mathematical_sketch]:
+    z* = F_B(z*); (I - J_B^T) lambda_B = e_B; w_B <- w_B - eta * lambda_B^T (dz*/dw_B); e_B =
+    g_{B+1} scaled by product of interface residuals
+  [training_process]:
+    Forward with per-block fixed-point iteration; at outcome each block runs a short local
+    adjoint solve in parallel; updates apply; interface scalars refit.
+  [inference_process]:
+    Forward with block iteration to convergence.
+  [computational_hypothesis]:
+    Forward O(k_fp * n_B) per block; adjoint O(k_ad * n_B) per block with small k; no global
+    backward tensor; blocks solve in parallel.
+  [memory_hypothesis]:
+    Persistent: weights; temporary: iterates O(d_B) and adjoint vectors O(d_B) per block; no
+    full activation cache.
+  [closest_prior_art]: Deep equilibrium models (Bai, Kolter & Koltun, 2019) [citation confidence: high]; implicit
+       function theorem differentiation [citation confidence: high, technique]; equilibrium
+       propagation (Scellier & Bengio, 2017) [citation confidence: high]
+  [potential_distinction]:
+    DEQ solves one global adjoint over all implicit depth; here each block is its own small
+    fixed point with a local adjoint solve chained only through scalar interface residuals,
+    enabling parallel per-block credit without a global system.
+  [failure_modes]:
+    Blocks whose maps are not contractive admit no stable local IFT credit; residual chaining
+    error compounds with depth; local solves can diverge for stiff blocks.
+  [cheapest_falsification_test]:
+    Stack 4 DEQ-style blocks (2 inner iterations each) on MNIST; compare block-local chaining
+    against a global-adjoint DEQ control; if the accuracy gap exceeds 5% at equal compute,
+    scalar-residual chaining loses too much information.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Boundary: equilibrium propagation as a learning principle is TEAM-06 turf; this idea only
+       concerns local IFT credit transport. DEQ named as prior art.
+====================================================================================================
+IDX 21 | IDEA-0021 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[{"flag": "BORDERLINE_PAIR", "note": "low-dimensional perturbation basis for ZO estimation (cluster 29)"}]
+  [prov_id]: TEAM01A-24
+  [name]: Shared Structured Perturbation Basis
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "spsa", "structured-perturbation"]
+  [core_insight]:
+    All layers share one structured random basis (fast-Hadamard Rademacher vectors) as their
+    perturbation directions, so a two-probe loss difference yields credit coefficients that
+    couple consistently across layers, giving directional credit with two forward passes and no
+    backward pass.
+  [assumption_challenged]: Perturbation-based gradient estimation must use independent noise per parameter or per layer
+       rather than one globally shared structured basis.
+  [knowledge_acquisition]:
+    One seed per step generates a shared basis U. All layers are perturbed simultaneously along
+    theta plus or minus eps * U z with z Rademacher; two forward passes give coefficient g_b =
+    (L_plus - L_minus)/(2 eps) * z_b. Each layer applies its parameter slice: w <- w - eta * (U
+    g) restricted to the layer. Basis families are re-weighted online toward the structured
+    families that reduce loss fastest.
+  [representation]: Basis regenerated from seed (no storage); weights; small learned weights over basis families.
+  [adaptation]:
+    Weights move along shared-basis combinations scored by global loss difference; the family
+    distribution adapts, concentrating probes on productive structure.
+  [retention]:
+    Weights persist; basis-family preferences persist as a small distribution over structured
+    perturbation types.
+  [generalization]:
+    The estimator is unbiased for the gradient's projection onto the shared basis;
+    generalization follows SGD-like dynamics inside that subspace and adapts as the basis
+    adapts.
+  [mathematical_sketch]:
+    g_b = (L(theta + eps U z) - L(theta - eps U z)) / (2 eps) * z_b; w <- w - eta * U g; E[g] =
+    projected true gradient
+  [training_process]:
+    Two forward passes per step; apply the shared-basis update; periodically re-weight basis
+    families by observed progress; no backward pass ever.
+  [inference_process]:
+    Standard forward pass.
+  [computational_hypothesis]:
+    2 forward passes per step (O(2n)); basis generation O(n) via fast Hadamard transform; no
+    backward pass; about 2x forward cost, O(1) extra memory.
+  [memory_hypothesis]:
+    Persistent: weights plus small basis-family weights; temporary: perturbation vector O(n)
+    generated on the fly.
+  [closest_prior_art]: SPSA (Spall, 1992) [citation confidence: high]; evolution strategies (Salimans et al., 2017)
+       [citation confidence: high]
+  [potential_distinction]:
+    SPSA perturbs all parameters with one unstructured random vector; ES uses independent per-
+    worker noise; here the shared basis is structured (fast-transformable, block-orthogonal),
+    explicitly cross-layer coupled, and the basis family itself adapts.
+  [failure_modes]:
+    Two-probe variance is high and projected updates may badly trail full gradients in deep
+    nets; a structured basis may miss sparse decisive directions; wall-clock gains depend on
+    transform cost versus backward cost.
+  [cheapest_falsification_test]:
+    3-layer MLP on MNIST; compare shared-structured-basis estimation against unstructured SPSA
+    at equal probe budget; if structured coupling does not improve accuracy by 2%, cross-layer
+    basis coupling is not helping.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Sub-theme (l); SPSA and ES named; distinct from TEAM01A-07 (per-layer election) and TEAM01A-21
+       (interventional attribution).
+====================================================================================================
+IDX 22 | IDEA-0022 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01A-28
+  [name]: Rotating Internal Teacher Distillation
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "internal-distillation", "teacher-student"]
+  [core_insight]:
+    Inside one network, the teacher role rotates among layers: a layer periodically freezes its
+    activations as distillation targets for a layer two steps downstream, and the rotation
+    schedule is learned from teacher-student disagreement, so knowledge flows forward via
+    distillation rather than backward via gradients.
+  [assumption_challenged]: Knowledge flow inside a network during training must follow the backward gradient path.
+  [knowledge_acquisition]:
+    In a teacher phase, layer l's activations on the current batch are frozen and distilled into
+    layer l+2 through a local probe head with loss KL(student || teacher); the student's weights
+    update by local distillation gradients only. The scheduler picks the next teaching slot as
+    the layer pair with the highest teacher-student disagreement, and outcome supervision
+    continues in parallel.
+  [representation]: Role masks (teacher/student); per-layer probe heads for distillation; disagreement statistics;
+       weights.
+  [adaptation]:
+    Student-layer weights update by distillation; the scheduler learns from disagreement;
+    teacher snapshots are discarded after each phase.
+  [retention]:
+    Distilled knowledge lands in weights; because targets are current activations, knowledge
+    consolidates forward layer by layer as training proceeds.
+  [generalization]:
+    Distillation typically smooths representations and can improve generalization; rotation
+    ensures every layer receives teaching over time, not only early ones.
+  [mathematical_sketch]:
+    L_distill = KL(p_{l+2}(.) || p_l(.)) on probe head; w_{l+2} <- w_{l+2} - eta * grad_local
+    L_distill; slot <- argmax_l D_l
+  [training_process]:
+    Alternate ordinary training steps with distillation phases chosen by the learned scheduler;
+    global supervision continues throughout.
+  [inference_process]:
+    Standard forward pass.
+  [computational_hypothesis]:
+    Each distillation phase costs one extra forward through the probe head; local gradients only
+    (readout level); no full backward pass.
+  [memory_hypothesis]:
+    Persistent: weights plus probe heads; temporary: teacher activation snapshots O(m*d_l)
+    during a phase.
+  [closest_prior_art]: Knowledge distillation (Hinton, Vinyals & Dean, 2015) [citation confidence: high]; born-again
+       networks (Furlanello et al., 2018) [citation confidence: high]
+  [potential_distinction]:
+    Born-again distillation transfers between separate sequentially trained models; here teacher
+    and student coexist simultaneously inside one network with a learned disagreement-driven
+    rotation, making distillation the intra-training credit channel.
+  [failure_modes]:
+    The student may merely copy the teacher, homogenizing layers and reducing representational
+    diversity; the scheduler may oscillate; distillation propagates behavior, not causal credit,
+    so wrong representations can spread.
+  [cheapest_falsification_test]:
+    4-layer MLP on CIFAR-10; compare rotating-teacher training against fixed-pair distillation
+    and no-distillation controls; if rotation does not beat fixed-pair distillation by 1.5% test
+    accuracy, the learned schedule adds nothing.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Sub-theme (p); distillation and born-again networks named; within-network credit only, not
+       generative replay.
+====================================================================================================
+IDX 23 | IDEA-0023 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01A-30
+  [name]: Unit Regret Hedge Gating
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "multiplicative-weights", "regret"]
+  [core_insight]:
+    Each unit is an expert in a multiplicative-weights game: units accumulate regret (how much
+    better the loss would have been under a different gain) from cheap paired probes, and per-
+    unit influence gains update by exponential weights, making capacity allocation an online
+    regret-minimization process.
+  [assumption_challenged]: Unit importance must be adjusted by gradient magnitudes rather than by a game-theoretic regret
+       process over gains.
+  [knowledge_acquisition]:
+    Unit i has gain g_i multiplying its activation. Paired probes occasionally evaluate the loss
+    with g_i set to 0 or 2 for a few random units, giving regret r_i = L(g_i') - L(g_i). Hedge
+    updates g_i <- g_i * exp(-eta * r_hat_i) / Z; weights update by standard local terms scaled
+    by g_i; regret estimates are EMAs over probes.
+  [representation]: Per-unit gains; regret accumulators; probe scheduler; weights.
+  [adaptation]:
+    Gains evolve by multiplicative weights on regret; weights adapt underneath; the probe
+    scheduler concentrates probes on high-variance units.
+  [retention]:
+    Weights persist; gains persist as a standing capacity allocation; regret statistics decay
+    over time.
+  [generalization]:
+    Hedge gating is distribution-adaptive: useful units gain influence in the current regime; on
+    novel regimes probes re-estimate regret and reallocate.
+  [mathematical_sketch]:
+    r_i = L_probe(g_i') - L_probe(g_i); g_i <- g_i exp(-eta * r_hat_i) / Z; w_i <- w_i - eta_w *
+    g_i * local_term
+  [training_process]:
+    Normal training steps interleaved with paired-gain probes at rate rho; hedge updates apply
+    on probe outcomes; local weight updates run every step.
+  [inference_process]:
+    Standard forward pass with learned gains folded into the weights at deployment.
+  [computational_hypothesis]:
+    Probes cost paired extra forward passes at rate rho on small subsets; hedge update O(probed
+    units); no backward pass; total near (1 + rho) forward cost.
+  [memory_hypothesis]:
+    Persistent: weights plus gains O(n); temporary: probe buffers, regret EMAs O(n).
+  [closest_prior_art]: Multiplicative weights update / Hedge (Littlestone & Warmuth, 1994; Freund & Schapire, 1995)
+       [citation confidence: high]; boosting-style expert weighting [citation confidence: high,
+       family]
+  [potential_distinction]:
+    MWU and boosting weight external experts; here the experts are internal units of one
+    network, gains are gradient-free capacity knobs updated by causal regret probes, and gains
+    multiply activations during training and fold into weights at deployment.
+  [failure_modes]:
+    Paired regret probes are noisy and unit interactions are non-additive, biasing estimates;
+    hedge can drive late-blooming units to zero gain (irreversible capacity loss); probe cost
+    scales with units.
+  [cheapest_falsification_test]:
+    3-layer MLP on MNIST with hedge gating at probe rate 0.15; if final accuracy is more than 1%
+    below a no-gating control without a compensating compute saving, hedge gating fails to earn
+    its overhead.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Sub-theme (r); MWU named; not sparse-net-shortcut (gains are learned credit allocation, not
+       fixed sparsity); probe-based family with TEAM01A-21 and TEAM01A-22 acknowledged.
+====================================================================================================
+IDX 24 | IDEA-0024 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-01
+  [name]: Proposer-Improver Target Game
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "target-propagation", "depth-credit", "bilevel-local"]
+  [core_insight]:
+    Depth credit is produced by a local two-player loop: a learned target generator proposes
+    synthetic targets for a layer, and the generator is rewarded only for targets that
+    measurably improve that layer on held-out probes, so target construction itself becomes an
+    adaptive, selected process rather than a fixed inverse computation.
+  [assumption_challenged]: It questions the assumption that layer targets must be computed by inverting downstream weights;
+       targets can be learned artifacts shaped by measured usefulness.
+  [knowledge_acquisition]:
+    For each layer k, a small generator G_k reads cheap local statistics (layer input h_k,
+    current output y_k, downstream error-proxy EMA) and emits a candidate target t_k. The layer
+    takes one local step toward t_k, and the measured change of a small probe loss defines a
+    reward for G_k. Over many propose-act-measure rounds, G_k learns which target constructions
+    actually move the layer.
+  [representation]: Targets exist transiently as vectors t_k; the generator persists as a small parametric map with
+       per-layer conditioning; probe rewards persist as per-layer scalar EMA statistics.
+  [adaptation]:
+    Layer weights W_k update by a local delta toward proposed targets; generator parameters
+    theta_k update by a bandit-style rule on measured target usefulness; both updates consume
+    only local quantities, never transported gradients.
+  [retention]:
+    Generator parameters and per-layer reward EMAs persist across batches and tasks; layer
+    knowledge persists in W_k, so no global replay is required to keep the loop stable.
+  [generalization]:
+    Because G_k is conditioned on statistics rather than on specific stored examples, it
+    proposes targets for unseen data; probe-based usefulness filtering discards harmful
+    proposals, giving graceful degradation under distribution shift.
+  [mathematical_sketch]:
+    t_k = G_k(h_k, y_k, e_{k+1}); W_k <- W_k - eta (y_k - t_k) h_k^T; r = L_probe(W_k^-) -
+    L_probe(W_k^+); theta_k <- theta_k + beta * r * (t_k - t_bar)
+  [training_process]:
+    Alternate propose-act-measure: emit target, apply one local layer step, evaluate probe loss
+    delta, update generator from the delta as reward. Layers coordinate only through the local
+    error-proxy statistics each receives; there is no backward pass at any point.
+  [inference_process]:
+    Standard forward pass through learned layers; the generators are discarded at inference
+    time.
+  [computational_hypothesis]:
+    Per update: one forward pass plus one small local step plus probe re-evaluation, roughly
+    2-3x forward cost per touched layer, no backward pass; inference is O(n) MACs per sample.
+  [memory_hypothesis]:
+    Persistent: generator parameters O(d_k*m) per layer (kept small, optionally low-rank) plus
+    scalar reward EMAs; temporary: candidate targets and probe activations O(batch*d_k).
+  [closest_prior_art]: Difference target propagation (Lee et al., 2015) [citation confidence: high]; Target propagation
+       (Le Cun, 1987) [citation confidence: high]
+  [potential_distinction]:
+    DTP computes targets via learned inverses with a difference correction and trains inverses
+    to reconstruct outputs; here the generator is trained by the measured usefulness of its
+    targets (a bi-level reward on probes), making target construction selected rather than
+    inverted.
+  [failure_modes]:
+    Generator can learn the trivial target t_k = y_k which freezes learning; reward measurement
+    noise destabilizes the loop with small probe batches; generators may overfit probe batches
+    and produce targets that are useless on real data.
+  [cheapest_falsification_test]:
+    Two-layer MLP on a small MNIST subset: train layer 2, freeze it, and test whether the
+    generator can find targets for layer 1 that reduce a held-out local loss faster than random
+    targets of the same norm; observable: probe loss after 500 generator rounds.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: DTP explicitly marked as prior art per assignment; the new element is the target-selection
+       interaction. No forward-only or broadcast mechanism (TEAM-01A turf) is involved.
+====================================================================================================
+IDX 25 | IDEA-0025 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-02
+  [name]: Leave-One-Out Target Validation
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "target-propagation", "depth-credit", "target-selection"]
+  [core_insight]:
+    Selection pressure is applied at the target level, not the weight level: a cheap generator
+    emits several candidate targets per layer, each candidate is scored by its measured one-step
+    improvement on a held-out probe split, and only validated targets drive the layer update.
+  [assumption_challenged]: It questions the assumption that every proposed learning target must be accepted; targets can be
+       filtered by direct measurement before any weights move.
+  [knowledge_acquisition]:
+    Each batch, the generator emits K candidate targets for a layer from local statistics. For
+    each candidate, a cheap one-step local update is evaluated on a held-out probe slice, and
+    its measured local-loss delta is recorded. The best-scoring candidate is applied to the real
+    weights; scores accumulate into generator training statistics.
+  [representation]: Candidates live transiently; what persists is a per-layer table of candidate-family scores and
+       generator parameters, i.e., memory about which target constructions tend to validate.
+  [adaptation]:
+    Layer weights change only by steps computed from validated targets; generator parameters
+    change to raise the acceptance rate of its proposed families; no global gradient exists
+    anywhere in the loop.
+  [retention]:
+    Per-layer acceptance statistics and generator parameters persist between tasks, so validated
+    target constructions are reusable when similar local statistics recur.
+  [generalization]:
+    Validation is performed on fresh probe slices each round, so acceptance reflects current
+    data rather than memorized cases; the generator generalizes by proposing families, not point
+    targets.
+  [mathematical_sketch]:
+    T = {G_k(s_k, eps_1..K)}; t* = argmax_{t in T} [L_probe(W_k) - L_probe(W_k - eta (y_k - t)
+    h_k^T)]; W_k <- W_k - eta (y_k - t*) h_k^T
+  [training_process]:
+    For each layer: propose K targets, score each by a simulated one-step probe improvement,
+    apply the winner, and update the generator so its future proposals concentrate in validated
+    regions of target space.
+  [inference_process]:
+    Ordinary forward pass; validation machinery is training-only.
+  [computational_hypothesis]:
+    K+1 local forward evaluations per layer update (K probe simulations plus the applied step),
+    all O(batch*d_k); no backward pass; parallelizable across layers since scoring is local.
+  [memory_hypothesis]:
+    Persistent: generator parameters plus per-layer score tables O(K); temporary: K candidate
+    target matrices O(K*batch*d_k) for one round only.
+  [closest_prior_art]: Difference target propagation (Lee et al., 2015) [citation confidence: high]; validation-based
+       model selection (standard practice) [citation confidence: medium]
+  [potential_distinction]:
+    DTP accepts every computed target; here targets undergo a measured acceptance filter, and
+    the novelty is selection acting on proposed targets rather than on parameters.
+  [failure_modes]:
+    Probe slices too small produce noisy acceptance and pick lucky-but-bad targets; K-fold
+    evaluation cost grows linearly in K; the generator may collapse to one validated family,
+    losing diversity and stalling progress.
+  [cheapest_falsification_test]:
+    Same two-layer MNIST rig as the target-game test: compare K=5 validated targets against
+    always-accepting the generator mean target; observable: whether the acceptance filter lowers
+    final local loss at equal layer-step budget.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Self-flagged near-duplicate risk with TEAM01B-01 (same target-propagation family, different
+       interaction: bi-level reward game vs accept/reject selection filter).
+====================================================================================================
+IDX 26 | IDEA-0026 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[{"flag": "BORDERLINE_PAIR", "note": "same probe machinery, different use (cluster 14)"}]
+  [prov_id]: TEAM01B-03
+  [name]: Counterfactual-Probe Block Gauss-Newton
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "local-second-order", "depth-credit", "block-coordinate"]
+  [core_insight]:
+    Blocks coordinate through data responses instead of gradients: a small set of output-space
+    probe perturbations is fed through the frozen downstream stack to measure how it responds,
+    and the resulting counterfactual responses become local targets for a per-block Gauss-Newton
+    ridge step.
+  [assumption_challenged]: It questions the assumption that cross-block coordination requires transporting derivatives;
+       coordination can happen by exchanging measured responses on probes.
+  [knowledge_acquisition]:
+    For block k, generate m perturbed versions of its current output on a probe batch, run each
+    through the frozen downstream stack, and record the downstream loss-proxy responses. The
+    direction that most improves the downstream proxy defines a local target T_k. Block k then
+    takes one closed-form ridge/Gauss-Newton step toward T_k using its own input statistics.
+  [representation]: What persists is per-block input Gram statistics and a small table of probe responses; targets
+       are transient. No gradient matrices ever exist between blocks.
+  [adaptation]:
+    Only the active block's weights change per round, by a closed-form local second-order step;
+    blocks are visited in cyclic block-coordinate order with the rest of the network frozen
+    during each visit.
+  [retention]:
+    Per-block Gram statistics are persistent EMAs, so local solves remain well-conditioned
+    across tasks; block knowledge persists in weights and in the probe-response tables.
+  [generalization]:
+    Because targets come from the frozen downstream stack measured on fresh probes, adaptation
+    follows the network's actual current behavior on unseen data rather than stale gradients.
+  [mathematical_sketch]:
+    T_k = y_k + alpha * argmax_{||d||=1} Delta(downstream proxy | y_k + eps d); W_k <- W_k + eta
+    (T_k - W_k H_k) H_k^T (H_k H_k^T + lambda I)^{-1}
+  [training_process]:
+    Cycle through blocks; at each visit, probe the downstream stack with output perturbations,
+    construct T_k, apply the ridge step from the block's own Gram statistics; probe sets refresh
+    periodically.
+  [inference_process]:
+    Standard forward pass through the learned blocks.
+  [computational_hypothesis]:
+    Per block visit: m downstream probe evaluations (m small, 5-10) plus one closed-form ridge
+    solve O(d_k^2 * batch + d_k^3); no backward pass, no cross-layer derivative storage.
+  [memory_hypothesis]:
+    Persistent: per-block Gram EMAs O(d_k^2) and probe tables O(m); temporary: perturbed outputs
+    and downstream responses O(m*batch*d_{k+1..}).
+  [closest_prior_art]: Hessian-free / Gauss-Newton optimization (Martens, 2010) [citation confidence: high]; Greedy
+       layerwise learning (Belilovsky et al., 2019) [citation confidence: high]
+  [potential_distinction]:
+    Martens uses GN within a global backprop-able objective; Belilovsky trains blocks with true
+    gradients of local heads. Here the step is closed-form and the target itself is constructed
+    from measured downstream counterfactual responses, so nothing derivative-valued crosses
+    block boundaries.
+  [failure_modes]:
+    Output-space probing is misleading when the downstream stack is highly nonlinear, giving
+    targets that help locally and hurt globally; probe cost m*L per visit; cyclic single-block
+    updates can be very slow on deep nets.
+  [cheapest_falsification_test]:
+    3-block MLP on synthetic regression: compare block-coordinate ridge steps toward
+    counterfactual-probe targets against steps toward random targets at equal probe budget;
+    observable: downstream proxy loss after 50 sweeps.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Perturbations here construct local targets only and are never used as a gradient estimator
+       (TEAM-01A intervention boundary). Deliberately not framed as ADMM/constraint duals
+       (TEAM-08 turf); Fisher/natural-gradient framing avoided (TEAM-07 turf).
+====================================================================================================
+IDX 27 | IDEA-0027 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[{"flag": "PRIOR_ART_MISSING_CREDIT", "note": "must credit target-propagation decoders (Bengio 2015 / LDRP) - REVIEW-B"}]
+  [prov_id]: TEAM01B-07
+  [name]: Tied Backward Autoencoder Chain
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "backward-maps", "autoencoder", "depth-credit"]
+  [core_insight]:
+    Each layer learns its own backward map purely by local reconstruction (a tied autoencoder
+    pair), and depth credit travels exclusively by chaining these reconstructions upward: layer
+    k reconstructs inputs of layer k-1, giving layer k-1 a concrete local target without any
+    transported gradient.
+  [assumption_challenged]: It questions the assumption that the backward channel must approximate the transpose or a fixed
+       random map; it can be a stack of independently trained local reconstructions whose chain
+       substitutes for backprop.
+  [knowledge_acquisition]:
+    Layer k trains its backward map g_k by minimizing local reconstruction error of its own
+    inputs (self-supervised, always available). Once g_k is competent, feeding layer k's outputs
+    through g_k yields estimated inputs for layer k-1, which layer k-1 uses as targets to
+    locally update its forward map. Knowledge acquisition is thus a forward chain of local
+    reconstructions, updated as representations change.
+  [representation]: Backward maps are stored per layer as low-rank factors (rank-budgeted); reconstructed pseudo-
+       inputs are transient; reconstruction error EMAs track backward-channel quality.
+  [adaptation]:
+    Two local update types per layer: backward-map reconstruction updates and forward-map
+    target-chasing updates; both are closed-form ridge solves on local statistics; nothing
+    crosses layers except concrete reconstructed vectors.
+  [retention]:
+    Low-rank backward factors persist and keep their reconstruction quality across tasks; the
+    chain remains usable whenever any layer updates, so credit availability does not decay with
+    task switches.
+  [generalization]:
+    Backward maps reconstruct in activation space rather than example space, so they generalize
+    to unseen activations; rank budgets force them to keep only stable input structure,
+    filtering idiosyncratic noise.
+  [mathematical_sketch]:
+    g_k = V_k U_k^T with rank r_k; x~_{k-1} = g_k(y_k); W_{k-1} <- W_{k-1} + eta (x~_{k-1} -
+    f_{k-1}(h_{k-1})) h_{k-1}^T; r_k grows only if EMA||x_{k-1} - x~_{k-1}|| > tau
+  [training_process]:
+    Sweep bottom-up: first ensure each backward map reconstructs well (local autoencoder phase),
+    then deliver pseudo-input targets up the chain, updating each forward map locally;
+    periodically re-rank backward maps from their reconstruction EMAs.
+  [inference_process]:
+    Plain forward pass; backward maps and chains are training-only machinery.
+  [computational_hypothesis]:
+    Per layer per batch: one local reconstruction pass and one ridge solve, O(d_k^2 * batch);
+    chained delivery adds one extra local pass per hop; no backward pass.
+  [memory_hypothesis]:
+    Persistent: low-rank backward factors O(d_k * r_k) per layer; temporary: pseudo-input
+    vectors O(batch*d_k) in transit.
+  [closest_prior_art]: Autoencoders (Hinton and Salakhutdinov, 2006) [citation confidence: high]; stacked denoising
+       autoencoders (Vincent et al., 2010) [citation confidence: high]; feedback alignment
+       (Lillicrap et al., 2016) [citation confidence: high]
+  [potential_distinction]:
+    Autoencoders are usually ends in themselves for pretraining; here the reconstruction stack
+    is the credit channel itself, with chained pseudo-inputs as targets and rank budgets
+    controlling backward fidelity, which is a different interaction from both pretraining and
+    feedback alignment.
+  [failure_modes]:
+    Chained reconstruction error compounds with depth, corrupting distant targets; rank budgets
+    may discard directions that matter for rare inputs; pseudo-input targets can lag behind
+    fast-moving representations and teach stale mappings.
+  [cheapest_falsification_test]:
+    5-layer MLP: measure target fidelity, the cosine between chained pseudo-input and true input
+    at each depth, and whether chasing those targets improves local losses versus no targets;
+    observable: fidelity profile versus depth.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Autoencoder prior art marked; novelty is the chained-reconstruction-as-credit-channel
+       interaction plus error-budgeted rank (shared with TEAM01B-09/10 family, flagged in
+       report).
+====================================================================================================
+IDX 28 | IDEA-0028 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-08
+  [name]: Context-Carrying Backward Maps
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "backward-maps", "context-conditioning", "depth-credit"]
+  [core_insight]:
+    Backward maps are functions of two inputs: the layer output and a compressed summary of
+    downstream state (an EMA of downstream local error direction), so the backward channel
+    carries context about what the rest of the network currently needs, unlike a transpose or a
+    fixed random projection.
+  [assumption_challenged]: It questions the assumption that a backward map should be a static matrix; it can be a context-
+       conditioned function updated with purely local objectives.
+  [knowledge_acquisition]:
+    Each layer trains g_k(y, c) locally to predict its own inputs from outputs plus the context
+    vector c (compressed downstream error-direction EMA). When the downstream network changes, c
+    changes, and the same backward map adapts its predictions to the new downstream regime,
+    learned purely by improving local input prediction.
+  [representation]: Persistent per layer: small backward-map parameters plus a context encoder (e.g., a fixed random
+       projection of downstream error EMA); transient: context-conditioned pseudo-inputs used as
+       targets.
+  [adaptation]:
+    Backward-map parameters adapt by local input-prediction loss; forward layers adapt by
+    chasing context-conditioned pseudo-input targets; the context vector itself adapts by EMA
+    bookkeeping, never by gradient transport.
+  [retention]:
+    Backward maps and context EMAs persist; because maps are conditioned on summaries rather
+    than raw states, they remain valid summaries-level memories across tasks.
+  [generalization]:
+    Conditioning on compressed downstream state lets one backward map serve multiple downstream
+    regimes; on novel regimes the map interpolates by context, and its prediction residual
+    exposes where it is unreliable.
+  [mathematical_sketch]:
+    c_k = rho c_k + (1-rho) R(e_{k+1}); x~_k = g_k(y_k, c_k); T_k = y_k + beta (f_k(x~_k) -
+    y_k); W_k <- W_k - eta (y_k - T_k) h_k^T
+  [training_process]:
+    Alternate two local phases per layer: (1) improve g_k on input-prediction loss with current
+    contexts, (2) apply forward-local target updates using g_k's pseudo-inputs; context EMAs
+    refresh continuously.
+  [inference_process]:
+    Plain forward pass; backward maps and context machinery are training-only.
+  [computational_hypothesis]:
+    Per layer per batch: one small conditional-map evaluation plus one local delta update,
+    O(d_k*m) for a low-dim context m; no backward pass.
+  [memory_hypothesis]:
+    Persistent: conditional backward-map parameters O(d_k^2) shrinkable to low-rank plus context
+    encoder O(d_k*m); temporary: pseudo-inputs O(batch*d_k).
+  [closest_prior_art]: Feedback alignment (Lillicrap et al., 2016) [citation confidence: high]; direct feedback
+       alignment (Nokland, 2016) [citation confidence: high]; forward-model / distal-teacher
+       inverse learning (Jordan and Rumelhart, 1992) [citation confidence: high]
+  [potential_distinction]:
+    Feedback alignment fixes random backward maps and never learns them; distal-teacher inverse
+    models learn maps of output alone; here backward maps are learned, locally supervised, and
+    conditioned on a downstream-state summary, making the backward channel state-dependent
+    rather than static.
+  [failure_modes]:
+    Context compression may discard the exact downstream information needed for good pseudo-
+    inputs; conditioning introduces feedback loops (map shapes context, context shapes map) that
+    can oscillate; local input-prediction loss may not correlate with useful credit direction.
+  [cheapest_falsification_test]:
+    3-layer MLP: compare context-conditioned backward maps versus static learned backward maps
+    (same parametric class, no context) on downstream loss after fixed local-update budget;
+    observable: relative loss and context ablation effect.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Feedback alignment family marked; broadcast-style DFA avoided as a mechanism (TEAM-01A turf)
+       since maps here are learned functions, not fixed broadcasts.
+====================================================================================================
+IDX 29 | IDEA-0029 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-09
+  [name]: Error-Budgeted Rank-Growing Backward Maps
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "low-rank-transpose", "backward-maps", "memory-budget"]
+  [core_insight]:
+    Replace the weight-transport assumption with an online low-rank backward map whose rank is
+    itself a controlled variable: a sketching rule tracks activation subspaces cheaply, and rank
+    grows only at layers where the measured backward-reconstruction error exceeds a budget,
+    spending memory exactly where transpose approximation is worst.
+  [assumption_challenged]: It questions the assumption that the backward map must either be the exact transpose or a fixed-
+       size approximation; its fidelity can be allocated adaptively under an explicit error
+       budget.
+  [knowledge_acquisition]:
+    Each layer streams its activations through a frequent-directions sketch that maintains a
+    bounded basis V_k. The backward map B_k = U V_k^T is solved locally to predict inputs from
+    outputs. A persistent EMA tracks reconstruction error; when the budget is exceeded, the
+    sketch's retained rank increases (or when far under budget, decreases), reallocating
+    backward fidelity.
+  [representation]: Persistent: per-layer sketch basis V_k and coefficient matrix U_k plus scalar error EMAs;
+       transient: the local ridge solves that produce U_k.
+  [adaptation]:
+    Bases update by streaming sketch operations (no gradient), U_k by closed-form local least
+    squares, and the rank schedule by thresholded error EMAs; all changes are local to one
+    layer.
+  [retention]:
+    Sketch bases and error EMAs persist across tasks; because the sketch is a compressed
+    sufficient statistic of activations, the backward channel can be re-solved later without
+    storing examples.
+  [generalization]:
+    Sketch bases capture dominant input directions statistically, so backward maps generalize to
+    unseen activations; budget-driven ranks concentrate fidelity on layers whose true transposes
+    are hardest to approximate.
+  [mathematical_sketch]:
+    V_k <- FD_sketch(V_k, h_t); U_k = argmin_U ||X_k - U (V_k^T Y_k)||_F^2; err_k = EMA||x - B_k
+    y||; if err_k > tau_k then r_k <- r_k + delta_r
+  [training_process]:
+    Run the usual local target-chasing updates; after each batch, feed activations into the
+    sketch, re-solve U_k cheaply, check error budgets, and adjust ranks; the network trains end-
+    to-end via whatever local target mechanism it uses, with backward maps as its only credit
+    channel.
+  [inference_process]:
+    Plain forward pass; sketches and backward maps are training-only.
+  [computational_hypothesis]:
+    Per batch per layer: sketch update O(d_k * r_k) and ridge solve O(d_k * r_k^2); versus
+    O(d_k^2) for exact transpose storage; no backward pass.
+  [memory_hypothesis]:
+    Persistent: sketch basis plus coefficients O(d_k * r_k) per layer, r_k adaptive under
+    budget; temporary: local solve buffers O(d_k * r_k).
+  [closest_prior_art]: Frequent directions sketching (Liberty, 2013) [citation confidence: high]; feedback alignment
+       (Lillicrap et al., 2016) [citation confidence: high]
+  [potential_distinction]:
+    Frequent directions is a generic streaming basis tracker; feedback alignment uses fixed
+    random backward weights. The new interaction is the explicit error-budget feedback loop that
+    grows or shrinks backward-map rank from measured reconstruction error, allocating credit
+    fidelity as a resource.
+  [failure_modes]:
+    Budget thresholds mis-set cause rank thrashing or premature freezing; sketches track input
+    covariance, not the directions most useful for credit, so low-rank backward maps may be
+    accurate yet unhelpful; per-layer solves add latency.
+  [cheapest_falsification_test]:
+    4-layer MLP: implement budgeted-rank backward maps with total backward-memory cap equal to
+    10 percent of forward weights; compare against fixed-rank 10 percent allocation; observable:
+    downstream loss and per-layer final ranks.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Near-duplicate risk flagged with TEAM01B-10 (both manage backward-map memory; this one is
+       adaptive rank per layer, that one is a shared bank across layers).
+====================================================================================================
+IDX 30 | IDEA-0030 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-14
+  [name]: Novelty-Gated Eligibility Traces
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "time-credit", "eligibility-traces", "novelty"]
+  [core_insight]:
+    Eligibility traces are built from representational novelty rather than raw activity: each
+    layer keeps a small online codebook of typical activation prototypes, and the trace
+    magnitude is scaled by the distance of current activations to that codebook, so credit
+    concentrates where the network is actually encountering something new.
+  [assumption_challenged]: It questions the assumption that pre/post activity is the right currency for temporal traces;
+       information content (novelty relative to a running codebook) is a better gate.
+  [knowledge_acquisition]:
+    While streaming, each layer quantizes its activations against a growing-when-required
+    codebook (prototypes added when novelty stays high). The novelty score n_t scales the
+    accumulation of pre/post co-activity into traces; when errors arrive, only novel-time states
+    carry credit, so parameters learn associations formed around unprecedented inputs.
+  [representation]: Persistent per layer: codebook prototypes (small, budgeted) and accumulated traces; transient:
+       novelty scores. Memory stays bounded by prototype budgets, not sequence length.
+  [adaptation]:
+    Traces accumulate as novelty-weighted products of activations; weight updates consume traces
+    times local error; prototypes themselves adapt by quantization-error-driven
+    insertion/deletion, all gradient-free and local.
+  [retention]:
+    Traces decay slowly and persist across batches; codebooks persist as compact summaries of
+    experienced states, so novelty judgments remain calibrated across tasks.
+  [generalization]:
+    Credit flows only along novel-state associations, automatically suppressing re-learning of
+    saturated associations; in new domains the codebook novelty spikes, opening plasticity
+    exactly during the period when adaptation is needed.
+  [mathematical_sketch]:
+    n_t = min_c ||z_t - c|| / (min_c ||z_t - c|| + n0); E_ij <- gamma E_ij + n_t * pre_j *
+    post_i; w_ij <- w_ij + eta * e_i * E_ij
+  [training_process]:
+    Stream forward; per layer, compute novelty against codebook, accumulate weighted traces,
+    apply trace-times-error updates when local error signals appear; codebook updated by
+    nearest-prototype assignment with insertion when distance stays high.
+  [inference_process]:
+    Plain streaming inference; codebooks and traces are training-only.
+  [computational_hypothesis]:
+    Per timestep per layer: nearest-prototype search O(m_c * d_k) (m_c prototypes) plus trace
+    update O(d_k^2) in product form (kept low-rank in practice); no backward pass.
+  [memory_hypothesis]:
+    Persistent: codebook O(m_c * d_k) and traces O(d_k^2) or low-rank; temporary: novelty
+    scalars.
+  [closest_prior_art]: e-prop (Bellec et al., 2020) [citation confidence: high]; neural gas growing codebooks
+       (Martinetz and Schulten, 1991) [citation confidence: high]
+  [potential_distinction]:
+    e-prop builds traces from pre/post activity alone; here the trace is gated by a codebook-
+    based novelty signal, a different trace-construction currency, and the codebook is itself
+    learned online (neural gas is used only as the novelty oracle, not as the learning
+    mechanism).
+  [failure_modes]:
+    Codebook quality determines everything: bad prototypes give systematically wrong novelty;
+    persistent high novelty in noisy regimes floods traces; prototype search cost can grow with
+    budget; novelty gating may starve consolidation of genuinely important recurring patterns.
+  [cheapest_falsification_test]:
+    RNN trained on sequences with a novel-token spike: check whether novelty-gated traces update
+    parameters relevant to the spike faster than activity-based traces; observable: loss on
+    post-spike predictions.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Codebook lookup is an auxiliary gating statistic, not the central mechanism (central mechanism
+       is trace construction), so exclusion flag none; nearest-prototype search is O(m_c) not a
+       retrieval system.

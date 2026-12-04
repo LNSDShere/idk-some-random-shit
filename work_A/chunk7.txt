@@ -1,0 +1,966 @@
+====================================================================================================
+IDX 91 | IDEA-0091 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-09
+  [name]: Usage-Demand Circuit Growth
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["structure-growth", "demand-driven", "program-synthesis"]
+  [core_insight]:
+    Circuit fragments grow top-down from demand: a new fragment is synthesized and committed
+    only when two or more existing modules independently request the same missing capability, so
+    acquisition is triggered by call-site pressure, not error reduction.
+  [assumption_challenged]: Inverts the usual bottom-up growth signal: structure is added because existing knowledge calls
+       for it, not because residuals demand more capacity.
+  [knowledge_acquisition]:
+    Modules emit named missing-capability requests during task attempts. A synonymy check
+    clusters requests; when a cluster reaches two distinct call sites, a fragment is synthesized
+    from a random program sampler to satisfy the cluster and is committed with those call sites
+    rewired to it. Fragment selection uses filtered enumeration evaluated on small probe sets;
+    no gradients exist.
+  [representation]: Module graph with typed interfaces; a fragment store with interface contracts; a request log
+       clustered by capability name and argument types.
+  [adaptation]:
+    Discrete events only: request clustering, fragment commit, call-site rewiring; interface
+    contracts update solely when a fragment fails its contract on a probe.
+  [retention]:
+    Fragments persist as addressable artifacts pinned by their call sites; unpinned fragments
+    are garbage-collected, giving organic, usage-based forgetting.
+  [generalization]:
+    Because fragments satisfy typed requests, any future module with a matching request reuses
+    them; generalization is interface-level reuse across modules that were never co-trained.
+  [mathematical_sketch]:
+    Commit fragment f iff |sites(f)| ≥ 2 and match(s, contract(f)) = 1 for all s in sites(f) and
+    probe_cost(f) < probe_cost(empty) − τ.
+  [training_process]:
+    Run modules on tasks; harvest requests; cluster; synthesize candidates by enumeration with
+    probe evaluation; commit and rewire; continue; task performance emerges from the growing
+    graph.
+  [inference_process]:
+    Forward execution over the module graph with committed fragments serving shared calls.
+  [computational_hypothesis]:
+    Request harvesting O(task length); clustering O(R log R) for R requests; fragment
+    enumeration bounded by probe budget; no gradient passes.
+  [memory_hypothesis]:
+    persistent: module graph plus fragment store O(|M| + |F|) contract tokens; temporary:
+    request logs O(R).
+  [closest_prior_art]: Cascade-Correlation (Fahlman & Lebiere, 1990) [citation confidence: high]; Genetic programming
+       (Koza, 1992) [citation confidence: high]; Neural Module Networks (Andreas et al., 2016)
+       [citation confidence: medium]
+  [potential_distinction]:
+    All marked methods grow or compose from error or fitness signals; here the growth signal is
+    the count of distinct call sites demanding one capability, a top-down pressure absent from
+    those systems.
+  [failure_modes]:
+    Request clusters merge superficially similar capabilities and commit wrong fragments;
+    enumeration-based synthesis fails for fragments needing precise numerics; rewiring errors
+    create cycles the fixed executor cannot handle.
+  [cheapest_falsification_test]:
+    Plant two modules whose logs independently request an argmax-over-sliding-window capability;
+    verify the system commits exactly one shared fragment and rewires both call sites within a
+    fixed probe budget; failure to converge to one fragment falsifies demand-driven growth.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Second growth-rule idea for bullet (d); distinct from TEAM02B-08 (bottom-up information budget)
+       by the top-down demand signal.
+====================================================================================================
+IDX 92 | IDEA-0092 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-10
+  [name]: Weighted-Grammar Rule Assimilation
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["grammar-induction", "mdl", "em-learning"]
+  [core_insight]:
+    Knowledge is a weighted grammar acquired by compression: productions enter only when they
+    cut total corpus description length, and a fixed chart parser turns the grammar into all
+    computation; re-weighting is exact counting.
+  [assumption_challenged]: Challenges the assumption that sequence knowledge must be encoded in continuous state machines
+       rather than discrete weighted productions that grow structurally.
+  [knowledge_acquisition]:
+    The parser flags spans whose parses fail or are surprisingly improbable. For flagged spans,
+    candidate productions are proposed by suffix-ridge merging and scored by total corpus
+    description length under an MDL gate. Accepted productions enter the grammar and weights are
+    refit by inside-outside counting on the corpus; the acquisition event is the discrete
+    production insertion.
+  [representation]: Probabilistic context-free grammar: production set with probabilities, per-task start symbols,
+       no embeddings anywhere; counts cached per production.
+  [adaptation]:
+    Grammar membership and production weights change; weight refits are exact EM counting;
+    structural change is discrete insertion or removal of productions.
+  [retention]:
+    Productions are symbolic and probabilities are re-estimable from cached counts, so knowledge
+    survives as a rules-plus-counts store without touching raw data again.
+  [generalization]:
+    Novel inputs parse through new compositions of acquired productions; unseen-but-grammatical
+    strings receive nonzero probability through recursive production structure, unlike tabular
+    models.
+  [mathematical_sketch]:
+    Gain(rule) = L(corpus | G) − L(corpus | G + rule) − L(rule); accept iff Gain > τ; weights
+    p(A→β) = N(A→β) / Σ_β' N(A→β').
+  [training_process]:
+    Iterate parse, flag, propose, MDL accept-or-reject, inside-outside refit; the corpus may be
+    revisited through cached count statistics rather than raw data.
+  [inference_process]:
+    The fixed chart parser computes the best parse and its probability; task outputs read off
+    parse structure.
+  [computational_hypothesis]:
+    Chart parse O(n³·|G|); inside-outside refit O(n²·|G|); proposal cost small per flagged span;
+    no gradient machinery.
+  [memory_hypothesis]:
+    persistent: grammar O(|G|) productions with counts; temporary: chart cells O(n²·|G|).
+  [closest_prior_art]: Sequitur (Nevill-Manning & Witten, 1997) [citation confidence: high]; ADIOS (Solan et al., 2005)
+       [citation confidence: medium]; Inside-outside estimation for PCFGs (Baker, 1979 family)
+       [citation confidence: medium]
+  [potential_distinction]:
+    Sequitur and ADIOS induce structure for description or segmentation; here the grammar is the
+    universal compute substrate with compression-gated structural acceptance and exact re-
+    weighting as the entire learning loop.
+  [failure_modes]:
+    Noisy corpora over-fragment the grammar and explode productions; inside-outside stalls in
+    local optima under bad initial productions; cubic parsing limits sequence length on cheap
+    hardware.
+  [cheapest_falsification_test]:
+    On synthetic strings from a known twelve-production grammar, verify MDL acceptance recovers
+    at least ten productions and beats n-gram baselines on held-out perplexity; otherwise the
+    assimilation loop is vacuous.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Weighted-grammar bullet (e) marked; new interaction is MDL-gated structural commitment plus
+       grammar-as-substrate.
+====================================================================================================
+IDX 93 | IDEA-0093 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-11
+  [name]: Automaton State-Splitting Knowledge
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["probabilistic-automata", "state-splitting", "likelihood-ratio"]
+  [core_insight]:
+    Knowledge is a probabilistic automaton whose states are equivalence classes of observed
+    contexts; acquisition is a discrete split-and-merge protocol justified by likelihood-ratio
+    tests on cached counts, so machine structure itself is the learned content.
+  [assumption_challenged]: Replaces assumed continuous hidden-state knowledge with discrete probabilistic automaton states
+       grown by statistical hypothesis tests.
+  [knowledge_acquisition]:
+    A streaming pass builds counts on a suffix-tree-initialized automaton over observed tokens.
+    Contexts merge while a likelihood-ratio test cannot distinguish their next-symbol
+    distributions, and contexts split when a mixture test rejects homogeneity. Every acquisition
+    event is a discrete structural edit justified by a test statistic computed from cached
+    counts, never by gradients.
+  [representation]: Probabilistic finite automaton: states with transition probability vectors, plus per-state
+       context sets recording which histories were merged into each state.
+  [adaptation]:
+    Discrete splits and merges change structure; transition vectors are exact renormalized
+    counts; no continuous training loop over parameters exists at all.
+  [retention]:
+    Per-state counts are the sufficient statistics; retention means storing states with counts;
+    merges remain undoable from stored context sets, enabling reversible knowledge edits.
+  [generalization]:
+    Unseen strings receive probabilities through the automaton transition structure;
+    generalization equals the granularity of the learned equivalence over histories.
+  [mathematical_sketch]:
+    Split context h iff 2·(LL_mix − LL_single) > χ²_{d,α}; merge h,h' iff 2·(LL_sep − LL_pool) <
+    χ²_{d,α}; P(b|s) = N(s,b)/N(s).
+  [training_process]:
+    Single streaming pass builds counts; a repair loop then applies split and merge tests until
+    no edit is significant; periodic re-testing occurs as counts grow.
+  [inference_process]:
+    Run the automaton forward on the query sequence; outputs are state trajectories and next-
+    symbol probabilities.
+  [computational_hypothesis]:
+    Streaming pass O(n) with hashed count updates; repair sweep O(|Q|·d) per pass; inference
+    O(n·avg_out_degree).
+  [memory_hypothesis]:
+    persistent: states plus counts O(|Q|·d); temporary: suffix-tree nodes O(n·L) during the
+    streaming pass.
+  [closest_prior_art]: ALERGIA stochastic grammar induction (Carrasco & Oncina, 1994) [citation confidence: medium];
+       Learning regular languages from queries, L* (Angluin, 1987) [citation confidence: high]
+  [potential_distinction]:
+    ALERGIA merges states of a prefix-tree acceptor for induction; here the automaton is the
+    persistent knowledge substrate with reversible merge and split edits driven by cached
+    likelihood-ratio certificates and used as the sole reasoning engine.
+  [failure_modes]:
+    Sparse-context test statistics cause wrong merges that are hard to detect later; state count
+    explodes for long-range dependencies; discrete edits make the learning trajectory sensitive
+    to observation order.
+  [cheapest_falsification_test]:
+    Train on samples from a six-state hidden Markov chain; verify the protocol recovers an
+    automaton of at most eight states whose held-out sequence likelihood beats a unigram
+    baseline by a wide margin; failure means the protocol cannot find real structure.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Distinct from TEAM02B-10 (rule-level grammar MDL) because acquisition here operates on automaton
+       states via hypothesis tests.
+====================================================================================================
+IDX 94 | IDEA-0094 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-12
+  [name]: Failure-First Sketch Refiner Acquisition
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["program-sketches", "refinement", "failure-driven"]
+  [core_insight]:
+    Learning stores sketches-with-refiners at the point of incompleteness: failed refinement
+    attempts are the primary acquisition signal, and each library item is a hole-conditioned
+    refiner distribution rather than an abstraction of successes.
+  [assumption_challenged]: Challenges the assumption that libraries grow from completed solutions rather than from
+       systematic records of what could not yet be completed.
+  [knowledge_acquisition]:
+    When a refinement attempt fails, the system abstracts the partial sketch, keeping the
+    verified skeleton and replacing the unresolved region with a typed hole, then fits a refiner
+    distribution conditioned on hole type and environment. Successive failures upgrade refiner
+    coverage; successes commit the sketch-refiner pair into the library. No neural guide over
+    full programs is trained.
+  [representation]: Sketch: program skeleton with typed holes; refiner: small exponential-family distribution over
+       replacement templates conditioned on hole context; library keyed by hole type.
+  [adaptation]:
+    Refiner distributions update from success and failure outcomes through count-based
+    exponential-family updates; library membership changes when a refiner crosses a success-rate
+    threshold.
+  [retention]:
+    Sketches are symbolic and refiners store count statistics keyed by context features; every
+    pair cites the failures that shaped it, making retention audit-friendly.
+  [generalization]:
+    A new problem matching a hole type is attempted through the stored sketch plus refiner;
+    transfer concentrates exactly at the abstraction boundary where previous failures occurred.
+  [mathematical_sketch]:
+    q_{t+1}(f|h) = normalize(q_t(f|h)·exp(β·1[success])); commit (sketch, refiner) iff
+    P_refine(success | h_type) > p* on a rolling window.
+  [training_process]:
+    Solve tasks with a fixed synthesizer; on failure, abstract and store the sketch; refit
+    refiners from outcomes; periodically test committed pairs on fresh problems and prune
+    chronic failures.
+  [inference_process]:
+    Sketches are matched by typed-hole compatibility, then the refiner proposes completions
+    ranked by its distribution; verified completions execute.
+  [computational_hypothesis]:
+    Refinement proposal O(|q|·template_size); verification by execution O(program size); no
+    neural training passes over programs.
+  [memory_hypothesis]:
+    persistent: sketch library O(|S|) tokens plus refiner counts O(|S|·|T|); temporary:
+    execution stack.
+  [closest_prior_art]: DreamCoder (Ellis et al., 2021) [citation confidence: high]; Sketch-based program synthesis
+       (Solar-Lezama, 2008) [citation confidence: medium]
+  [potential_distinction]:
+    DreamCoder abstracts refactored solutions and trains a neural recognition guide; the novelty
+    is that failed refinements are the primary acquisition signal and library items are hole-
+    conditioned refiners rather than abstractions of successes.
+  [failure_modes]:
+    Coarse hole typing merges incompatible refinement contexts; refiners overfit idiosyncratic
+    failure patterns; the library bloats with near-duplicate skeletons.
+  [cheapest_falsification_test]:
+    In a list-processing DSL, check whether refiners trained on failures solve 30 percent of
+    unseen problems sharing only hole type with training failures; below that, failure-driven
+    acquisition adds nothing over success abstraction.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: DreamCoder explicitly marked per bullet (f); novelty is failure-first acquisition plus hole-
+       conditioned refiners.
+====================================================================================================
+IDX 95 | IDEA-0095 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-13
+  [name]: Versioned Sketch Lattice Refinement
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["program-sketches", "lattice", "certificates"]
+  [core_insight]:
+    Knowledge is a lattice of sketches ordered by strict refinement, where each acquisition
+    stores only the small delta from a parent node and certificates make coverage monotone down
+    every edge.
+  [assumption_challenged]: Questions the flat-library assumption: learned sketches could be organized by refinement order
+       so each new skill is a small delta from a certified parent.
+  [knowledge_acquisition]:
+    Each new attempted solution is placed in the lattice at its deepest ancestor that it
+    refines; the delta (the newly refined part) is stored as the learned content. Monotonicity
+    is enforced by requiring each child to solve a superset of the parent certified problem set,
+    checked against stored certificates before the edge is committed.
+  [representation]: Lattice DAG: nodes are sketches with problem-coverage certificates; edges are refinement deltas
+       with typed patches; insertion probes search for subsumption.
+  [adaptation]:
+    Lattice structure changes by node insertion and edge patching; certificates are recomputed
+    lazily; deltas are small symbolic diffs so adaptation writes little.
+  [retention]:
+    Parents guarantee children: invalidating a parent certificate flags all descendants, giving
+    precise cheap invalidation propagation instead of silent corruption.
+  [generalization]:
+    A novel problem descends the lattice to the deepest node whose certificate covers it, then
+    applies pending deltas; generalization is certified coverage composed with small deltas.
+  [mathematical_sketch]:
+    insert(n) below deepest p with subsume(p, n); edge p→n iff cert(n) ⊇ cert(p); coverage(n) =
+    coverage(parent) ∪ new_problems.
+  [training_process]:
+    Attempt tasks; locate the insertion point by subsumption search; store the delta; recertify
+    ancestors lazily; periodically merge siblings carrying identical deltas.
+  [inference_process]:
+    Descend the lattice by certificate matching, apply deltas, and execute the resulting sketch.
+  [computational_hypothesis]:
+    Subsumption search O(depth·size) per insertion; delta application O(|delta|); no gradients
+    anywhere.
+  [memory_hypothesis]:
+    persistent: lattice nodes plus certificates O(|N|·avg_cert); temporary: subsumption search
+    stack.
+  [closest_prior_art]: DreamCoder (Ellis et al., 2021) [citation confidence: high]; egg equality-saturation e-graphs
+       (Willsey et al., 2021) [citation confidence: medium]; Version-space algebra (Hirsh, 1994)
+       [citation confidence: low]
+  [potential_distinction]:
+    DreamCoder stores flat libraries with a neural guide; here knowledge is a certified
+    refinement lattice where each acquisition is a small delta and invalidation propagates
+    structurally through certificates.
+  [failure_modes]:
+    Subsumption checking is expensive and error-prone for rich sketch languages; the lattice
+    degenerates into a chain and loses reuse; certificates on sampled problem sets may not imply
+    true superset coverage.
+  [cheapest_falsification_test]:
+    On two hundred tiny string-edit tasks, verify the invariant that children cover their
+    parents certified sets and that deliberately corrupting a parent delta triggers flagged
+    descendants; silent corruption falsifies the mechanism.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Second sketch idea for bullet (f); distinct from TEAM02B-12 by lattice-organized deltas instead
+       of failure-conditioned refiners.
+====================================================================================================
+IDX 96 | IDEA-0096 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-14
+  [name]: Interface-Negotiated Typed Modules
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["modular", "learned-interfaces", "contract-trials"]
+  [core_insight]:
+    Knowledge includes the interfaces themselves: producer and consumer modules negotiate output
+    contracts through bounded trials, and a converged contract is committed as first-class
+    knowledge, making composition a learned protocol rather than fixed wiring.
+  [assumption_challenged]: Challenges the assumption that module interfaces are fixed by architecture while only module
+       internals learn.
+  [knowledge_acquisition]:
+    When a consumer module receives inputs it cannot parse, producer and consumer run contract
+    trials: the producer proposes output formats, the consumer adapts a small adapter, and
+    convergence under a bounded trial loss freezes an interface contract stored as knowledge.
+    Acquisition is the creation of a new contract, not new weights inside either module.
+  [representation]: Module graph; contracts are typed format descriptions with adapter functions and trial-loss
+       certificates; both modules reference the shared contract object.
+  [adaptation]:
+    Adapters and contract descriptions change only during trials; module internals may stay
+    frozen; structural change is contract creation or retirement.
+  [retention]:
+    Contracts are small, explicit, versioned objects; old contracts remain executable for
+    compatibility; retention is symbolic and auditable.
+  [generalization]:
+    New modules join by satisfying any existing contract or negotiating a new one; composition
+    generalizes through the contract language rather than shared parameter statistics.
+  [mathematical_sketch]:
+    Contract c frozen iff E_trial[loss(adapter_θc(y_prod), y_cons)] < ε for T consecutive
+    trials; θ_c ← θ_c − η∇loss only during trials.
+  [training_process]:
+    Trials are the training: run producer-consumer pairs on task streams; adapters fit by small
+    local gradients; contract freeze events are the knowledge commits.
+  [inference_process]:
+    Data flows through contracts along the module graph; adapters run as part of normal forward
+    execution.
+  [computational_hypothesis]:
+    Trial cost O(task·adapter_size); freeze detection O(1) per trial; forward pass O(graph_size
+    × module_cost).
+  [memory_hypothesis]:
+    persistent: contracts plus adapters O(|C|·a); temporary: trial buffers.
+  [closest_prior_art]: Neural Module Networks (Andreas et al., 2016) [citation confidence: high]; Dynamic routing
+       between capsules (Sabour, Frosst & Hinton, 2017) [citation confidence: high]
+  [potential_distinction]:
+    NMN fixes module interfaces by layout and capsule routing is a fixed protocol; here
+    interfaces are themselves learned objects with explicit convergence-based freezing, changing
+    what counts as acquired knowledge.
+  [failure_modes]:
+    Adapters become a hidden uncontrolled parameter mass that reintroduces the weight substrate;
+    contract churn if trials never converge; graph-level credit assignment across contracts
+    remains unspecified and may need a second mechanism.
+  [cheapest_falsification_test]:
+    Take two synthetic modules with mismatched output encodings; verify contract trials converge
+    to an adapter under the error bound and that the frozen contract transfers to a third fresh
+    consumer without renegotiation; otherwise interfaces are not learned knowledge.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Bullet (g) idea one: learned interfaces. Distinct from TEAM02B-24 which is routing economics,
+       not interface negotiation.
+====================================================================================================
+IDX 97 | IDEA-0097 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-17
+  [name]: Learned Symmetry Group Reasoning
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["symmetry", "group-theory", "canonicalization"]
+  [core_insight]:
+    Acquire the symmetry group of a domain from invariance statistics, store it as generators
+    plus a structure table, and define reasoning as orbit canonicalization: answer in the
+    canonical frame, then act back through the group.
+  [assumption_challenged]: Replaces storing many input-output exemplars with storing the group that organizes them;
+       knowledge is the symmetry, not the cases.
+  [knowledge_acquisition]:
+    Candidate generator transformations are proposed from a parameterized family and tested
+    against observed invariance statistics; generators whose orbits leave predictions unchanged
+    within tolerance are accepted into a generator set. Closure relations and commutator
+    structure are estimated from composed applications. Acquisition is invariance testing, not
+    error-gradient descent.
+  [representation]: Generator set with parameterized action maps plus an estimated structure table of relations
+       among generators; orbit cost function for canonicalization.
+  [adaptation]:
+    Generator parameters and the structure table update as invariance statistics accumulate;
+    group membership changes discretely by acceptance or removal.
+  [retention]:
+    Generators are compact closed-form maps and the structure table is small; retention is exact
+    and interference-free because generators are orthogonal pieces of knowledge.
+  [generalization]:
+    Any unseen state is reduced along orbits to a canonical representative where acquired
+    canonical-frame knowledge applies; the group action covers whole orbits, far beyond observed
+    points.
+  [mathematical_sketch]:
+    Accept g iff E_{x~D}‖pred(g·x) − pred(x)‖ < ε; canonicalize: x* = argmin_{h·x ∈ orbit}
+    c(h·x); answer = g^{-1}·f(x*).
+  [training_process]:
+    Stream observations; propose candidate transformations; run invariance tests; refine action
+    parameters by orbit-consistency residuals; estimate the structure table from composed
+    invariances.
+  [inference_process]:
+    Canonicalize the query by learned group action, apply canonical-frame knowledge, and invert
+    the transformation to produce the answer.
+  [computational_hypothesis]:
+    Invariance test O(n·d) per candidate; canonicalization O(k) group actions per query, each
+    O(d²); no training over data parameters.
+  [memory_hypothesis]:
+    persistent: generators O(k·d²) plus structure table O(k²); temporary: orbit search buffers.
+  [closest_prior_art]: Group-equivariant convolutional networks (Cohen & Welling, 2016) [citation confidence: high];
+       LieConv Lie-group convolutions (Finzi, Stanton & Wilson, 2020) [citation confidence:
+       medium]
+  [potential_distinction]:
+    Equivariant networks bake a known group into the architecture and train filters; here the
+    group itself is acquired from invariance statistics and is the primary stored knowledge,
+    with reasoning defined as orbit canonicalization.
+  [failure_modes]:
+    Approximate symmetries accepted as exact corrupt canonicalization; orbit search is costly
+    without a good cost function; learned generator sets may fail to close into a true group,
+    breaking inverse actions.
+  [cheapest_falsification_test]:
+    On synthetic rotated-and-scaled digits, verify acceptance recovers the true two-generator
+    group and that canonical-frame classification beats direct classification on held-out unseen
+    rotations; no advantage falsifies the reframing.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Bullet (i) idea one: group-level knowledge with reasoning as group action.
+====================================================================================================
+IDX 98 | IDEA-0098 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-19
+  [name]: Volume-Certified Concept Flows
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["normalizing-flow", "invertible", "volume-transport"]
+  [core_insight]:
+    Each acquired concept is a small invertible map into a shared latent ball, stored with a
+    Jacobian volume-transport certificate; compositions are audited against certificate
+    arithmetic, making flows units of knowledge rather than one deep generative model.
+  [assumption_challenged]: Challenges the assumption that flows are generative modeling tools; here flow maps are the
+       knowledge units and composition correctness is audited, not assumed.
+  [knowledge_acquisition]:
+    A new concept fits a small invertible map sending its sample cloud to the shared canonical
+    latent ball, then stores a coarse Jacobian certificate (log-determinant statistics per
+    latent patch). When a composition is needed, certificate arithmetic predicts the composite
+    volume behavior and the executed composite is spot-checked; mismatches trigger local
+    certificate refinement, never global retraining.
+  [representation]: Library of invertible maps with certificates (mean and variance of log|det J| per latent patch);
+       shared canonical latent ball with per-concept coordinates.
+  [adaptation]:
+    Map parameters fit locally per concept; certificates refine discretely on mismatch; no end-
+    to-end training of a deep flow exists.
+  [retention]:
+    Each map is small, invertible, and certified; composition certificates are cached so reused
+    chains stay cheap and auditable.
+  [generalization]:
+    Novel inputs map into the canonical ball; density and interpolation semantics come from
+    composed volume transport, giving principled handling of unseen points via log-determinant
+    accounting.
+  [mathematical_sketch]:
+    z = f_i(x); certificate μ_i = E[log|det J_{f_i}|]; check: |log|det J_{f_j∘f_i}| − (μ_j +
+    μ_i)| < ε else refine locally.
+  [training_process]:
+    Per concept: fit the invertible map by small coupled updates minimizing divergence to the
+    canonical ball; store the certificate; periodically spot-check cached compositions with
+    resampled points.
+  [inference_process]:
+    Map the query through the needed chain to latent space; the answer is read from latent
+    coordinates by a tiny shared head.
+  [computational_hypothesis]:
+    Map fit O(n_i·d²) per concept; chain evaluation O(chain·d²); certificate check O(sample·d²);
+    no backpropagation through a full model.
+  [memory_hypothesis]:
+    persistent: maps plus certificates O(m·(d² + d)); temporary: chain buffers.
+  [closest_prior_art]: Normalizing flows (Rezende & Mohamed, 2015) [citation confidence: high]; RealNVP (Dinh, Sohl-
+       Dickstein & Bengio, 2017) [citation confidence: high]
+  [potential_distinction]:
+    Flow research trains one deep flow for density estimation; here per-concept small flows plus
+    volume-transport certificates form the knowledge store, and composition correctness is
+    audited against certificate arithmetic.
+  [failure_modes]:
+    Small maps cannot capture complex concept geometry, forcing capacity pressure; crude
+    certificate summaries let composite volume errors slip through; concept boundaries must be
+    known before map fitting, importing a segmentation problem.
+  [cheapest_falsification_test]:
+    On 2D synthetic concept clouds with known densities, verify certificate-composed log-
+    determinants match executed composites within tolerance on 95 percent of held-out chains;
+    systematic violation falsifies the certificate mechanism.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Normalizing-flow bullet (j) marked; novelty is per-concept flows with audited volume
+       certificates as the knowledge substrate.
+====================================================================================================
+IDX 99 | IDEA-0099 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[{"flag": "BORDERLINE_PAIR", "note": "exponential-family sufficient-statistic accumulation (cluster 27; found by REVIEW-A)"}]
+  [prov_id]: TEAM02B-20
+  [name]: Streaming Sufficient-Statistic Concepts
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["sufficient-statistics", "online-learning", "exponential-family"]
+  [core_insight]:
+    A concept is exactly the vector of sufficient statistics it has accumulated online;
+    prediction is closed-form exponential-family algebra on those statistics, and concepts merge
+    or split through statistical tests on statistics themselves.
+  [assumption_challenged]: Challenges the assumption that learning must optimize parameters, proposing that accumulating
+       sufficient statistics is itself the entire learning process.
+  [knowledge_acquisition]:
+    Each observation updates a concept statistic vector additively with exponential decay for
+    drift. Concept boundaries are tracked by a coalescence test: two concepts merge when the KL
+    divergence between their predictive distributions falls under threshold, and a concept
+    splits when internal predictive divergence rises. Acquisition is statistic updates plus
+    discrete merge and split events.
+  [representation]: Per concept: natural parameter vector derived from statistics via the canonical link, plus count
+       and decay state; no raw data retained anywhere.
+  [adaptation]:
+    Only statistic vectors and concept-set membership change; predictions come from the closed-
+    form map to natural parameters; merges and splits are discrete events.
+  [retention]:
+    Statistics are compact, additive, and mergeable across shards, so knowledge can be summed
+    rather than retrained, and delayed updates preserve correctness.
+  [generalization]:
+    Generalization is the exponential-family predictive distribution over unseen points;
+    composition of knowledge is algebra on statistics: weighted sums for mixtures and conjugate
+    products for sequential evidence.
+  [mathematical_sketch]:
+    T_{t+1} = ρ·T_t + T(x_t); η_t = A^{-1}(T_t/n_t); p(x|η_t) = h(x)·exp(η_t^T·T(x) − A(η_t));
+    merge a,b iff KL(p_a, p_b) < δ.
+  [training_process]:
+    A single streaming pass updates statistics; periodic maintenance runs coalescence merges and
+    drift splits; nothing else trains, ever.
+  [inference_process]:
+    Compute natural parameters from statistics and evaluate the closed-form predictive
+    distribution or its moments.
+  [computational_hypothesis]:
+    Update O(d) per example; merge test O(d²) pairwise; inference O(d); zero gradient
+    computation.
+  [memory_hypothesis]:
+    persistent: statistics O(m·d); temporary: decay buffers O(d).
+  [closest_prior_art]: Exponential-family conjugate updating (classical Bayesian statistics, DeGroot, 1970 family)
+       [citation confidence: high]; Streaming variational Bayes (Broderick et al., 2013)
+       [citation confidence: medium]
+  [potential_distinction]:
+    Conjugate updating is classical but embedded inside inference engines; here the statistic
+    vector is promoted to the knowledge object itself, with merge and split algebra as the only
+    structural learning and no likelihood optimization anywhere.
+  [failure_modes]:
+    Real data rarely matches the chosen exponential family, giving miscalibrated predictions;
+    the decay rate conflates drift with noise; coalescence merges distinct concepts whose
+    statistics coincide.
+  [cheapest_falsification_test]:
+    On a synthetic mixture with known sufficient statistics, verify online merge and split
+    recover the true concept count within one across seeds and predictive KL below a fitted
+    baseline; failure indicates the statistic store cannot support concepts.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Bullet (k) idea one: which statistics (exponential-family T) and how they compose (sums,
+       conjugate products, KL merge tests).
+====================================================================================================
+IDX 100 | IDEA-0100 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-22
+  [name]: Stability-Driven Gradient-Free Tree Growth
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["tree-induction", "non-gradient", "stability"]
+  [core_insight]:
+    Decision trees grow without gradients under a temporal stability rule: a split commits only
+    when its child rules stay valid across resampled drift windows, so tree structure tracks the
+    durability of knowledge rather than one-shot impurity gain.
+  [assumption_challenged]: Challenges gradient-free tree induction's fixed impurity criteria by making the split signal
+       itself time-indexed knowledge stability.
+  [knowledge_acquisition]:
+    Each leaf maintains a drift-adjusted improvement curve from online count statistics. When
+    improvement stalls, candidate splits are scored by predicted post-split stability across
+    resampled windows, and the most stable split commits with provenance. Sibling merges run
+    under the same test, implementing principled forgetting. The whole protocol is count-based.
+  [representation]: Tree with leaf-level sufficient statistics (counts, running improvement curves) and split
+       provenance records naming the window that justified each split.
+  [adaptation]:
+    Discrete split and merge events; leaf statistics update online; provenance enables
+    retraction when a later window falsifies a split stability claim.
+  [retention]:
+    Structure plus counts are the whole store; counts are mergeable for distributed retention;
+    merges of siblings under the stability test give reversible forgetting.
+  [generalization]:
+    Novel inputs follow stable committed splits; because splits were chosen for durability under
+    resampling rather than train-set gain, they resist overfitting to transient correlations.
+  [mathematical_sketch]:
+    Split leaf L iff max_c S(c) > τ, S(c) = min_w gain(c, w) − λ·Var_w[gain(c, w)]; merge
+    siblings iff S(merged) ≥ S(children).
+  [training_process]:
+    Online: update leaf counts; detect stall; rank candidate predicates by stability score;
+    commit the best split with provenance; periodically run sibling merge passes.
+  [inference_process]:
+    Traverse tree predicates; leaf output distributions come from stored counts.
+  [computational_hypothesis]:
+    Update O(depth) per example; stall evaluation amortized O(1); split scoring
+    O(|candidates|·window); no gradients.
+  [memory_hypothesis]:
+    persistent: tree O(|leaves|·d) counts plus provenance O(|splits|); temporary: candidate
+    buffers.
+  [closest_prior_art]: C4.5 (Quinlan, 1993) [citation confidence: high]; Extremely randomized trees (Geurts, Ernst &
+       Wehenkel, 2006) [citation confidence: high]
+  [potential_distinction]:
+    Classical trees split by one-shot impurity gain; the novelty is a temporal stability
+    criterion with provenance-based retraction and sibling merging, making tree growth itself a
+    model of knowledge durability.
+  [failure_modes]:
+    Stability estimates from few windows are noisy and commit unstable splits; trees grow large
+    under drifting distributions; candidate predicate families bound what structure is
+    expressible.
+  [cheapest_falsification_test]:
+    On synthetic data with planted transient features, verify stability-driven splits avoid
+    transient features that impurity-gain splits select, achieving higher held-out accuracy at
+    equal leaf count; no difference falsifies the criterion.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Gradient-free tree induction bullet (l) marked; novelty is the stability commit rule, not tree
+       usage.
+====================================================================================================
+IDX 101 | IDEA-0101 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-23
+  [name]: Ablation-Audited Transform Tree Growth
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["tree-induction", "ablation-audit", "parametric-nodes"]
+  [core_insight]:
+    Internal tree nodes are parameterized transforms committed through ablation audits: a
+    transform is kept only when removing it provably degrades held-out behavior, giving every
+    node a falsification-style certificate instead of a training-gain score.
+  [assumption_challenged]: Challenges the assumption that tree nodes must be interpretable axis tests and that gradient-
+       free induction cannot select parametric transforms.
+  [knowledge_acquisition]:
+    At each stalled leaf, K candidate parametric transforms are sampled and provisionally
+    installed. Each is audited by comparing behavior against ablated surrogates on held-out
+    probes; transforms whose ablation degrades probes beyond tolerance commit with their audit
+    record. All selection is count and ablation based; no gradients are computed.
+  [representation]: Tree with parametric nodes storing transform parameters plus audit certificates; leaves store
+       count-based output distributions.
+  [adaptation]:
+    Discrete commits; leaf statistics update online; audit certificates permit later re-audits
+    as data shifts, enabling targeted retraction.
+  [retention]:
+    Committed nodes stay frozen with certificates; retraction happens through re-audit; nodes
+    are locally justified so interference between them is structurally limited.
+  [generalization]:
+    Parametric nodes extrapolate within their own support since each transform generalizes along
+    its internal coordinates; audit-passed nodes collectively cover novel inputs with explicit
+    justification.
+  [mathematical_sketch]:
+    Commit T_i iff E_probe[ℓ(ablate(T_i))] − E_probe[ℓ(T_i)] > ε; leaf output p(y|L) =
+    N_L(y)/N_L.
+  [training_process]:
+    Grow: stall detection, candidate sampling, provisional install, ablation audit, commit or
+    reject; refit leaf distributions; periodically re-audit a random sample of nodes.
+  [inference_process]:
+    Traverse using parametric transforms; leaf distributions produce answers.
+  [computational_hypothesis]:
+    Audit O(K·n_probe·d²) per commit; traversal O(depth·d²); no backpropagation.
+  [memory_hypothesis]:
+    persistent: nodes plus certificates O(|N|·d²); temporary: probe buffers.
+  [closest_prior_art]: OC1 randomized induction of oblique decision trees (Murthy, Kasif & Salzberg, 1994) [citation
+       confidence: medium]; Random forests (Breiman, 2001) [citation confidence: high]
+  [potential_distinction]:
+    Oblique and forest methods fit node tests by training gain; here nodes are parametric
+    transforms validated by ablation audit certificates, a falsification-style commit rule
+    absent from the tree literature.
+  [failure_modes]:
+    Ablation tests are expensive and limit growth rate; mis-tuned audit tolerances commit junk
+    or reject good transforms; parametric nodes reduce interpretability and may overfit the
+    probes.
+  [cheapest_falsification_test]:
+    On data whose true boundary is a known linear ridge, verify audit-committed oblique nodes
+    align with the ridge (angle error under 10 degrees) more often across seeds than impurity-
+    selected oblique nodes; otherwise audits add nothing.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Second tree idea for bullet (l); distinct from TEAM02B-22 by parametric nodes and audit-based
+       commits.
+====================================================================================================
+IDX 102 | IDEA-0102 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-24
+  [name]: Contract-Bidding Specialist Population
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["mixture-of-experts", "market-mechanism", "mutation"]
+  [core_insight]:
+    Specialists form a market: each example is an open call, specialists bid binding contracts
+    of promised error at a compute price, losers must mutate, and routing emerges from fulfilled
+    contracts rather than any learned gating network.
+  [assumption_challenged]: Replaces learned gating networks with a binding contract market where routing is an economic
+       equilibrium and specialization pressure comes from contract enforcement.
+  [knowledge_acquisition]:
+    A new input type triggers calls; specialists bid based on their contract records; the winner
+    is bound to its promised error and outcomes update its book. Chronic failures force contract
+    revision or specialist mutation through split or retire. Over time the population contract
+    book is the acquired knowledge about who knows what.
+  [representation]: Population of specialists with cover-set descriptors and contract books (promised versus
+       delivered error histories); no central gate parameters exist.
+  [adaptation]:
+    Contract books update from outcomes; specialists mutate when contracts chronically fail;
+    market rules stay fixed; population composition changes discretely.
+  [retention]:
+    Contract books are small tabular histories; retiring a specialist archives its book so
+    future calls avoid repeating failed contracts; population-level retention outlives any
+    individual.
+  [generalization]:
+    Novel inputs route to specialists whose cover descriptors best match; unmatched inputs
+    trigger open bidding with an exploration bonus, growing the population only where contracts
+    persistently fail.
+  [mathematical_sketch]:
+    winner = argmax_i [−price_i − λ·expected_fail_i]; enforce: if err > promised_i then revise
+    contract_i by −α or split(specialist_i).
+  [training_process]:
+    Stream calls; run auctions; update books from outcomes; periodic mutation pass splits
+    chronic losers and merges redundant winners; no gradients anywhere.
+  [inference_process]:
+    Run a cheap auction, execute the winner, and deliver the answer with contract-backed
+    confidence.
+  [computational_hypothesis]:
+    Auction O(P log P); specialist execution O(specialist_cost); mutation amortized O(P); no
+    backpropagation.
+  [memory_hypothesis]:
+    persistent: specialists plus books O(P·(c + h)); temporary: auction state.
+  [closest_prior_art]: Hierarchical mixtures of experts (Jacobs, Jordan, Nowlan & Hinton, 1991) [citation confidence:
+       high]; Sparsely-gated mixture of experts (Shazeer et al., 2017) [citation confidence:
+       high]
+  [potential_distinction]:
+    MoE gates are trained scoring networks; here there is no gate at all — routing is an auction
+    over binding promises and learning pressure is contract enforcement plus mutation, a
+    fundamentally different interaction per bullet (m).
+  [failure_modes]:
+    Bidding collapses into a dominant specialist starving diversity; binding promises
+    incentivize sandbagging with deliberately low commitments; mutation churn destabilizes the
+    population.
+  [cheapest_falsification_test]:
+    On a synthetic mixture of five generative processes, verify the market self-organizes to at
+    least four viable specialists whose delivered error tracks promises within 20 percent;
+    monoculture or systematic sandbagging falsifies the mechanism.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Mixture-of-experts explicitly marked; novelty is the contract-auction interaction, not a gating
+       variant.
+====================================================================================================
+IDX 103 | IDEA-0103 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-27
+  [name]: Pairwise Same-ness Quotient Learning
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["equivalence-relation", "quotient", "metric-learning"]
+  [core_insight]:
+    Concept acquisition is learning an equivalence relation: same/different feedback shapes a
+    pairwise relation model, blocks are maintained under a consistency budget, and prediction
+    happens only on quotient classes — concepts are equivalence blocks, not prototypes.
+  [assumption_challenged]: Challenges the assumption that concepts are prototypes in feature space; here a concept is
+       literally a block of an induced equivalence relation.
+  [knowledge_acquisition]:
+    Pairwise same/different evidence from task feedback updates a learned relation model over
+    situation pairs. Blocks are maintained by incremental union-find under a consistency budget
+    that penalizes near-transitivity violations. New evidence refines block boundaries or splits
+    blocks when internal disagreement crosses threshold; acquisition is fully relational block
+    maintenance.
+  [representation]: Partition structure over encountered situations (union-find blocks with merge histories) plus a
+       pairwise relation model for unencountered pairs; per-block exemplar anchors.
+  [adaptation]:
+    Block merges and splits change discretely; the relation model updates from feedback; no per-
+    concept parameters exist.
+  [retention]:
+    Blocks with exemplar anchors are compact; merge histories allow undo; quotient-level
+    knowledge survives exemplar pruning because only anchors and the relation model persist.
+  [generalization]:
+    A novel situation joins the quotient through anchor tests with the relation model;
+    predictions transfer at class level, so whatever is known of a block applies to every
+    member, past or future.
+  [mathematical_sketch]:
+    same(s,s') = 1[k(s,s') > θ]; merge(A,B) iff mean_{a∈A,b∈B} k(a,b) > θ and
+    consistency_penalty < δ; predict f([s]) = g(block stats).
+  [training_process]:
+    Stream pairs with feedback; update the relation model by pairwise count-based updates;
+    maintain the partition under the consistency budget; prune exemplars keeping anchors.
+  [inference_process]:
+    Find the block via anchors; return block-level statistics or the class label resolved by the
+    relation model.
+  [computational_hypothesis]:
+    Pair update O(d); anchor search O(m·d) or O(log m) indexed; block maintenance O(α(m))
+    amortized; no gradient descent over task data.
+  [memory_hypothesis]:
+    persistent: anchors O(m·d) plus relation model O(d²) worst case; temporary: union-find state
+    O(m).
+  [closest_prior_art]: Siamese networks (Bromley et al., 1993) [citation confidence: high]; Learning an invariant
+       mapping with contrastive loss (Chopra, Hadsell & LeCun, 2005) [citation confidence: high]
+  [potential_distinction]:
+    Metric learning tunes embeddings for downstream tasks; here the equivalence partition itself
+    is the knowledge store, prediction is defined only on quotient classes, and consistency-
+    budgeted block dynamics is the acquisition rule.
+  [failure_modes]:
+    Noisy same/different feedback fragments or wrongly merges blocks; enforcing near-
+    transitivity is expensive and approximate at scale; quotient-level prediction discards
+    information some tasks need.
+  [cheapest_falsification_test]:
+    On synthetic data with seven ground-truth equivalence classes and 5 percent label noise,
+    verify the partition recovers at least six classes with purity above 0.9 and that quotient-
+    level prediction beats a per-example baseline on novel members; otherwise quotient learning
+    fails.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Bullet (p) idea one: acquire concepts by learning which things are the same, via pairwise
+       relation and blocks.
+====================================================================================================
+IDX 104 | IDEA-0104 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[{"flag": "RD_CONFIRMED", "note": "online behavioral-equivalence quotienting of a transition model as the learning event (REVIEW-A cluster 1)"}, {"flag": "BEHAVIORAL_EQUIVALENCE_FAMILY", "note": "bisimulation/coalgebra/epsilon-machine family - at most 3 distinct mechanisms at mechanism granularity (REVIEW-A cluster 40)"}]
+  [prov_id]: TEAM02B-28
+  [name]: Bisimulation-Quotient Dynamics Knowledge
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["bisimulation", "partition-refinement", "dynamics"]
+  [core_insight]:
+    Concepts are bisimulation quotients of experienced dynamics: states are the same when no
+    learned continuation distinguishes them; partition refinement runs to a fixed point and the
+    resulting quotient automaton is the knowledge store.
+  [assumption_challenged]: Challenges example-similarity notions of sameness with a behavioral fixed-point definition:
+       sameness is indistinguishability under all learned continuations.
+  [knowledge_acquisition]:
+    From transition observations, partition refinement iteratively splits blocks whenever a
+    state next-block distribution diverges from its block centroid beyond tolerance. When
+    refinement stabilizes, merges may occur if tolerance budgets permit. The stable coarsest
+    partition commits as the concept set; acquisition is a fixed-point computation on transition
+    counts, never gradient descent.
+  [representation]: Quotient transition system: blocks as states, block-to-block probability vectors as edges; per-
+       state signatures for alarm checks; alarms trigger local re-refinement.
+  [adaptation]:
+    Discrete refinement and merging; count vectors update online; only blocks implicated by
+    alarms recompute, so most structure persists untouched.
+  [retention]:
+    The quotient is small relative to raw history; retention means maintaining blocks and edge
+    counts; old blocks persist unless evidence splits them.
+  [generalization]:
+    New observations map to a block and their future is predicted by block dynamics; behavioral
+    indistinguishability guarantees predictions consistent with every way the concept has
+    behaved so far.
+  [mathematical_sketch]:
+    split B iff max_{s∈B} TV(P(s,·), P̄_B(·)) > ε; iterate π_{t+1} = refine(π_t) to fixed point;
+    predict P̂([s],·) = P̄_B(·).
+  [training_process]:
+    Stream transitions; update counts; run refinement sweeps when divergence alarms fire; commit
+    quotient snapshots for downstream use.
+  [inference_process]:
+    Map the current state to its block; roll out block-level dynamics or answer block-level
+    queries.
+  [computational_hypothesis]:
+    Count update O(1); refinement sweep O(|S|·d·|blocks|) worst case, localized in practice;
+    inference O(depth·|blocks|).
+  [memory_hypothesis]:
+    persistent: block edges O(|blocks|²) worst case, typically sparse; temporary: refinement
+    worklists.
+  [closest_prior_art]: Metrics for finite Markov processes, bisimulation metrics (Ferns, Panangaden & Precup, 2004)
+       [citation confidence: medium]; Optimal state-space lumping of Markov chains (Derisavi,
+       Hermanns & Sanders, 2003) [citation confidence: medium]
+  [potential_distinction]:
+    Bisimulation metrics and lumping analyze given models; here the quotient is learned online
+    from raw interaction as the knowledge store, with tolerance-budgeted refinement as the
+    acquisition protocol.
+  [failure_modes]:
+    Tolerance choice conflates real distinctions with noise and collapses concepts; refinement
+    sweeps are quadratic in state count without locality tricks; non-Markovian environments
+    break the fixed-point assumption.
+  [cheapest_falsification_test]:
+    In a gridworld with two visually distinct but behaviorally identical corridors plus a decoy
+    pair with identical visuals but different transitions, verify refinement merges the first
+    pair and splits the second; the wrong direction falsifies behavioral sameness.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Bullet (p) idea two: structural behavioral fixed point; distinct from TEAM02B-27 pairwise
+       relational same-ness.
+====================================================================================================
+IDX 105 | IDEA-0105 | source=registry | domain=2 Fundamentally different learning mechanisms | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM02B-29
+  [name]: Intervention-Budgeted Causal Substrate
+  [idea_type]: A
+  [primary_category]: 2
+  [secondary_tags]: ["causal-discovery", "intervention-design", "value-of-information"]
+  [core_insight]:
+    Knowledge is a causal graph posterior plus an intervention budget: acquisition is cost-
+    normalized value-of-information selection over interventions whose outcomes buy posterior
+    updates, making experiment design the learning mechanism itself.
+  [assumption_challenged]: Replaces passive observational learning with acquisition driven by the system own interventions
+       under a budget.
+  [knowledge_acquisition]:
+    Maintain a weighted sample posterior over causal graph structures. Score candidate
+    interventions by expected entropy drop of the graph posterior per unit cost, execute the
+    affordable best one, and update the posterior with Bayesian structure learning on the
+    outcome. The cycle of posterior update, value-of-information ranking, and budgeted execution
+    is the entire acquisition mechanism.
+  [representation]: Graph posterior as a sparse weighted DAG sample; intervention log with costs and outcomes as
+       provenance; no descent-fit likelihood parameters.
+  [adaptation]:
+    Posterior weights and support change per intervention; the intervention policy updates as
+    value-of-information estimates refresh; structure support changes discretely.
+  [retention]:
+    DAG samples are compact; the intervention log is the provenance of every edge belief, making
+    retention auditable and replayable for review.
+  [generalization]:
+    Interventions probe mechanisms rather than correlations, so predictions under novel
+    manipulative policies transfer correctly through do-operator semantics — the core advantage
+    of a causal substrate.
+  [mathematical_sketch]:
+    VOI(i) = H(G) − E_{out_i}H(G | out_i); execute i* = argmax_i VOI(i)/cost(i); w_{t+1}(G) ∝
+    w_t(G)·P(out_i | G, do(i)).
+  [training_process]:
+    Loop: refresh posterior; compute the value-of-information table; execute the top affordable
+    intervention; update; periodically prune low-weight graphs.
+  [inference_process]:
+    Answer queries by weighted inference over the DAG sample; interventional queries use do-
+    semantics graph surgery.
+  [computational_hypothesis]:
+    VOI estimation O(|I|·|samples|·d); posterior update O(|samples|·d); inference O(|samples|·d)
+    per query; no backpropagation.
+  [memory_hypothesis]:
+    persistent: DAG sample O(|S|·edges) plus intervention log O(|I|); temporary: value-of-
+    information tables.
+  [closest_prior_art]: Optimal intervention selection in causal discovery (Eberhardt, Glymour & Scheines, 2005)
+       [citation confidence: medium]; Causal discovery from mixed experimental and observational
+       data (Cooper & Yoo, 1999) [citation confidence: medium]
+  [potential_distinction]:
+    Active causal discovery optimizes graph recovery as the goal; the reframing makes the
+    intervention budget the learning currency and the graph posterior the entire knowledge
+    store, with cost-normalized value-of-information as the acquisition rule.
+  [failure_modes]:
+    Value-of-information estimates under a bad posterior waste budget on uninformative
+    interventions; some mechanisms are unprobeable within cost constraints leaving permanent
+    uncertainty; destructive interventions can close parts of the environment.
+  [cheapest_falsification_test]:
+    On a synthetic eight-node structural equation model, compare budget-matched passive versus
+    intervention-driven acquisition; if the interventional posterior does not reach clearly
+    better accuracy on interventional queries (not just observational), the budget mechanism is
+    decorative.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Causal-discovery bullet (q) marked; novelty is budget-as-learning-pressure on the graph
+       posterior substrate.

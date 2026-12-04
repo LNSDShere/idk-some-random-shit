@@ -1,0 +1,1059 @@
+====================================================================================================
+IDX 31 | IDEA-0031 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-16
+  [name]: Cross-Clock Target Interpolation
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "time-credit", "temporal-hierarchy", "no-bptt"]
+  [core_insight]:
+    Slow-clock units (long integration timescales) emit sparse targets that fast-clock units
+    consume through learned reliability-weighted interpolation between slow events, so temporal
+    hierarchy becomes an explicit credit architecture: slow units teach fast units, and each
+    level trains on its own local objective.
+  [assumption_challenged]: It questions the assumption that fast and slow representations must be learned jointly by one
+       shared gradient; they can be coupled by a learned, measured-reliability target channel.
+  [knowledge_acquisition]:
+    Each fast unit receives interpolated targets built from the last few slow-unit emissions,
+    with interpolation weights alpha_m updated by the measured improvement of fast-unit local
+    loss after consuming each slow teacher (an EMA reliability). Slow units themselves train on
+    their own slow local objective (predicting their next slow state), so both clocks acquire
+    knowledge locally in time.
+  [representation]: Persistent: slow and fast unit populations with their own timescales, plus per-teacher
+       reliability EMAs; transient: emitted targets and interpolants between slow events.
+  [adaptation]:
+    Fast weights update by deltas toward interpolated targets; slow weights update by their
+    local prediction losses; reliability weights adapt by consumption outcomes; no gradients
+    cross the clock boundary.
+  [retention]:
+    Slow units retain long-horizon temporal structure by construction (large integration
+    window); reliability weights persist, keeping the teaching channel stable across tasks.
+  [generalization]:
+    Slow units abstract temporal regularities, so their targets transfer to novel fast-scale
+    situations; when a slow teacher becomes unreliable in a new context, its interpolation
+    weight decays automatically, and other teachers fill in.
+  [mathematical_sketch]:
+    T_fast(t) = sum_m alpha_m(t) * s_m(t_m^recent); alpha_m <- softmax(EMA delta L_fast |
+    teacher m); L_slow = ||s(t+tau_s) - s(t) - f_slow(s,t)||^2
+  [training_process]:
+    Run both clocks simultaneously; slow units emit targets at their own sparse rate; fast units
+    train continuously on interpolated targets and next-step local losses; reliabilities update
+    from measured fast-loss deltas after each consumption window.
+  [inference_process]:
+    Standard streaming inference with both clocks running; teaching machinery fades when loss is
+    low.
+  [computational_hypothesis]:
+    Per fast timestep: O(d_f * n_slow) interpolation plus local deltas; per slow event: O(d_s)
+    local update; no backward pass, no activation storage beyond each clock's window.
+  [memory_hypothesis]:
+    Persistent: both clock weights plus reliability EMAs O(n_slow); temporary: recent slow
+    emissions O(n_slow * window).
+  [closest_prior_art]: Slow feature analysis (Wiskott and Sejnowski, 2002) [citation confidence: high]; hierarchy of
+       timescales in cortical models (Kiebel, Daunizeau and Friston, 2008) [citation confidence:
+       medium]; options framework (Sutton, Precup and Singh, 1999) [citation confidence: medium]
+  [potential_distinction]:
+    SFA extracts slow features but is not a teaching mechanism and options define temporal
+    abstraction for control, not credit; here slow units are literally local teachers whose
+    targets are fused by learned reliability, a concrete cross-clock credit rule I have not seen
+    specified.
+  [failure_modes]:
+    Slow teachers may be wrong before they are competent, poisoning fast units early (mitigant:
+    reliability gating); timescale gaps too large leave fast units under-supervised between
+    events; reliability estimation noise causes teacher thrashing.
+  [cheapest_falsification_test]:
+    Synthetic two-timescale sequence (fast pattern embedded in slow trend): train fast units
+    with and without slow-teacher interpolation; observable: fast-unit prediction loss on trend-
+    dependent segments and reliability weight trajectories.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Temporal-hierarchy bullet covered by this single strong idea; curriculum-slow-to-fast variant
+       absorbed into the reliability mechanism rather than listed separately.
+====================================================================================================
+IDX 32 | IDEA-0032 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[{"flag": "BORDERLINE_PAIR", "note": "outcome-supervised learned credit gates (cluster 13)"}]
+  [prov_id]: TEAM01B-17
+  [name]: Order-Statistics Credit Oracle
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "meta-credit", "auxiliary-network", "rank-statistics"]
+  [core_insight]:
+    A tiny auxiliary oracle network learns to assign per-connection credit gates using only
+    cheap observable order statistics (rank correlations between activations and local error
+    proxies, sign patterns, quantiles), never raw gradients or magnitudes, and is trained by
+    comparing gated versus ungated measured local-loss changes.
+  [assumption_challenged]: It questions the assumption that credit estimation needs the magnitude of derivatives; ordering
+       information alone may carry most of the assignable signal.
+  [knowledge_acquisition]:
+    For each connection group, the system computes ~20 scalar statistics (Spearman correlation
+    of activation with error-proxy EMA, sign agreement rate, quantile ratios). The oracle maps
+    these to gates in [0,1]. Periodically, the system runs a paired trial (gated update versus
+    uniform update on twin probe slices), measures local-loss deltas, and trains the oracle
+    toward gates that win; learning thus accumulates in the oracle across the network's
+    lifetime.
+  [representation]: Persistent: oracle parameters (shared, tiny) plus per-group statistic EMAs; transient: statistic
+       vectors per round.
+  [adaptation]:
+    Main weights update as gated local deltas; oracle updates by the paired-trial outcomes;
+    statistics are EMAs that adapt continuously; no global gradient or backprop anywhere in the
+    loop.
+  [retention]:
+    The oracle persists as a cross-task, cross-layer credit model; once trained, its gates apply
+    immediately to new layers and tasks with only statistic recalibration.
+  [generalization]:
+    Because inputs are scale-free rank statistics, gates transfer across layers, widths, and
+    data regimes where raw magnitudes would not; oracle failures are detectable as losing paired
+    trials, triggering recalibration.
+  [mathematical_sketch]:
+    g_ij = sigma(oracle(rank_stats_{ij})); W_ij <- W_ij - eta g_ij * delta_ij^local; theta_o <-
+    theta_o + beta * (L_uniform^probe - L_gated^probe) * d g/d theta_o
+  [training_process]:
+    Alternate: compute statistics, apply gated updates for a window, run paired probe trials
+    versus uniform gating, update oracle from win/loss margins; repeat; main training proceeds
+    continuously under oracle gating.
+  [inference_process]:
+    Plain forward pass; oracle and statistics exist only during training.
+  [computational_hypothesis]:
+    Per batch: O(edges) statistic computation (EMAs, no extra passes) plus tiny oracle
+    evaluation; paired trials add two local probe evaluations per oracle update round; no
+    backward pass.
+  [memory_hypothesis]:
+    Persistent: oracle O(10^3 params) plus per-group statistic EMAs O(groups*20); temporary:
+    statistic vectors.
+  [closest_prior_art]: Learning to learn by gradient descent by gradient descent (Andrychowicz et al., 2016) [citation
+       confidence: high]; synthetic gradients (Jaderberg et al., 2017) [citation confidence:
+       high]
+  [potential_distinction]:
+    Learned optimizers consume gradients and coordinate magnitudes; synthetic gradients predict
+    backward signals. Here the oracle sees only rank/sign statistics and outputs plasticity
+    gates, and its supervision is measured outcome differences, not differentiable meta-losses.
+  [failure_modes]:
+    Rank statistics may be insufficient (magnitude genuinely matters for step sizing, so gates
+    alone may be too coarse); paired trials are noisy and expensive at scale; oracle may
+    collapse to a constant gate, reducing to uniform local learning.
+  [cheapest_falsification_test]:
+    3-layer MLP: oracle gates from rank statistics versus uniform gates versus oracle given full
+    local gradients (upper reference); observable: loss curves and whether rank-only gates beat
+    uniform.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Meta-credit bullet; deliberately magnitude-free per the ordering-information spark in the spec.
+       Synthetic-gradient proximity marked; here nothing predicts gradients, only gates updates.
+====================================================================================================
+IDX 33 | IDEA-0033 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-18
+  [name]: Committee-of-Paths Layer Targets
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "depth-credit", "internal-ensemble", "distillation-targets"]
+  [core_insight]:
+    Each layer receives its training target from a weighted committee of stochastic computation
+    paths: K randomly truncated sub-paths from that layer to output heads vote, vote weights are
+    path-reliability EMAs, and the layer chases the vote rather than any single signal or full
+    backprop.
+  [assumption_challenged]: It questions the assumption that a layer's target should come from the full fixed downstream
+       network; a reliability-weighted committee of cheap partial paths may be a better and much
+       cheaper teacher.
+  [knowledge_acquisition]:
+    During training, K short paths (a few layers plus local heads) are sampled per batch from
+    each layer's position. Each path produces a prediction; the reliability-weighted vote forms
+    the layer's target. Path reliabilities update from measured agreement between each path's
+    vote and the eventual consolidated outcome on held-out probes, so the network learns which
+    of its own partial views to trust.
+  [representation]: Persistent: per-path reliability EMAs and local head weights; transient: sampled paths and
+       votes. The committee structure itself is metadata that persists.
+  [adaptation]:
+    Layer weights update by local deltas toward committee targets; head weights update by their
+    own local losses; reliabilities update by probe-measured vote accuracy; all updates are
+    local, none require transporting gradients through the full network.
+  [retention]:
+    Reliability tables and heads persist; committee composition can be refreshed without
+    retraining layers, so the credit channel survives architectural changes.
+  [generalization]:
+    Votes aggregate multiple partial views, damping any single path's idiosyncrasies; on novel
+    inputs, unreliable paths down-weight automatically, and the committee still delivers targets
+    from remaining views.
+  [mathematical_sketch]:
+    T_k = sum_{p=1..K} w_p * head_p(f_{k+1..k+m_p}(y_k)); w_p <- EMA accuracy_p(probe); W_k <-
+    W_k - eta (y_k - T_k) h_k^T
+  [training_process]:
+    Per batch: sample K paths per layer, compute votes, apply layer-local updates toward votes,
+    train heads locally, refresh reliabilities from probe agreement every N batches; full-
+    network consistency checked periodically on probes only.
+  [inference_process]:
+    Full forward pass (or the best single path for cheap inference); committee machinery is
+    training-only.
+  [computational_hypothesis]:
+    Per batch: K short path evaluations per layer, total O(K * avg_path_len * batch * d), far
+    below full-network backward cost; updates local; no backward pass.
+  [memory_hypothesis]:
+    Persistent: K head weight sets plus reliability table O(K*d_out) per layer; temporary: path
+    activations O(batch * path_len * d).
+  [closest_prior_art]: Deeply-supervised networks (Lee et al., 2015) [citation confidence: high]; BranchyNet early
+       exits (Teerapittayanon et al., 2016) [citation confidence: medium]
+  [potential_distinction]:
+    DSN attaches independent auxiliary losses and BranchyNet fixed early exits; here partial
+    paths form a reliability-weighted voting committee whose vote is the target itself, an
+    ensemble-of-paths interaction rather than parallel independent losses.
+  [failure_modes]:
+    Truncated paths may never see hard late-layer phenomena and produce systematically easy
+    targets; reliability EMAs can lock onto early-competent paths; vote averaging can blur
+    targets when paths disagree sharply on class structure.
+  [cheapest_falsification_test]:
+    6-layer MLP on CIFAR-like features: committee targets (K=4) versus single final-layer-only
+    local target; observable: layer-wise local loss and final test accuracy at equal compute.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Covers sub-theme (j) layerwise distillation from internal ensemble; voting-with-reliability is
+       the claimed interaction.
+====================================================================================================
+IDX 34 | IDEA-0034 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-19
+  [name]: Prefix-Ensemble Boosting Across Depth
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "depth-credit", "self-distillation", "boosting"]
+  [core_insight]:
+    A deep network is treated as a growing online-boosting ensemble of its own shallow prefixes:
+    each layer, via a tiny local head, must fit the residual of the mixture of all shallower
+    prefixes, so depth acquires knowledge sequentially through explicit residual-fitting targets
+    computed inside the network.
+  [assumption_challenged]: It questions the assumption that depth must be trained jointly as one function; depth can be an
+       additive sequence of residual-correcting stages whose targets the network computes from
+       its own prefix mixture.
+  [knowledge_acquisition]:
+    Prefix j (layers 1..j plus local head) predicts on every batch. The running mixture is a
+    weighted average with stage weights updated by measured prefix accuracy (boosting
+    bookkeeping). Layer k+1's local head is trained by a closed-form local solve to fit the
+    current mixture residual; its features are then encouraged (local delta) to be linearly
+    adequate for that residual.
+  [representation]: Persistent: per-prefix heads and stage weights; transient: mixture predictions and residuals. No
+       external teacher exists at any point.
+  [adaptation]:
+    Stage weights adapt by boosting-style error bookkeeping; heads solve locally; layer features
+    update by local deltas improving linear adequacy for residuals; no gradient crosses more
+    than one layer boundary.
+  [retention]:
+    Prefix heads persist as an explicit ensemble memory; even if deep layers are perturbed, the
+    prefix ensemble retains baseline competence, giving graceful degradation.
+  [generalization]:
+    Boosting residuals emphasize hard examples systematically, so added depth specializes to
+    what existing depth misses; the mixture generalizes better than any prefix by construction,
+    and new depth inherits that mixture as its starting teacher.
+  [mathematical_sketch]:
+    P_mix = sum_{j<=k} beta_j g_j(z_j) / sum beta_j; R_k = y - P_mix; beta_{k+1}, W_k^head <-
+    argmin_beta,theta ||R_k - theta g_{k+1}(z_{k+1})||^2 + lambda||beta||^2 (local ridge)
+  [training_process]:
+    Train prefixes shallow-first; freeze nothing permanently but step layers in order: recompute
+    mixture, fit residual head by local ridge, apply feature adequacy deltas, update stage
+    weights; iterate full passes like coordinate descent over depth.
+  [inference_process]:
+    Forward pass; output can be the final head or the full mixture (choose by probe accuracy).
+  [computational_hypothesis]:
+    Per pass: one forward pass plus K local ridge solves O(d_k^2 * batch); no backward pass;
+    cost grows linearly in depth like forward inference.
+  [memory_hypothesis]:
+    Persistent: K heads O(K*d_out) plus stage weights O(K); temporary: mixture and residual
+    buffers O(batch*d_out).
+  [closest_prior_art]: Self-distillation amplifies regularization (Mobahi, Farajtabar and Bartlett, 2020) [citation
+       confidence: medium]; Born-again networks (Furlanello et al., 2018) [citation confidence:
+       high]; BranchyNet (Teerapittayanon et al., 2016) [citation confidence: medium]
+  [potential_distinction]:
+    Self-distillation and born-again networks copy a teacher's soft outputs wholesale; here
+    shallower prefixes are not distilled but boosted: each new stage fits the mixture residual
+    with boosting weight bookkeeping, an interaction that treats depth as sequential residual
+    correction.
+  [failure_modes]:
+    Mixture residuals can overfit training quirks (classic boosting brittleness with noisy
+    labels); heads may collapse onto the strongest prefix; per-layer sequential stepping slows
+    wall-clock training versus joint methods.
+  [cheapest_falsification_test]:
+    8-layer MLP: prefix-boosting training versus standard joint training versus plain self-
+    distillation at equal compute; observable: test accuracy and per-prefix contribution weights
+    beta_j.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Self-distillation across depth explicitly marked as prior art per assignment; claimed new
+       interaction is boosting-style residual fitting with measured stage weights.
+====================================================================================================
+IDX 35 | IDEA-0035 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-21
+  [name]: Per-Unit Bandit Credit Gates
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "per-unit-bandit", "plasticity-gating", "local-reward"]
+  [core_insight]:
+    Unit-level credit is learned by direct intervention: each unit periodically proposes its own
+    micro-update, that proposal alone is applied on a tiny probe batch, and the measured local
+    loss decrease becomes a reward that trains a per-unit trust gate through bandit-style
+    posterior updates.
+  [assumption_challenged]: It questions the assumption that per-unit credit must come from chain-rule derivatives; isolated
+       cheap interventions can measure each unit's usefulness directly.
+  [knowledge_acquisition]:
+    Each unit i maintains a micro-update direction d_i computed from its own local error proxy.
+    On a small probe batch the layer measures baseline local loss and the loss with only unit
+    i's update applied; the difference is reward r_i. A Thompson-style posterior over unit
+    usefulness updates from r_i, and on the live batch weights move by deltas gated by sampled
+    g_i. Probe rounds rotate across units so measurement cost stays bounded.
+  [representation]: Per unit: a scalar posterior (mean and variance over usefulness), a reusable delta direction
+       d_i, and gate g_i. Probe activations are transient; nothing cross-layer is stored.
+  [adaptation]:
+    Weights change by gated local deltas w_ij <- w_ij - eta*g_i*d_ij; gate posteriors update
+    from measured rewards; delta directions recompute each round from local error proxies; no
+    gradients cross layers.
+  [retention]:
+    Gate posteriors and delta directions persist across batches and tasks, so a unit trusted on
+    an earlier task keeps its elevated prior until new evidence overturns it.
+  [generalization]:
+    Gates are functions of measured usefulness rather than input identity, so they transfer to
+    unseen inputs within a task family; consistently useful units stay trusted on novel data.
+  [mathematical_sketch]:
+    r_i = L_probe(W) - L_probe(W - eta*g_i*d_i*e_i^T); (mu_i, s_i^2) <-
+    bandit_posterior_update(mu_i, s_i^2, r_i); W_ij <- W_ij - eta*g_i*d_ij applied on the live
+    batch.
+  [training_process]:
+    Alternate cheap probe rounds (32 samples, k rotated units per round) with live gated
+    updates; posteriors re-fit each round; per-round probe cost is O(k*d), far below a full
+    network evaluation.
+  [inference_process]:
+    Standard forward pass; gates and posteriors act only during training, leaving inference cost
+    unchanged.
+  [computational_hypothesis]:
+    O(k*d) probe cost per layer per round plus O(d_in*d_out) gated delta; no backward pass
+    through the stack; inference unchanged.
+  [memory_hypothesis]:
+    Persistent: per-unit posterior scalars and delta buffers, O(n) per layer; temporary: probe
+    activations on a 32-sample batch.
+  [closest_prior_art]: Weight perturbation (Jabri & Flower, 1992) [citation confidence: medium]; node perturbation
+       (Fiete & Seung, 2006) [citation confidence: low]; multi-armed bandits with posterior
+       sampling [citation confidence: high, family-level].
+  [potential_distinction]:
+    Perturbation methods estimate a shared global-loss gradient from noisy simultaneous
+    perturbations; here each unit's own local delta is scored in isolation against a local loss,
+    and the learned artifact is a per-unit trust gate, not a gradient estimate.
+  [failure_modes]:
+    Weakly influential units get noisy rewards and may be wrongly frozen early (rich-get-richer
+    collapse); probe cost grows with units probed; correlated unit updates make isolated rewards
+    misleading when deltas overlap in the same subspace.
+  [cheapest_falsification_test]:
+    On a 3-layer MLP, rank units by learned gates and by direct ablation importance; if Spearman
+    correlation between the two rankings stays below 0.2, the intervention-based credit is not
+    tracking real unit usefulness.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Bandit vocabulary overlaps TEAM01B-01 (per-layer generator rewards) and TEAM01B-02 (probe-scored
+       whole targets); granularity and artifact differ: per-unit trust gates over unit-level
+       micro-updates. Flagged for reviewer attention.
+====================================================================================================
+IDX 36 | IDEA-0036 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[{"flag": "BORDERLINE_PAIR", "note": "per-layer stochastic search over weight deltas (cluster 33)"}]
+  [prov_id]: TEAM01B-22
+  [name]: Layer-Island Mutation Colonies
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "evolutionary", "per-layer-selection", "population-search"]
+  [core_insight]:
+    Each layer runs an isolated population of candidate weight deltas; survivors are chosen only
+    by a strictly local layer fitness, and champion deltas occasionally migrate sideways to seed
+    neighboring layers' mutation distributions, so depth credit emerges from differential
+    survival instead of differentiation.
+  [assumption_challenged]: It questions the assumption that parameter changes must be derived from a single global signal;
+       selection among locally evaluated mutations can pick useful updates without any signal
+       transport.
+  [knowledge_acquisition]:
+    Per layer, P candidate deltas are drawn from a low-rank mutation distribution; each is
+    scored on the layer's own target-chasing probe loss; truncation selection keeps elites, the
+    next generation mutates and crosses elites, and the champion is installed. Every few
+    generations the champion delta of layer k seeds the mutation mean of layer k+1 (migration),
+    the only cross-layer signal, gated by staleness so layers do not chase moving targets.
+  [representation]: Persistent per layer: a population of low-rank deltas, mutation mean and covariance, fitness
+       EMAs; transient: probe evaluations and install events.
+  [adaptation]:
+    Layer weights change only by installing champions; mutation distributions adapt by cross-
+    entropy updates on elite sets; nothing else in the network is touched during a layer's
+    generation.
+  [retention]:
+    Champions, mutation covariances and fitness histories persist across tasks, recording which
+    mutation regions helped each layer and biasing future exploration accordingly.
+  [generalization]:
+    Migration lets update patterns discovered under one layer's statistics be reused where
+    neighboring statistics match; fitness EMAs gate migration so harmful seeding is suppressed.
+  [mathematical_sketch]:
+    d_p ~ N(mu_k, Sigma_k) for p = 1 to P; champion c* = argmin_p L_local(W_k + d_p); W_k <- W_k
+    + c*; (mu_k, Sigma_k) <- CEM_update(mu_k, Sigma_k, elite set); mu_{k+1} <- mu_{k+1} +
+    beta*migrate(c*_k | staleness gate).
+  [training_process]:
+    Generations run asynchronously per layer between data passes; probes are tiny fixed subsets;
+    migration is throttled by a staleness threshold on the receiving layer's fitness trend.
+  [inference_process]:
+    Standard forward pass with installed champions; no evolutionary machinery at inference.
+  [computational_hypothesis]:
+    Per generation per layer: O(P*r*(d_in+d_out)) delta sampling plus O(P*b*d) probe evaluations
+    with P of 8 to 16 and small b; no backward pass.
+  [memory_hypothesis]:
+    Persistent: P low-rank deltas plus mutation statistics per layer; temporary: probe
+    activations.
+  [closest_prior_art]: Evolution strategies as scalable alternatives (Salimans et al., 2017) [citation confidence:
+       high]; CMA-ES (Hansen & Ostermeier, 2001) [citation confidence: high]; neuroevolution
+       review with local selection (Yao, 1999) [citation confidence: high].
+  [potential_distinction]:
+    Evolution strategies estimate one network-wide gradient from shared random seeds; here each
+    layer evolves its own population against a strictly local fitness and hands only champion
+    deltas sideways, never a gradient estimate.
+  [failure_modes]:
+    Local fitness can drift layers into mutually inconsistent solutions; population memory
+    multiplies weight cost; noisy small-probe selection can fix bad champions permanently.
+  [cheapest_falsification_test]:
+    Train a 4-layer MLP with island evolution using strictly local fitness versus the same
+    evaluation budget with end-to-end probe fitness; if the local-fitness variant converges to
+    consistently worse final local targets, local selection is falsified.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Near-duplicate risk with TEAM01B-20 (per-layer stochastic search): 20 makes single greedy swaps
+       accepted on end-to-end probe loss via a learned CEM proposal; this uses populations,
+       truncation selection on strictly local loss, and champion migration. Flagged for
+       reviewers.
+====================================================================================================
+IDX 37 | IDEA-0037 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-23
+  [name]: Cross-Layer Vote Disagreement Credit
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "voting", "plasticity-allocation", "local-heads"]
+  [core_insight]:
+    Every layer hosts a tiny probe head voting on the shared outcome; disagreement statistics
+    among neighboring layers' votes set plasticity allocation, amplifying layers whose votes
+    move toward probe-supported consensus and damping layers that trail or contradict both
+    neighbors, so credit allocation is decided by voting dynamics rather than propagated
+    targets.
+  [assumption_challenged]: It questions the assumption that credit must be carried by target vectors flowing through
+       inverses; agreement patterns among cheap local observers can rank which layers need to
+       learn.
+  [knowledge_acquisition]:
+    Layer k maps an activation summary through head h_k to outcome logits v_k. Each batch all
+    heads vote; neighbor agreement A_k aggregates pairwise vote distances; each layer's local
+    training loss is scaled by allocation alpha_k, which rises when that layer's vote shifts
+    toward probe-supported consensus and falls when it dissents without probe support. Heads
+    train on their own local losses; allocations train from measured consensus shifts on probe
+    labels.
+  [representation]: Persistent per layer: tiny probe head, vote-margin EMA, allocation scalar alpha_k; transient:
+       per-batch vote vectors and agreement scalars exchanged between neighbors.
+  [adaptation]:
+    Probe heads update by their own local losses; layer weights take ordinary local target-
+    chasing deltas with learning rate multiplied by alpha_k; allocation updates from probe-
+    measured consensus shifts; no targets or gradients cross layers, only scalar vote summaries.
+  [retention]:
+    Heads and allocations persist; a layer that repeatedly leads consensus keeps elevated
+    allocation on later tasks until evidence reverses it.
+  [generalization]:
+    On unseen inputs voting still measures which layers carry decisive information, so
+    allocation transfers as a property of representation informativeness rather than of stored
+    examples.
+  [mathematical_sketch]:
+    v_k = softmax(h_k(z_k)); A_k = 1 - mean_{j adjacent} ||v_k - v_j||_1 / 2; alpha_k <-
+    clip(alpha_k + eta_a*(probe_gain_k - lambda*dissent_k)); L_train,k = alpha_k * L_head,k.
+  [training_process]:
+    All heads vote each batch (cheap dot products); allocations recompute; layers take alpha-
+    weighted local steps; only scalar vote summaries and agreement values cross layer
+    boundaries.
+  [inference_process]:
+    Standard forward pass; heads and voting are training-only machinery.
+  [computational_hypothesis]:
+    Voting O(L*c) per batch (c classes); layer updates unchanged local delta cost; no backward
+    pass.
+  [memory_hypothesis]:
+    Persistent: heads plus allocation scalars, O(L*c); temporary: per-batch vote vectors.
+  [closest_prior_art]: Co-training (Blum & Mitchell, 1998) [citation confidence: high]; query-by-committee disagreement
+       (Seung, Opper & Sompolinsky, 1992) [citation confidence: medium]; committee machines
+       [citation confidence: high, family-level].
+  [potential_distinction]:
+    Co-training and query-by-committee use disagreement to label data or select models; here
+    disagreement among layer-local observers modulates per-layer plasticity allocation, and no
+    pseudo-labels are ever committed as training targets.
+  [failure_modes]:
+    Early in training all votes are noise, so allocations oscillate and waste compute; one
+    strong layer can dominate consensus and starve others of credit (credit monopoly); heads
+    overfitting local batches emit false leadership signals.
+  [cheapest_falsification_test]:
+    Freeze-degrade one layer of a 3-layer network; if its allocation alpha does not rise above
+    the healthy layers' alphas within a few thousand batches, disagreement is not detecting
+    representational lag and the mechanism fails.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Shares voting vocabulary with TEAM01B-18, but 18 constructs layer targets from truncated
+       forward-path committees; here no targets are constructed and votes only gate plasticity
+       allocation. Distinct mechanism, flagged.
+====================================================================================================
+IDX 38 | IDEA-0038 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-24
+  [name]: Load-Bearing Drift Anchors
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "cka-drift", "representational-stability", "local-objective"]
+  [core_insight]:
+    Each layer anchors its own representational similarity structure: an EMA Gram matrix over a
+    rolling probe set records which activation co-relations downstream blocks rely on, and the
+    local objective penalizes drift only in those load-bearing directions, leaving exploratory
+    directions free to move.
+  [assumption_challenged]: It questions the assumption that representational stability must be enforced end to end; a layer
+       can hold its own output geometry steady exactly where consumers depend on it and self-
+       organize elsewhere.
+  [knowledge_acquisition]:
+    Layer k maintains an anchored Gram matrix G over a fixed 64-sample probe set, updated as an
+    EMA. Occasionally, downstream reliance is estimated by measuring how downstream local losses
+    respond to masking each anchored principal direction. Learning minimizes a local CKA-style
+    misalignment between current and anchored kernels restricted to high-reliance directions,
+    plus the layer's usual usefulness loss; the anchor updates only when downstream probe losses
+    do not degrade, making it a one-sided ratchet.
+  [representation]: Persistent per layer: anchored Gram matrix (b^2 floats with b around 64), reliance vector over
+       anchored directions; transient: probe activations and masking trials.
+  [adaptation]:
+    Weights move by directional finite-difference steps on the alignment loss plus ordinary
+    local target-chasing deltas; anchors move only through accepted ratchet updates; reliance
+    re-estimation runs on a slow rotation schedule.
+  [retention]:
+    The anchored kernel is itself the retention device: representational relations survive
+    weight turnover because breaking them is locally penalized, while drift outside reliance
+    directions stays permitted for new tasks.
+  [generalization]:
+    Alignment is defined on similarity structure rather than raw values, so new inputs
+    preserving anchored relations are processed consistently; reliance weighting prevents
+    anchors from blocking beneficial reorganization.
+  [mathematical_sketch]:
+    G_k = EMA(K(z_t, z_s)); L_align = (1 - CKA(P_R(G_k), P_R(G_anchor)))^2; W_k <- W_k -
+    eta*FD_step(L_align, W_k); accept G_anchor <- rho*G_anchor + (1-rho)*G_k only if downstream
+    probe loss did not worsen.
+  [training_process]:
+    Alternate cheap kernel-probe rounds with local updates; masked-direction reliance trials run
+    on a slow rotation; anchor ratchet acceptance is checked against downstream probe losses
+    every batch.
+  [inference_process]:
+    Standard forward pass; anchors and reliance trials are training-only.
+  [computational_hypothesis]:
+    Per probe round O(b^2*d) kernel entries per layer plus O(d) directional differences; no
+    backward pass through the stack.
+  [memory_hypothesis]:
+    Persistent: anchored Gram plus reliance vector per layer (b^2 floats); temporary: probe
+    activations.
+  [closest_prior_art]: CKA representational similarity (Kornblith, Norouzi, Lee & Hinton, 2019) [citation confidence:
+       high]; similarity-preserving knowledge distillation (Tung & Mori, 2019) [citation
+       confidence: medium].
+  [potential_distinction]:
+    Prior CKA work measures or distills similarity between fixed models; here a layer's own EMA
+    kernel is a self-imposed, reliance-weighted anchor with one-sided ratchet acceptance,
+    enabling continual local learning without any teacher model.
+  [failure_modes]:
+    Miscalculated reliance ossifies anchors and blocks necessary change; tiny probe sets
+    misestimate similarity structure in high dimensions; directional finite-difference cost
+    grows with probed directions.
+  [cheapest_falsification_test]:
+    Fine-tune a trained 4-layer MLP on a new task with anchors on versus off at equal new-task
+    loss; if anchored runs do not retain more old-probe accuracy, the retention mechanism is
+    void.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: CKA marked as prior art per assignment. Kernel vocabulary is adjacent to TEAM01B-05 (error-
+       subspace messages between layers) but the object differs: a self-referential similarity
+       anchor weighted by downstream reliance.
+====================================================================================================
+IDX 39 | IDEA-0039 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-25
+  [name]: Adjacent-Layer Canonical Rotation Credit
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "cca", "adjacent-layers", "local-objective"]
+  [core_insight]:
+    Each adjacent layer pair maintains streaming canonical correlation directions between their
+    activations and co-adapts through one shared local objective: grow the top canonical
+    correlations while shrinking unexplained residual cross-covariance, with each layer rotating
+    its own features toward its canonical subspace via pair-local closed-form steps.
+  [assumption_challenged]: It questions the assumption that adjacent layers coordinate only through propagated errors; two
+       layers can co-adapt by jointly reshaping the statistical coupling between them.
+  [knowledge_acquisition]:
+    The pair keeps EMAs of cross-covariance C_xy and marginal second moments; a whitened cross-
+    covariance is refreshed by rank-r SVD updates every few batches, yielding canonical
+    directions (u_i, v_i) with correlations rho_i. Both layers then take rotation deltas pulling
+    their feature directions toward the span of u_i or v_i, plus a residual penalty on low-rho
+    couplings that pushes the pair to strengthen or prune them; all quantities are pair-local
+    EMAs.
+  [representation]: Persistent per pair: low-rank EMA moment factors, canonical directions and rho EMAs; transient:
+       batch covariance increments and solve workspaces.
+  [adaptation]:
+    Weights change through rotation-style deltas computed in closed form from the EMA factors
+    (Procrustes alignment toward canonical directions) and residual-pruning finite-difference
+    steps; both layers of a pair apply their own side of the one shared objective.
+  [retention]:
+    Coupling structure (rho EMAs and canonical directions) persists as a durable contract
+    between the two layers; when inputs change, the pair renegotiates locally without touching
+    other pairs.
+  [generalization]:
+    Strong canonical couplings encode stable input-to-representation relations; learned
+    rotations are properties of the statistics rather than of stored samples, so they apply to
+    unseen data.
+  [mathematical_sketch]:
+    C_w = Sx^{-1/2} C_xy Sy^{-1/2}; (U, R, V) = svd_r(C_w); L_pair = -tr(R R^T) + mu*||C_xy - U
+    R V^T||_F^2; W_k <- W_k - eta*(L_pair(W_k + eps*a) - L_pair(W_k - eps*a))*a/(2*eps) for
+    local probe direction a.
+  [training_process]:
+    Each pair independently updates its EMA covariances, refreshes the SVD on schedule, and
+    takes paired rotation deltas; pairs process sequentially so each layer serves two contracts
+    (upward and downward).
+  [inference_process]:
+    Standard forward pass; rotations are baked into weights.
+  [computational_hypothesis]:
+    Per pair per batch O(d*r) EMA updates; SVD refresh O(d*r^2) on schedule; directional deltas
+    O(d) per probe direction; no backward pass.
+  [memory_hypothesis]:
+    Persistent: two low-rank moment factors per pair, O(d*r); temporary: batch covariances.
+  [closest_prior_art]: Canonical correlation analysis (Hotelling, 1936) [citation confidence: high]; Deep CCA (Andrew,
+       Arora, Bilmes & Livescu, 2013) [citation confidence: medium]; Barlow Twins cross-
+       correlation objective (Zbontar et al., 2021) [citation confidence: high].
+  [potential_distinction]:
+    CCA and Deep CCA learn shared embeddings for paired views of data; here CCA of adjacent
+    layer activations is the training objective that co-adapts those layers inside one network,
+    with residual-covariance pruning as the credit signal, computed from streaming EMAs only.
+  [failure_modes]:
+    Pure correlation maximization can collapse the pair onto trivially aligned low-rank features
+    unless local usefulness losses constrain it; streaming whitening goes unstable near singular
+    moment matrices; a layer serving two contracts can receive conflicting rotation demands.
+  [cheapest_falsification_test]:
+    Train a 2-layer linear network by paired canonical-rotation deltas only; if test loss is no
+    better than a frozen random-init network at equal budget, or canonical correlations collapse
+    onto one direction, the objective lacks usable structure.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Subspace vocabulary adjacent to TEAM01B-05, but 05 passes error-covariance subspaces as messages
+       between layers; here one shared CCA objective co-adapts two layers with closed-form
+       rotations. Flagged for reviewers.
+====================================================================================================
+IDX 40 | IDEA-0040 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-26
+  [name]: Cycle Blame Splitting Between Maps
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "cycle-consistency", "backward-maps", "local-objective"]
+  [core_insight]:
+    Each layer pairs its forward map with a learned local backward map and measures two cycle
+    residuals; their ratio diagnoses where the cycle breaks and routes the correction to the
+    guilty side: wrong-level-set failures trigger a local metric-repair delta on the forward
+    map, correct-level-set offsets trigger a ridge step on the backward map.
+  [assumption_challenged]: It questions the assumption that cycle-consistency training must train both maps symmetrically
+       on one summed loss; the residual structure itself can diagnose and allocate blame between
+       the forward and backward learners.
+  [knowledge_acquisition]:
+    For input x with output y = f(x), the backward map B proposes x_hat = B(y). Two residuals
+    are computed: inversion residual e_inv = ||B(f(x)) - x||^2 and level-set residual e_lvl =
+    ||f(B(f(x))) - f(x)||^2. If e_lvl is small but e_inv large, B landed in the correct level
+    set at the wrong offset, so B takes a local ridge step toward x. If e_lvl is large, f
+    destroyed distinctions B needs, so f takes a metric-repair delta aligning output differences
+    with input differences locally. Blame EMAs track which side fails over time.
+  [representation]: Persistent: per-layer backward map, blame EMAs, residual thresholds; transient: cycle residuals
+       per batch; nothing cross-layer is stored.
+  [adaptation]:
+    The two maps take turns being updated according to the diagnosis; both updates are strictly
+    local closed-form or one-step deltas; no chained pseudo-inputs and no gradients travel
+    across layers.
+  [retention]:
+    Backward maps and blame statistics persist, forming a durable record of where each layer
+    loses information; the blame EMA survives across tasks as a compact fragility profile.
+  [generalization]:
+    Level-set diagnosis depends on the geometry of f rather than on stored examples, so the
+    repair rule applies to unseen inputs; layers whose maps preserve metric structure carry the
+    repair behavior with them.
+  [mathematical_sketch]:
+    x_hat = B(f(x)); e_inv = ||x_hat - x||^2; e_lvl = ||f(x_hat) - f(x)||^2; if e_lvl < tau then
+    B <- B - eta*(x_hat - x)*f(x)^T else W <- W + eta*(f(x)-f(x_hat))*(x-x_hat)^T/||x-x_hat||^2;
+    blame <- EMA(e_lvl/(e_inv + e_lvl)).
+  [training_process]:
+    Each batch runs the cycle once per layer, diagnoses, and applies the routed delta;
+    thresholds tau adapt by quantile bookkeeping; backward maps warm up with plain inversion
+    steps early in training.
+  [inference_process]:
+    Standard forward pass; backward maps and diagnosis are training-only.
+  [computational_hypothesis]:
+    Per layer per batch: one extra application of f plus one application of B, O(d^2) each;
+    deltas O(d^2); no backward pass through the stack.
+  [memory_hypothesis]:
+    Persistent: one backward map per layer plus blame EMAs; temporary: cycle residual
+    evaluations.
+  [closest_prior_art]: Cycle-consistency training (Zhu, Park, Isola & Efros, 2017) [citation confidence: high];
+       autoencoder-style inversion training (Bourlard & Kamp, 1988 family) [citation confidence:
+       medium, family-level].
+  [potential_distinction]:
+    CycleGAN trains both generators symmetrically toward one summed cycle loss; here the two
+    residuals are separated and diagnosed, and blame routing decides which map trains on each
+    batch, turning cycle consistency into a credit-allocation mechanism.
+  [failure_modes]:
+    Metric-repair deltas can push activations off-distribution and destabilize downstream
+    layers; level-set diagnosis is noisy on small batches; layers that must compress will fight
+    the injectivity repair and waste capacity.
+  [cheapest_falsification_test]:
+    Bottleneck the middle layer of a 3-layer MLP (rank 32); if blame EMAs do not rank that layer
+    highest among the three, the diagnosis is not localizing information loss and the routing
+    rule is vacuous.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Adjacent to TEAM01B-07/08 (learned backward maps), but 07 chains reconstructions upward as
+       pseudo-input targets; here cycle residuals are diagnosed and blame-routed between the two
+       maps of a single layer, with no chaining across depth. Flagged.
+====================================================================================================
+IDX 41 | IDEA-0041 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-27
+  [name]: Multi-Predictor Target Trust Masks
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "uncertainty-gating", "target-disagreement", "plasticity-gating"]
+  [core_insight]:
+    A layer's training target is predicted independently by several cheap local predictors, each
+    reading a disjoint observable summary of the layer; per-coordinate disagreement among their
+    predictions forms an epistemic trust mask that decides which target coordinates are safe to
+    learn from on each batch.
+  [assumption_challenged]: It questions the assumption that a constructed target must be trusted wholesale; coordinate-wise
+       epistemic uncertainty about the target itself can gate what the layer should absorb.
+  [knowledge_acquisition]:
+    Predictors P_m for m = 1 to K each map a different cheap summary (input-side statistics,
+    output-side statistics, backward residual statistics) to a candidate target vector. Each
+    batch all predict; per-coordinate variance across predictions is computed, coordinates above
+    a running quantile are masked out, and the layer takes a local delta toward the masked mean
+    target. Every few batches a probe round validates one candidate target by measured local
+    loss decrease, and predictors train toward probe-validated targets.
+  [representation]: Persistent per layer: K small predictor maps, disagreement-quantile thresholds, per-predictor
+       reliability EMAs; transient: candidate targets and masks.
+  [adaptation]:
+    Layer weights update by deltas toward trust-masked mean targets; predictors update by ridge
+    steps toward probe-validated targets; thresholds adapt by quantile bookkeeping to keep mask
+    density stable; no global signals involved.
+  [retention]:
+    Predictor parameters and reliability EMAs persist across tasks, so each layer keeps a
+    durable opinion about which observable summaries produce trustworthy targets for it.
+  [generalization]:
+    Because predictors are functions of statistics rather than of stored examples, they emit
+    targets for unseen inputs; the mask suppresses high-variance target coordinates on novel
+    distributions, protecting weights exactly where the target is speculative.
+  [mathematical_sketch]:
+    t_m = P_m(s_m); v_i = Var_m(t_m[i]); M_i = 1[v_i < Q_tau(v)]; T = M * mean_m(t_m); W <- W -
+    eta*(y - T)*h^T; on probe rounds P_m <- P_m - eta_p*(t_m - t_valid)*s_m^T.
+  [training_process]:
+    Each batch: K predictions, disagreement mask, gated local delta; every N batches a probe
+    round validates one candidate and supervises predictors; thresholds re-tuned by quantile
+    bookkeeping.
+  [inference_process]:
+    Standard forward pass; predictors and masks are training-only.
+  [computational_hypothesis]:
+    O(K*d_s*d) prediction cost per layer per batch plus O(d_in*d_out) delta; probe rounds
+    amortized one-in-N; no backward pass.
+  [memory_hypothesis]:
+    Persistent: K small predictors per layer (dominant cost) plus threshold state; temporary:
+    candidate targets and masks.
+  [closest_prior_art]: Deep ensembles for predictive uncertainty (Lakshminarayanan, Pritzel & Blundell, 2017) [citation
+       confidence: high]; query-by-committee active learning (Seung, Opper & Sompolinsky, 1992)
+       [citation confidence: medium].
+  [potential_distinction]:
+    Ensembles quantify uncertainty of prediction outputs; here cross-predictor disagreement over
+    a layer's training target gates coordinate-wise plasticity, with predictors reading disjoint
+    observables so the disagreement stays epistemic rather than redundant.
+  [failure_modes]:
+    Correlated predictors (sharing underlying data) yield artificially low disagreement and
+    defeat the mask; masking stalls learning on informative but noisy directions; K predictors
+    per layer multiply memory cost.
+  [cheapest_falsification_test]:
+    Inject corrupted coordinates into the target construction of a synthetic 3-layer task; if
+    trust masks fail to concentrate on the corrupted coordinates (mask-corruption AUC below
+    0.7), disagreement does not track target reliability.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Self-flagged adjacency to TEAM01B-06 (message variance gates plasticity via factor-graph fusion)
+       and TEAM01B-02 (probe selection among whole candidates); here coordinate-wise masks arise
+       from independently constructed targets over disjoint observables. Flagged for reviewer
+       scrutiny.
+====================================================================================================
+IDX 42 | IDEA-0042 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-28
+  [name]: Signed Echo Delay-Line Routing
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "time-credit", "delay-lines", "no-bptt"]
+  [core_insight]:
+    Temporal credit is transported as physical signals: each stage writes its local error
+    summaries into a bank of delay buffers, and earlier stages consume signed, gain-tuned echoes
+    of past errors as part of their own local losses, with the delay-sign-gain kernel itself
+    learned by probe-validated usefulness rather than assumed decay shapes.
+  [assumption_challenged]: It questions the assumption that temporal credit must be computed by unrolled derivatives or
+       predicted by auxiliary networks; real error signals can be stored, delayed, sign-mixed
+       and read back where needed.
+  [knowledge_acquisition]:
+    When stage m produces local error e_m(t), it writes it into its echo bank; the bank emits a
+    mixed echo sum_l sigma_l * e_m(t - tau_l) with learned signed gains over a small delay grid.
+    A consuming stage (m-1 or m itself) adds a learned readout of this echo to its own local
+    loss, teaching its past states about present errors. Gain and sign parameters train on probe
+    rounds that measure whether applying an echo channel improved the consumer's local loss.
+  [representation]: Persistent: per-stage gain and sign tables over the delay grid plus small readout maps;
+       transient: echo buffers of length equal to the max delay; knowledge otherwise persists in
+       weights.
+  [adaptation]:
+    Stage weights update by local deltas on (own residual + echo term); gains and signs update
+    from probe-measured channel usefulness; nothing unrolls and no auxiliary gradient predictor
+    exists.
+  [retention]:
+    Weights persist normally; the learned echo kernel is a durable compact summary of the local
+    temporal credit structure, reusable across tasks with similar dynamics.
+  [generalization]:
+    Learned echo profiles capture generic temporal dependencies, such as errors echoing a fixed
+    lag after an event, and transfer to new sequences with similar temporal statistics without
+    new unrolling.
+  [mathematical_sketch]:
+    echo_m(t) = sum_l sigma_{m,l} * e_m(t - tau_l); L_{m-1}(t) = ||e_{m-1}(t)||^2 +
+    <readout_m(echo_m(t)), s_{m-1}(t)>; sigma_{m,l} <- sigma_{m,l} + eta_s * probe_reward_l.
+  [training_process]:
+    Online: stages write errors, consume echoes, apply local deltas; every few batches a probe
+    round adjusts each channel's gain from measured usefulness; delays live on a small discrete
+    grid, gains continuous.
+  [inference_process]:
+    Standard forward recurrence; echo banks are active only during training.
+  [computational_hypothesis]:
+    Per step per stage O(L) buffer writes and reads (L about 8) plus readout O(d_e*d_s) and
+    local delta O(d^2); no unrolled gradients and no per-step auxiliary predictor.
+  [memory_hypothesis]:
+    Persistent: gain and sign tables plus readouts, O(L) scalars and small maps per stage;
+    temporary: echo buffers O(L*dim(e)).
+  [closest_prior_art]: Synthetic gradients / decoupled neural interfaces (Jaderberg et al., 2017) [citation confidence:
+       high]; e-prop fixed-decay eligibility traces (Bellec et al., 2020) [citation confidence:
+       medium]; eligibility traces (Sutton & Barto family) [citation confidence: high, family-
+       level].
+  [potential_distinction]:
+    Decoupled neural interfaces predict gradients with auxiliary networks and e-prop fixes trace
+    shapes as exponential decays of activity products; here no prediction is made and no trace
+    shape is assumed, as actual error signals are physically delayed and their signed mixing
+    kernel is learned from measured usefulness.
+  [failure_modes]:
+    A discrete delay grid cannot represent continuous credit lags, leaving systematic gaps;
+    stale echoes inject variance that destabilizes local deltas; gain learning may collapse
+    channels to zero when probe validation is too noisy.
+  [cheapest_falsification_test]:
+    On a copy task where the input repeats after k steps, check whether learned echo gains
+    concentrate near delay k; a persistently flat gain profile shows echo routing is not
+    discovering temporal credit structure.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Time-credit territory overlaps TEAM01B-11/12/13 by assignment; those use segment handoffs,
+       drift-subspace compaction and event snapshots, while this transports raw error signals
+       through learned delay kernels. Synthetic gradients honestly marked as prior art.
+====================================================================================================
+IDX 43 | IDEA-0043 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-29
+  [name]: Trace-Vault Offline Local Solves
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "trace-storage", "offline-local-solves", "staleness-weights"]
+  [core_insight]:
+    Each layer continuously archives compact local traces (projected activations, local residual
+    statistics, timestamps) into a size-bounded vault; on idle cycles it runs many cheap offline
+    iterations of a staleness-weighted local ridge solve on archived traces, installing the
+    result only if a live probe confirms improvement, so offline-quality local optimization
+    becomes a standing part of online learning.
+  [assumption_challenged]: It questions the assumption that updates must consume the current minibatch immediately; layers
+       can learn asynchronously from archived evidence, trading staleness for solve quality.
+  [knowledge_acquisition]:
+    While the network streams, each layer writes rank-r trace records with timestamps and
+    residual magnitudes. When scheduled, the layer pulls its vault, assigns staleness weights
+    exp(-age/T), and runs m iterations of a local ridge solve toward its stored local targets;
+    the resulting delta installs only if the live probe loss improves. Eviction keeps the vault
+    bounded, biased toward retaining high-residual rare traces.
+  [representation]: Persistent: bounded FIFO vault of rank-r summaries per layer, staleness temperature, small live
+       probe set; transient: solve iterates.
+  [adaptation]:
+    Weights change only at install events gated by the live probe; vault contents are data-
+    derived statistics, never gradients; solves touch nothing outside the owning layer.
+  [retention]:
+    The vault is itself a durable memory of the input statistics the layer has seen, so rare
+    important patterns keep contributing to solves long after streaming updates would have
+    forgotten them.
+  [generalization]:
+    Solves over archived traces reflect the whole seen distribution rather than the recent
+    minibatch; staleness weighting keeps solutions current while rare patterns still contribute,
+    supporting transfer across slow distribution drift.
+  [mathematical_sketch]:
+    w_i = exp(-(t_now - t_i)/T); Delta W = (sum_i w_i*(t_i - W*h_i)*h_i^T)*(sum_i w_i*h_i*h_i^T
+    + lambda*I)^{-1}; install iff L_probe(W + Delta W) < L_probe(W).
+  [training_process]:
+    The continuous stream writes traces; layer solves run on staggered schedules to avoid
+    contention; installs are gated by live probes; eviction follows a size budget with residual-
+    magnitude priority.
+  [inference_process]:
+    Standard forward pass; vaults and solves are training-only.
+  [computational_hypothesis]:
+    Per solve O(m*d_in*d_out*r) on rank-r summaries with m in the tens; writes O(d*r) per step
+    per layer; no backward pass anywhere.
+  [memory_hypothesis]:
+    Persistent: per-layer vault budget (for example 256 rank-r records); temporary: solve
+    workspace.
+  [closest_prior_art]: Experience replay (Lin, 1992) [citation confidence: high]; greedy layerwise training of deep
+       networks (Hinton & Salakhutdinov, 2006; Bengio et al., 2007) [citation confidence: high].
+  [potential_distinction]:
+    Replay feeds stored raw experience into a global loss and layerwise pretraining solves local
+    objectives once on a fixed dataset; here solves are continuous, asynchronous, staleness-
+    weighted and gated by live probes, so offline local optimization persists throughout online
+    learning.
+  [failure_modes]:
+    Stale traces misrepresent the current distribution and the live gate may reject most solves,
+    wasting compute; vault memory competes with weight memory on constrained hardware; layers
+    solve against targets other layers have since abandoned (coordination lag).
+  [cheapest_falsification_test]:
+    Stream a drifting two-cluster classification task; if staleness-weighted offline solves do
+    not beat same-compute streaming-only local updates on held-out accuracy after each shift,
+    the offline solve loop adds nothing.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Replay and greedy layerwise pretraining honestly marked as close prior art; the asynchronous
+       staleness-gated solve loop is the claimed new interaction. Adjacent to TEAM01B-03, which
+       solves on the live minibatch, not on archived weighted traces.
+====================================================================================================
+IDX 44 | IDEA-0044 | source=registry | domain=1 Alternative credit assignment | idea_type=A | prior_flags=[]
+  [prov_id]: TEAM01B-30
+  [name]: Paired-Difference Target Propagation
+  [idea_type]: A
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "target-propagation", "difference-targets", "contrastive-pairs"]
+  [core_insight]:
+    Depth targets are constructed from pairs: the difference between two inputs' top-level
+    targets is propagated downward through the learned decode chain and applied as an opposing
+    relative correction to each member, while absolute anchor levels come from plain decodes, so
+    layers learn the structure of change between paired states rather than absolute target
+    values.
+  [assumption_challenged]: It questions the assumption that target propagation must carry absolute target vectors;
+       propagating differences between paired targets separates what should change from what
+       should stay and cancels shared decode error.
+  [knowledge_acquisition]:
+    For a pair (x_a, x_b) with top-level targets t_a and t_b, each layer's decoder (trained by
+    plain local inversion) reconstructs the pair states. The pair difference Delta = t_b - t_a
+    is propagated downward by decoding the offset state: Delta h_k = dec_k(h_{k+1}^a + Delta
+    h_{k+1}) - dec_k(h_{k+1}^a). Member a's corrected target is its decode minus Delta h_k/2 and
+    member b's is its decode plus Delta h_k/2; layers take local deltas toward the corrected
+    pair, learning the intended change while absolute decode errors cancel to first order under
+    correlated reconstruction error.
+  [representation]: Persistent: one local decoder per layer trained by local inversion losses; transient: pair
+       states and propagated differences; no global backward pass exists.
+  [adaptation]:
+    Decoders update by local ridge and inversion steps on a schedule; forward layers update by
+    local deltas toward pair-corrected targets; the difference channel never transports absolute
+    targets between layers.
+  [retention]:
+    Decoders persist as the network's inverse model; EMA statistics of propagated difference
+    magnitudes per layer persist as a compact record of where learning pressure concentrates.
+  [generalization]:
+    Because corrections are relative, a layer that already represents an invariance yields near-
+    zero propagated difference for augmentation pairs and a large difference for semantic
+    changes; this change-based teaching transfers to unseen pairs.
+  [mathematical_sketch]:
+    Delta h_k = dec_k(h_{k+1}^a + Delta h_{k+1}) - dec_k(h_{k+1}^a); t_{k-1}^{a,corr} =
+    dec_{k-1}(h_k^a) - Delta h_k/2; t_{k-1}^{b,corr} = dec_{k-1}(h_k^b) + Delta h_k/2; W_{k-1}
+    <- W_{k-1} - eta*sum_j (f_{k-1}(h_{k-1}^j) - t_{k-1}^{j,corr})*(h_{k-1}^j)^T.
+  [training_process]:
+    Sample pairs (augmented views, neighboring frames, or same-batch members with predicted top-
+    level differences); run decode chains, propagate differences downward, apply pair-corrected
+    local deltas; refresh decoders periodically.
+  [inference_process]:
+    Standard forward pass; decoders and difference propagation are training-only.
+  [computational_hypothesis]:
+    Per pair: two decode chains O(L*d^2) plus local deltas O(d_in*d_out) per layer; roughly
+    twice forward-pass cost per paired batch; no global gradient.
+  [memory_hypothesis]:
+    Persistent: one decoder per layer; temporary: pair state caches and difference vectors.
+  [closest_prior_art]: Difference Target Propagation (Lee, Zhang, Saatchi, Hu & Bengio, 2015) [citation confidence:
+       medium]; target propagation family (Bengio et al., 2014-2015) [citation confidence:
+       medium]; contrastive pair-based learning [citation confidence: medium, family-level].
+  [potential_distinction]:
+    DTP propagates a single input's target-versus-state difference through the decode chain;
+    here the propagated quantity is the difference between two paired targets, applied as
+    opposing relative corrections on top of plain decodes, explicitly canceling shared
+    reconstruction error. That pair-difference construction is the new interaction.
+  [failure_modes]:
+    Near-zero top-level pair differences yield near-zero corrections and wasted compute; decoder
+    inversion errors enter the difference channel and can amplify along the chain; the pair
+    sampling strategy heavily determines which invariances get learned.
+  [cheapest_falsification_test]:
+    On a 5-layer MLP, compare paired-difference targets against plain DTP targets at equal
+    compute under injected target noise; if the pair variant shows no better robustness of final
+    loss to target noise, the difference construction adds nothing.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium
+  [status]: candidate
+  [notes]: Assigned bullet (a): DTP marked as prior art; the claimed novelty is the pair-difference
+       construction interaction. Adjacent to TEAM01B-01/02 (learned generators and probe
+       selection over targets), but the construction here is fixed and analytic, not learned or
+       probe-selected.
+====================================================================================================
+IDX 45 | IDEA-0045 | source=registry | domain=1 Alternative credit assignment | idea_type=B | prior_flags=[]
+  [prov_id]: TEAM01A-02
+  [name]: Interface-Tangent Forward Credit
+  [idea_type]: B
+  [primary_category]: 1
+  [secondary_tags]: ["credit-assignment", "forward-only", "tangent-transport"]
+  [core_insight]:
+    Layers exchange dual-number activations: each interface carries k learned tangent
+    directions, so every layer receives exact forward-mode derivative information about how its
+    inputs vary along k transported directions and trains from that, with no backward pass
+    anywhere.
+  [assumption_challenged]: Exact derivative information for training requires reverse-mode differentiation across the whole
+       network.
+  [knowledge_acquisition]:
+    Each interface emits the pair (y, y') where y' is a k-dimensional tangent code. Layer l sees
+    how its local loss proxy J_l changes along these tangents through its own map and performs a
+    forward-mode style update w_l <- w_l - eta * sum_k y'_k * dJ_l/dy_k. Cross-layer coupling
+    enters only through the k shared tangent scalars per interface; no chain rule over the full
+    depth is formed.
+  [representation]: Learned low-dimensional tangent codes (k per interface) plus projector matrices P_l that map
+       weight-space credit directions into the k-dimensional channel; standard weights.
+  [adaptation]:
+    Weights update along tangent-derived local directions; projectors are retrained on periodic
+    alignment probes that compare k-channel credit with locally measured full sensitivity,
+    keeping the bottleneck aligned with useful directions.
+  [retention]:
+    Weights persist as usual; projectors persist as a standing summary of which credit
+    directions are worth transporting, surviving across tasks.
+  [generalization]:
+    Projectors are input-independent fixed maps, so transport generalizes across inputs; the
+    k-dimensional restriction is a deliberate capacity constraint, not an input-dependent
+    shortcut.
+  [mathematical_sketch]:
+    y = W s, y' = P_l^T (dW) s + W P_{l-1} u; w_l <- w_l - eta * sum_{k=1..K} y'_k * dJ_l/dy_k
+  [training_process]:
+    Standard minibatch loop; each layer runs its own local solver from incoming tangents;
+    projectors update from occasional alignment probes on small batches.
+  [inference_process]:
+    Ordinary forward pass with tangent channels zeroed.
+  [computational_hypothesis]:
+    O(n*d*k) MACs per layer per step for tangent transport with k much smaller than d; no
+    backward pass; local solves O(n*k^2).
+  [memory_hypothesis]:
+    Persistent: weights plus projectors O(d*k) per interface; temporary: tangent buffers O(k)
+    per interface.
+  [closest_prior_art]: Forward gradients via forward-mode AD (Baydin et al., 2022) [citation confidence: medium];
+       synthetic gradients / decoupled neural interfaces (Jaderberg et al., 2017) [citation
+       confidence: high]
+  [potential_distinction]:
+    Forward-mode AD methods propagate tangents for every weight; here transport is compressed to
+    k learned interface directions chosen by an alignment objective, trading exactness for
+    bandwidth.
+  [failure_modes]:
+    The k-dimensional bottleneck may miss decisive credit directions and plateau early;
+    projector training may lag weight drift and transport stale directions; local proxies can
+    diverge from global loss.
+  [cheapest_falsification_test]:
+    On a 6-layer CNN (CIFAR-10) compare k=1, k=32, and k=d controls; if accuracy does not rise
+    toward the k=d control as k grows, compressed tangents do not carry enough credit
+    information.
+  [exclusion_flags]: ["none"]
+  [confidence]: medium-low
+  [status]: candidate
+  [notes]: Type B: transport substrate. Tangent carrying is marked as prior-art family (forward-mode AD);
+       novelty is the learned k-direction bottleneck with alignment probes.
